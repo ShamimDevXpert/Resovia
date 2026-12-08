@@ -17,6 +17,6 @@
     "typecheck": { "dependsOn": ["^typecheck"] },
     "lint": {},
     "test": { "cache": false },
-    "e2e": { "cache": false }
+    "e2e": { "cache": false, "passThroughEnv": ["PW_CHROMIUM_PATH", "CI"] }
   }
 }

@@ -7,18 +7,18 @@ Multi-tenant SaaS for hotels, resorts, guesthouses and restaurants. Bangladesh f
 
 ## Stack
 
-| Layer | Choice |
-| --- | --- |
-| Monorepo | Turborepo + pnpm workspaces, Node 22 |
-| Language | TypeScript 6 strict (`@resovia/tsconfig`) |
-| Web | Next.js 16 App Router, React 19 (`apps/web`) |
-| Mobile | Expo (`apps/mobile`, later phase) |
-| API | Hono + `@hono/zod-openapi`, mounted in Next at `/api/v1` (`packages/api`) |
-| DB | Postgres (Neon in deploys) + Drizzle ORM (`packages/db`) |
-| Auth | Better Auth, email or phone + password, phone OTP (`packages/api/src/auth.ts`) |
-| UI | Tailwind CSS v4 + shadcn/ui-style primitives on Resovia tokens (`packages/ui`) |
-| i18n | `en` and `bn`, cookie `locale`, dictionaries in `apps/web/messages` |
-| Tests | Vitest (unit + DB integration), Playwright (e2e) |
+| Layer    | Choice                                                                         |
+| -------- | ------------------------------------------------------------------------------ |
+| Monorepo | Turborepo + pnpm workspaces, Node 22                                           |
+| Language | TypeScript 6 strict (`@resovia/tsconfig`)                                      |
+| Web      | Next.js 16 App Router, React 19 (`apps/web`)                                   |
+| Mobile   | Expo (`apps/mobile`, later phase)                                              |
+| API      | Hono + `@hono/zod-openapi`, mounted in Next at `/api/v1` (`packages/api`)      |
+| DB       | Postgres (Neon in deploys) + Drizzle ORM (`packages/db`)                       |
+| Auth     | Better Auth, email or phone + password, phone OTP (`packages/api/src/auth.ts`) |
+| UI       | Tailwind CSS v4 + shadcn/ui-style primitives on Resovia tokens (`packages/ui`) |
+| i18n     | `en` and `bn`, cookie `locale`, dictionaries in `apps/web/messages`            |
+| Tests    | Vitest (unit + DB integration), Playwright (e2e)                               |
 
 Package direction: `apps/*` → `@resovia/api` → `@resovia/core` + `@resovia/db`. `@resovia/ui` and `@resovia/api-client` depend only on `@resovia/core`. No deep imports past a package's `exports`.
 
@@ -39,21 +39,21 @@ Package direction: `apps/*` → `@resovia/api` → `@resovia/core` + `@resovia/d
 
 Source of truth: `packages/core/src/entitlements.ts` (seeded into `plans.modules`). Plans: Starter, Business, Ultra, Custom (modules listed on the subscription), POS (restaurant only). Pricing = per room per month + activation fee + optional booking commission, all in the `plans` table.
 
-| Module | Starter | Business | Ultra | POS |
-| --- | --- | --- | --- | --- |
-| Dashboard, Settings, Help, Billing | ✓ | ✓ | ✓ | ✓ |
-| Bookings, Rooms, Housekeeping, Guests & Chat | ✓ | ✓ | ✓ | |
-| Payments, Cashbox, Discounts & Rates | ✓ | ✓ | ✓ | ✓ |
-| Reports | ✓ | ✓ | ✓ | ✓ |
-| Website Management | ✓ | ✓ | ✓ | |
-| Meals, Other Services | | ✓ | ✓ | |
-| Expenses | | ✓ | ✓ | ✓ |
-| Staff & HRM (Easy) | | ✓ | ✓ | ✓ |
-| Staff & HRM (Full HR) | | | ✓ | |
-| Inventory | | ✓ | ✓ | ✓ |
-| Finance, Communication Center | | ✓ | ✓ | |
-| Restaurant & bar | | ✓ | ✓ | ✓ |
-| Resovia AI, multi-property | | | ✓ | |
+| Module                                       | Starter | Business | Ultra | POS |
+| -------------------------------------------- | ------- | -------- | ----- | --- |
+| Dashboard, Settings, Help, Billing           | ✓       | ✓        | ✓     | ✓   |
+| Bookings, Rooms, Housekeeping, Guests & Chat | ✓       | ✓        | ✓     |     |
+| Payments, Cashbox, Discounts & Rates         | ✓       | ✓        | ✓     | ✓   |
+| Reports                                      | ✓       | ✓        | ✓     | ✓   |
+| Website Management                           | ✓       | ✓        | ✓     |     |
+| Meals, Other Services                        |         | ✓        | ✓     |     |
+| Expenses                                     |         | ✓        | ✓     | ✓   |
+| Staff & HRM (Easy)                           |         | ✓        | ✓     | ✓   |
+| Staff & HRM (Full HR)                        |         |          | ✓     |     |
+| Inventory                                    |         | ✓        | ✓     | ✓   |
+| Finance, Communication Center                |         | ✓        | ✓     |     |
+| Restaurant & bar                             |         | ✓        | ✓     | ✓   |
+| Resovia AI, multi-property                   |         |          | ✓     |     |
 
 Property type → suggested plan: home/flat, guesthouse → Starter; hotel → Business; resort, hotel group → Ultra; restaurant → POS.
 
