@@ -313,18 +313,18 @@
         "no_show": "Mark no-show"
       },
       "event": {
-        "booking.create": "Created the booking",
-        "booking.walk_in": "Checked in a walk-in",
-        "booking.move": "Moved the booking",
-        "booking.confirmed": "Confirmed",
-        "booking.checked_in": "Checked in",
-        "booking.checked_out": "Checked out",
-        "booking.cancelled": "Cancelled",
-        "booking.no_show": "Marked as no-show",
-        "booking.tentative": "Marked tentative",
-        "booking.payment": "Took a payment",
-        "booking.refund": "Refunded",
-        "booking.auto_assign": "Assigned a room"
+        "create": "Created the booking",
+        "walk_in": "Checked in a walk-in",
+        "move": "Moved the booking",
+        "confirmed": "Confirmed",
+        "checked_in": "Checked in",
+        "checked_out": "Checked out",
+        "cancelled": "Cancelled",
+        "no_show": "Marked as no-show",
+        "tentative": "Marked tentative",
+        "payment": "Took a payment",
+        "refund": "Refunded",
+        "auto_assign": "Assigned a room"
       },
       "someone": "Someone",
       "kind": {
@@ -351,7 +351,7 @@
     },
     "error": {
       "generic": "Something went wrong. Try again.",
-      "no_availability": "No room of this type is free for those dates any more.",
+      "no_availability": "This room type is no longer available for those dates.",
       "room_unavailable": "This room is no longer available for those dates."
     }
   }

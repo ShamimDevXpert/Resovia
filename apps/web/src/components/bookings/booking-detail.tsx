@@ -79,7 +79,7 @@ export function BookingDetailView({
   };
 
   const eventLabel = (action: string) => {
-    const key = `bookings.detail.event.${action}` as MessageKey;
+    const key = `bookings.detail.event.${action.replace(/^booking\./, "")}` as MessageKey;
     const label = t(key);
     return label === key ? action : label;
   };

@@ -313,18 +313,18 @@
         "no_show": "আসেননি চিহ্নিত করুন"
       },
       "event": {
-        "booking.create": "বুকিং তৈরি করেছেন",
-        "booking.walk_in": "ওয়াক-ইন চেক-ইন করেছেন",
-        "booking.move": "বুকিং সরিয়েছেন",
-        "booking.confirmed": "নিশ্চিত করেছেন",
-        "booking.checked_in": "চেক-ইন করেছেন",
-        "booking.checked_out": "চেক-আউট করেছেন",
-        "booking.cancelled": "বাতিল করেছেন",
-        "booking.no_show": "আসেননি চিহ্নিত করেছেন",
-        "booking.tentative": "অনিশ্চিত করেছেন",
-        "booking.payment": "পেমেন্ট নিয়েছেন",
-        "booking.refund": "টাকা ফেরত দিয়েছেন",
-        "booking.auto_assign": "রুম বরাদ্দ করেছেন"
+        "create": "বুকিং তৈরি করেছেন",
+        "walk_in": "ওয়াক-ইন চেক-ইন করেছেন",
+        "move": "বুকিং সরিয়েছেন",
+        "confirmed": "নিশ্চিত করেছেন",
+        "checked_in": "চেক-ইন করেছেন",
+        "checked_out": "চেক-আউট করেছেন",
+        "cancelled": "বাতিল করেছেন",
+        "no_show": "আসেননি চিহ্নিত করেছেন",
+        "tentative": "অনিশ্চিত করেছেন",
+        "payment": "পেমেন্ট নিয়েছেন",
+        "refund": "টাকা ফেরত দিয়েছেন",
+        "auto_assign": "রুম বরাদ্দ করেছেন"
       },
       "someone": "কেউ একজন",
       "kind": {
@@ -351,7 +351,7 @@
     },
     "error": {
       "generic": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",
-      "no_availability": "এই তারিখে এই ধরনের কোনো রুম আর খালি নেই।",
+      "no_availability": "এই তারিখে এই ধরনের রুম আর খালি নেই।",
       "room_unavailable": "এই তারিখে রুমটি আর খালি নেই।"
     }
   }

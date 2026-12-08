@@ -30,7 +30,7 @@ export async function bookingsContext() {
     t,
     locale,
     today: todayIn(property.timezone),
-    canWrite: me.current.permissions.includes("bookings:write"),
+    canWrite: ["*", "bookings:write"].some((p) => me.current?.permissions.includes(p)),
     locked: !me.current.features.includes("bookings"),
   };
 }
