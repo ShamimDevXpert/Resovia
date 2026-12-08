@@ -4,3 +4,4 @@ export * from "./rooms";
 export * from "./bookings";
 export * from "./folios";
 export * from "./cashbox";
+export * from "./housekeeping";

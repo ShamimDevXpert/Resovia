@@ -105,7 +105,7 @@ export const documentCounters = pgTable(
   {
     tenantId: tenantId(),
     propertyId: propertyId(),
-    kind: text("kind").$type<"invoice" | "receipt">().notNull(),
+    kind: text("kind").$type<"invoice" | "receipt" | "maintenance">().notNull(),
     lastValue: integer("last_value").notNull().default(0),
   },
   (t) => [
