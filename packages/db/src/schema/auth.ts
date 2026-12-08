@@ -28,8 +28,6 @@ export const session = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    activeTenantId: text("active_tenant_id"),
-    activePropertyId: text("active_property_id"),
   },
   (t) => [index("session_user_idx").on(t.userId)],
 );

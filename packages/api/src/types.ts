@@ -1,0 +1,44 @@
+import type { Feature, Permission, RoleKey, SubscriptionLike } from "@resovia/core";
+import type { Tx } from "@resovia/db";
+
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber?: string | null;
+  isPlatformAdmin?: boolean | null;
+  locale?: string | null;
+};
+
+export type TenantState = {
+  tenantId: string;
+  userId: string;
+  membershipId: string;
+  role: RoleKey;
+  permissions: readonly Permission[];
+  /** Null = all properties in the tenant. */
+  propertyIds: string[] | null;
+  propertyId: string | null;
+  subscription: SubscriptionLike;
+  features: ReadonlySet<Feature>;
+};
+
+export type AuditMeta = {
+  action?: string;
+  entity: string;
+  entityId?: string | null;
+  before?: unknown;
+  after?: unknown;
+};
+
+export type AppEnv = {
+  Variables: {
+    requestId: string;
+    user: AuthUser | null;
+    sessionId: string | null;
+    tenant: TenantState;
+    /** Run a function inside withTenant for the current request's tenant. */
+    tx: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
+    audit: AuditMeta | undefined;
+  };
+};

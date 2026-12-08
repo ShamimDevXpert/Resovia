@@ -2,6 +2,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { syncCatalog } from "./catalog";
+import { createDb } from "./client";
 
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations");
 
@@ -45,6 +47,12 @@ export async function migrate(ownerUrl: string, appUrl?: string): Promise<string
     if (appUrl) await syncAppRoleLogin(client, appUrl);
   } finally {
     await client.end();
+  }
+  const owner = createDb(ownerUrl);
+  try {
+    await syncCatalog(owner.db);
+  } finally {
+    await owner.close();
   }
   return applied;
 }
