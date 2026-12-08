@@ -3,6 +3,12 @@ import { formatTaka } from "@resovia/core/money";
 
 type Locale = "en" | "bn";
 
+/** The front desk drawer is named in the reader's language; outlet drawers keep the outlet name. */
+export const drawerName = (
+  box: { kind: "front_desk" | "restaurant"; name: string },
+  frontDeskLabel: string,
+) => (box.kind === "front_desk" ? frontDeskLabel : box.name);
+
 export const taka = (paisa: number, locale: Locale) =>
   formatTaka(paisa, { bangla: locale === "bn" });
 

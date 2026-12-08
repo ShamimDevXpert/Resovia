@@ -12,7 +12,7 @@ import { useLocale, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { apiSend, type ApiResult } from "../rooms-rates/client-api";
 import { Field, FormDialog, taka as readTaka, text } from "../rooms-rates/form";
-import { categoryLabel, signedTaka, taka } from "./format";
+import { categoryLabel, drawerName, signedTaka, taka } from "./format";
 import type { Approver, CashboxSummary, CashEntry } from "./types";
 
 type T = ReturnType<typeof useT>;
@@ -53,7 +53,7 @@ export function OpenDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("cashbox.openTitle", { name: box.name })}
+      title={t("cashbox.openTitle", { name: drawerName(box, t("cashbox.frontDesk")) })}
       description={t("cashbox.openDescription")}
       submitLabel={t("cashbox.open")}
       onSubmit={async (form) => {
@@ -113,7 +113,8 @@ export function MovementDialog({
       title={direction === "in" ? t("cashbox.cashInTitle") : t("cashbox.cashOutTitle")}
       description={
         <>
-          {box.name} · {t("cashbox.inDrawerNow", { amount: taka(expectedPaisa, locale) })}
+          {drawerName(box, t("cashbox.frontDesk"))} ·{" "}
+          {t("cashbox.inDrawerNow", { amount: taka(expectedPaisa, locale) })}
         </>
       }
       submitLabel={direction === "in" ? t("cashbox.cashIn") : t("cashbox.cashOut")}
@@ -276,7 +277,7 @@ export function CloseDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("cashbox.closeTitle", { name: box.name })}
+      title={t("cashbox.closeTitle", { name: drawerName(box, t("cashbox.frontDesk")) })}
       description={t("cashbox.closeDescription")}
       submitLabel={t("cashbox.closeConfirm")}
       onSubmit={async (form) => {

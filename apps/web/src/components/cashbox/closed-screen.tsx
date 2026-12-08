@@ -6,7 +6,7 @@ import * as React from "react";
 import { useLocale, useT } from "@/i18n/client";
 import { useToast } from "../bookings/toast";
 import { PinDialog } from "./dialogs";
-import { businessDay, clock, signedTaka, taka } from "./format";
+import { businessDay, clock, drawerName, signedTaka, taka } from "./format";
 import type { ClosedDay, ClosedDays } from "./types";
 
 export function ClosedScreen({
@@ -45,7 +45,12 @@ export function ClosedScreen({
           );
         },
       },
-      { accessorKey: "cashboxName", header: t("cashbox.drawer") },
+      {
+        id: "drawer",
+        header: t("cashbox.drawer"),
+        accessorFn: (d) =>
+          drawerName({ kind: d.cashboxKind, name: d.cashboxName }, t("cashbox.frontDesk")),
+      },
       {
         accessorKey: "expectedPaisa",
         header: () => <div className="text-right">{t("cashbox.expectedShort")}</div>,

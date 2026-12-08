@@ -39,6 +39,7 @@ export type CashEntryView = {
   id: string;
   cashboxId: string;
   cashboxName: string;
+  cashboxKind: CashboxKind;
   sessionId: string;
   businessDate: IsoDate;
   direction: CashDirection;
@@ -97,6 +98,7 @@ export const listCashboxes = async (tx: Tx, propertyId: string): Promise<Cashbox
 type EntryRow = {
   e: typeof cashboxEntries.$inferSelect;
   cashboxName: string;
+  cashboxKind: CashboxKind;
   businessDate: string;
   creatorName: string | null;
   reversedBy: string | null;
@@ -106,6 +108,7 @@ const toEntryView = (r: EntryRow): CashEntryView => ({
   id: r.e.id,
   cashboxId: r.e.cashboxId,
   cashboxName: r.cashboxName,
+  cashboxKind: r.cashboxKind,
   sessionId: r.e.sessionId,
   businessDate: r.businessDate,
   direction: r.e.direction,
@@ -127,6 +130,7 @@ const entriesQuery = (tx: Tx, where: SQL | undefined) => {
     .select({
       e: cashboxEntries,
       cashboxName: cashboxes.name,
+      cashboxKind: cashboxes.kind,
       businessDate: cashboxSessions.businessDate,
       creatorName: creator.name,
       reversedBy: sql<
@@ -268,6 +272,7 @@ export type ClosedDay = {
   id: string;
   cashboxId: string;
   cashboxName: string;
+  cashboxKind: CashboxKind;
   businessDate: IsoDate;
   openedAt: string;
   openedBy: string;
@@ -304,6 +309,7 @@ export const listClosedDays = async (
     .select({
       s: cashboxSessions,
       cashboxName: cashboxes.name,
+      cashboxKind: cashboxes.kind,
       opener: opener.name,
       closer: closer.name,
       approver: approver.name,
@@ -328,6 +334,7 @@ export const listClosedDays = async (
     id: r.s.id,
     cashboxId: r.s.cashboxId,
     cashboxName: r.cashboxName,
+    cashboxKind: r.cashboxKind,
     businessDate: r.s.businessDate,
     openedAt: iso(r.s.openedAt),
     openedBy: r.opener ?? "",

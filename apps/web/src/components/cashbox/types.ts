@@ -28,6 +28,7 @@ export type CashEntry = {
   id: string;
   cashboxId: string;
   cashboxName: string;
+  cashboxKind: CashboxKind;
   sessionId: string;
   businessDate: string;
   direction: CashDirection;
@@ -74,6 +75,7 @@ export type ClosedDay = {
   id: string;
   cashboxId: string;
   cashboxName: string;
+  cashboxKind: CashboxKind;
   businessDate: string;
   openedAt: string;
   openedBy: string;

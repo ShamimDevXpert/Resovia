@@ -3,7 +3,7 @@ import { Button, DataTable, StatusChip, cn, type ColumnDef } from "@resovia/ui";
 import { ArrowDownLeftIcon, ArrowUpRightIcon, Undo2Icon } from "lucide-react";
 import * as React from "react";
 import { useLocale, useT } from "@/i18n/client";
-import { categoryLabel, dateTime, signedTaka } from "./format";
+import { categoryLabel, dateTime, drawerName, signedTaka } from "./format";
 import type { CashEntry } from "./types";
 
 /**
@@ -43,8 +43,10 @@ export function MovementsTable({
       ...(showDrawer
         ? [
             {
-              accessorKey: "cashboxName",
+              id: "drawer",
               header: t("cashbox.drawer"),
+              accessorFn: (e) =>
+                drawerName({ kind: e.cashboxKind, name: e.cashboxName }, t("cashbox.frontDesk")),
             } satisfies ColumnDef<CashEntry, unknown>,
           ]
         : []),
