@@ -1,0 +1,41 @@
+{
+  "name": "@resovia/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@resovia/api": "workspace:*",
+    "@resovia/api-client": "workspace:*",
+    "@resovia/core": "workspace:*",
+    "@resovia/db": "workspace:*",
+    "@resovia/ui": "workspace:*",
+    "better-auth": "^1.7.30",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@resovia/eslint-config": "workspace:*",
+    "@resovia/tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
