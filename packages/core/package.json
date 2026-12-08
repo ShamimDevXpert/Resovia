@@ -1,0 +1,27 @@
+{
+  "name": "@resovia/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./entitlements": "./src/entitlements.ts",
+    "./modules": "./src/modules.ts",
+    "./roles": "./src/roles.ts",
+    "./plans": "./src/plans.ts",
+    "./money": "./src/money.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@resovia/eslint-config": "workspace:*",
+    "@resovia/tsconfig": "workspace:*",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

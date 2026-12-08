@@ -1,0 +1,259 @@
+import { sql } from "drizzle-orm";
+import {
+  bigserial,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { user } from "./auth";
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+const tenantId = () =>
+  uuid("tenant_id")
+    .notNull()
+    .references(() => tenants.id, { onDelete: "cascade" });
+
+export const planCode = pgEnum("plan_code", ["starter", "business", "ultra", "custom", "pos"]);
+export const subscriptionStatus = pgEnum("subscription_status", [
+  "trial",
+  "active",
+  "past_due",
+  "cancelled",
+]);
+export const propertyType = pgEnum("property_type", [
+  "home",
+  "guesthouse",
+  "hotel",
+  "resort",
+  "restaurant",
+  "hotel_group",
+]);
+export const membershipStatus = pgEnum("membership_status", ["active", "invited", "suspended"]);
+export const tenantStatus = pgEnum("tenant_status", ["active", "suspended", "closed"]);
+export const outletKind = pgEnum("outlet_kind", ["restaurant", "bar", "cafe", "room_service"]);
+
+/** Global plan catalogue. Read-only for the app role. Money in paisa, rates in bps. */
+export const plans = pgTable("plans", {
+  code: planCode("code").primaryKey(),
+  name: text("name").notNull(),
+  pricePerRoomMonthPaisa: integer("price_per_room_month_paisa").notNull().default(0),
+  activationFeePaisa: integer("activation_fee_paisa").notNull().default(0),
+  bookingCommissionBps: integer("booking_commission_bps").notNull().default(0),
+  modules: text("modules")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  isActive: boolean("is_active").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const tenants = pgTable("tenants", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  status: tenantStatus("status").notNull().default("active"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    planCode: planCode("plan_code")
+      .notNull()
+      .references(() => plans.code),
+    status: subscriptionStatus("status").notNull().default("trial"),
+    roomCount: integer("room_count").notNull().default(0),
+    customFeatures: text("custom_features")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    currentPeriodStart: timestamp("current_period_start", { withTimezone: true }),
+    currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+    trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("subscriptions_tenant_uq").on(t.tenantId)],
+);
+
+export const properties = pgTable(
+  "properties",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    type: propertyType("type").notNull(),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    address: text("address"),
+    city: text("city"),
+    country: text("country").notNull().default("BD"),
+    phone: text("phone"),
+    email: text("email"),
+    timezone: text("timezone").notNull().default("Asia/Dhaka"),
+    currency: text("currency").notNull().default("BDT"),
+    vatBps: integer("vat_bps").notNull().default(1500),
+    serviceChargeBps: integer("service_charge_bps").notNull().default(1000),
+    roomCount: integer("room_count").notNull().default(0),
+    subdomain: text("subdomain").unique(),
+    customDomain: text("custom_domain").unique(),
+    onboardingStep: text("onboarding_step").notNull().default("type"),
+    onboardingCompletedAt: timestamp("onboarding_completed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("properties_tenant_slug_uq").on(t.tenantId, t.slug),
+    index("properties_tenant_idx").on(t.tenantId),
+  ],
+);
+
+export const outlets = pgTable(
+  "outlets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => properties.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: outletKind("kind").notNull().default("restaurant"),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("outlets_property_idx").on(t.tenantId, t.propertyId)],
+);
+
+/** Global permission catalogue. */
+export const permissions = pgTable("permissions", {
+  key: text("key").primaryKey(),
+  description: text("description").notNull().default(""),
+});
+
+/** System roles have a null tenant_id and are visible to every tenant. */
+export const roles = pgTable(
+  "roles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    name: text("name").notNull(),
+    isSystem: boolean("is_system").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("roles_tenant_key_uq").on(t.tenantId, t.key).nullsNotDistinct()],
+);
+
+export const rolePermissions = pgTable(
+  "role_permissions",
+  {
+    roleId: uuid("role_id")
+      .notNull()
+      .references(() => roles.id, { onDelete: "cascade" }),
+    permissionKey: text("permission_key")
+      .notNull()
+      .references(() => permissions.key, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id").references(() => tenants.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.roleId, t.permissionKey] })],
+);
+
+export const memberships = pgTable(
+  "memberships",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    roleId: uuid("role_id")
+      .notNull()
+      .references(() => roles.id),
+    /** Null = every property in the tenant. */
+    propertyIds: uuid("property_ids").array(),
+    status: membershipStatus("status").notNull().default("active"),
+    invitedBy: text("invited_by").references(() => user.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("memberships_tenant_user_uq").on(t.tenantId, t.userId),
+    index("memberships_user_idx").on(t.userId),
+  ],
+);
+
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: tenantId(),
+    email: text("email"),
+    phoneNumber: text("phone_number"),
+    name: text("name"),
+    roleId: uuid("role_id")
+      .notNull()
+      .references(() => roles.id),
+    propertyIds: uuid("property_ids").array(),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: text("invited_by").references(() => user.id),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    acceptedBy: text("accepted_by").references(() => user.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("invitations_tenant_idx").on(t.tenantId)],
+);
+
+/** Append-only. UPDATE and DELETE are revoked from the app role. */
+export const auditLogs = pgTable(
+  "audit_logs",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    tenantId: tenantId(),
+    propertyId: uuid("property_id"),
+    actorUserId: text("actor_user_id"),
+    action: text("action").notNull(),
+    entity: text("entity").notNull(),
+    entityId: text("entity_id"),
+    before: jsonb("before"),
+    after: jsonb("after"),
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    requestId: text("request_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_logs_tenant_created_idx").on(t.tenantId, t.createdAt)],
+);
+
+export const idempotencyKeys = pgTable(
+  "idempotency_keys",
+  {
+    tenantId: tenantId(),
+    key: text("key").notNull(),
+    method: text("method").notNull(),
+    path: text("path").notNull(),
+    requestHash: text("request_hash").notNull(),
+    statusCode: integer("status_code"),
+    responseBody: jsonb("response_body"),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    expiresAt: timestamp("expires_at", { withTimezone: true })
+      .notNull()
+      .default(sql`now() + interval '24 hours'`),
+  },
+  (t) => [primaryKey({ columns: [t.tenantId, t.key] })],
+);

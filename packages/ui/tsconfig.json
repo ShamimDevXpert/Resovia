@@ -1,0 +1,4 @@
+{
+  "extends": "@resovia/tsconfig/react-library.json",
+  "include": ["src", "preset.ts", "vitest.config.ts"]
+}

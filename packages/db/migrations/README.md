@@ -1,0 +1,1 @@
+Migrations are plain SQL files applied in filename order by src/migrate.ts and tracked in app.schema_migrations. Generate new SQL with drizzle-kit into a scratch folder, then copy it into the next numbered file.
