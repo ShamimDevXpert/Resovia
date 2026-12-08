@@ -46,8 +46,10 @@ export const quoteStay = async (
     closedNights: inStay.filter((d) => d.closed).map((d) => d.date),
     minStay: inStay[0]?.minStay ?? 1,
     soldOutNights: nightsWithoutInventory(input.roomTypeId, stay, board),
-    rooms: rankRooms({ id: "quote", roomTypeId: input.roomTypeId, ...stay }, board, input.preference).map(
-      (c) => ({ ...c, number: numberOf.get(c.roomId) ?? "" }),
-    ),
+    rooms: rankRooms(
+      { id: "quote", roomTypeId: input.roomTypeId, ...stay },
+      board,
+      input.preference,
+    ).map((c) => ({ ...c, number: numberOf.get(c.roomId) ?? "" })),
   };
 };
