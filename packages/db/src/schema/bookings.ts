@@ -276,6 +276,12 @@ export const payments = pgTable(
     isDeposit: boolean("is_deposit").notNull().default(false),
     receivedBy: text("received_by").notNull(),
     receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    // 0005: folio link, refunds as reversals, receipts, cashbox session (FKs in the SQL).
+    folioId: uuid("folio_id"),
+    reversesId: uuid("reverses_id"),
+    cashboxSessionId: uuid("cashbox_session_id"),
+    receiptNo: text("receipt_no"),
+    reason: text("reason"),
   },
   (t) => [
     foreignKey({

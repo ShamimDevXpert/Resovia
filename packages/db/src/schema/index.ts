@@ -2,3 +2,4 @@ export * from "./auth";
 export * from "./tenancy";
 export * from "./rooms";
 export * from "./bookings";
+export * from "./folios";
