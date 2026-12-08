@@ -21,7 +21,11 @@ beforeAll(async () => {
     cookie: owner.cookie,
     body: { code: "STD", name: "Standard", baseRatePaisa: 300_000 },
   });
-  await call(`${base}/rooms`, { method: "POST", cookie: owner.cookie, body: { roomTypeId: type.json.id, number: "1" } });
+  await call(`${base}/rooms`, {
+    method: "POST",
+    cookie: owner.cookie,
+    body: { roomTypeId: type.json.id, number: "1" },
+  });
   const created = await call(`${base}/bookings`, {
     method: "POST",
     cookie: owner.cookie,
