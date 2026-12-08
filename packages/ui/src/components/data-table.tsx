@@ -75,8 +75,6 @@ export function DataTable<T>({
     return [select, ...columns];
   }, [columns, selectable]);
 
-  // TanStack Table returns non-memoizable functions by design.
-  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns: allColumns,

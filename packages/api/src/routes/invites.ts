@@ -290,28 +290,24 @@ invites.openapi(accept, async (c) => {
         .select({ propertyIds: schema.invitations.propertyIds })
         .from(schema.invitations)
         .where(eq(schema.invitations.id, inv.id));
-      await tx
-        .insert(schema.memberships)
-        .values({
-          tenantId: inv.tenantId,
-          userId: user.id,
-          roleId: inv.roleId,
-          propertyIds: full?.propertyIds ?? null,
-        });
+      await tx.insert(schema.memberships).values({
+        tenantId: inv.tenantId,
+        userId: user.id,
+        roleId: inv.roleId,
+        propertyIds: full?.propertyIds ?? null,
+      });
     }
     await tx
       .update(schema.invitations)
       .set({ acceptedAt: new Date(), acceptedBy: user.id })
       .where(and(eq(schema.invitations.id, inv.id), isNull(schema.invitations.acceptedAt)));
-    await tx
-      .insert(schema.auditLogs)
-      .values({
-        tenantId: inv.tenantId,
-        actorUserId: user.id,
-        action: "invite.accepted",
-        entity: "invitation",
-        entityId: inv.id,
-      });
+    await tx.insert(schema.auditLogs).values({
+      tenantId: inv.tenantId,
+      actorUserId: user.id,
+      action: "invite.accepted",
+      entity: "invitation",
+      entityId: inv.id,
+    });
     return r?.key ?? "";
   });
   return c.json({ tenantId: inv.tenantId, role }, 200);
