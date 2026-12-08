@@ -448,7 +448,7 @@ function BulkPanel({
             options={[
               ["keep", t("rates.keep")],
               ["set", t("rates.set")],
-              ["clear", t("rates.clear")],
+              ["clear", t("rates.clearStay")],
             ]}
           >
             {stayMode === "set" && (

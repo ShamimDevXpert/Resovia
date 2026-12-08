@@ -190,7 +190,9 @@
       "safe": "Safe",
       "work_desk": "Work desk",
       "breakfast": "Breakfast"
-    }
+    },
+    "allTypes": "All room types",
+    "allStatuses": "All statuses"
   },
   "rates": {
     "month": "Month",
@@ -246,7 +248,8 @@
     "propertyWeekend": "Property weekend (Fri, Sat)",
     "noRules": "No seasons or weekend prices",
     "noRulesHint": "Base rates apply every night until you add a rule.",
-    "order": "Price order: set for a date, then season, then weekend, then base rate."
+    "order": "Price order: set for a date, then season, then weekend, then base rate.",
+    "clearStay": "No minimum"
   },
   "discounts": {
     "add": "Add discount",

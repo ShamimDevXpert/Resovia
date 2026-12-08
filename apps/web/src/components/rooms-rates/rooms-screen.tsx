@@ -258,7 +258,7 @@ export function RoomsScreen({
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
               >
-                <option value="">{t("forms.all")}</option>
+                <option value="">{t("rooms.allTypes")}</option>
                 {roomTypes.map((rt) => (
                   <option key={rt.id} value={rt.id}>
                     {rt.name}
@@ -271,7 +271,7 @@ export function RoomsScreen({
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as RoomStatus | "")}
               >
-                <option value="">{t("forms.all")}</option>
+                <option value="">{t("rooms.allStatuses")}</option>
                 {ROOM_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {t(`rooms.statusLabels.${s}`)}
