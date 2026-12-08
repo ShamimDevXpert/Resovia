@@ -1,12 +1,6 @@
 import { applyBps } from "../money";
 import { dayOfWeek, isWithin, type IsoDate } from "./dates";
-import type {
-  Adjustment,
-  Paisa,
-  PriceSource,
-  RateOverrideInput,
-  RatePlanInput,
-} from "./types";
+import type { Adjustment, Paisa, PriceSource, RateOverrideInput, RatePlanInput } from "./types";
 
 export const applyAdjustment = (base: Paisa, adjustment: Adjustment): Paisa => {
   const raw =

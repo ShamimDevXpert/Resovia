@@ -38,7 +38,9 @@ const baseInput = (overrides: Partial<AvailabilityInput> = {}): AvailabilityInpu
   ...overrides,
 });
 
-const plan = (fields: Partial<RatePlanInput> & Pick<RatePlanInput, "id" | "kind">): RatePlanInput => ({
+const plan = (
+  fields: Partial<RatePlanInput> & Pick<RatePlanInput, "id" | "kind">,
+): RatePlanInput => ({
   roomTypeId: null,
   startDate: null,
   endDate: null,
@@ -65,7 +67,11 @@ describe("dates", () => {
   });
 
   it("walks a half-open range across month and year ends", () => {
-    expect(eachDate("2026-12-30", "2027-01-02")).toEqual(["2026-12-30", "2026-12-31", "2027-01-01"]);
+    expect(eachDate("2026-12-30", "2027-01-02")).toEqual([
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+    ]);
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
   });
 
@@ -81,12 +87,18 @@ describe("range", () => {
   });
 
   it("rejects an empty or reversed range", () => {
-    expect(() => computeAvailability(baseInput({ from: MON, to: MON }))).toThrow(AvailabilityRangeError);
-    expect(() => computeAvailability(baseInput({ from: TUE, to: MON }))).toThrow(AvailabilityRangeError);
+    expect(() => computeAvailability(baseInput({ from: MON, to: MON }))).toThrow(
+      AvailabilityRangeError,
+    );
+    expect(() => computeAvailability(baseInput({ from: TUE, to: MON }))).toThrow(
+      AvailabilityRangeError,
+    );
   });
 
   it("rejects malformed dates and over-long ranges", () => {
-    expect(() => computeAvailability(baseInput({ from: "2027-13-01", to: TUE }))).toThrow(AvailabilityRangeError);
+    expect(() => computeAvailability(baseInput({ from: "2027-13-01", to: TUE }))).toThrow(
+      AvailabilityRangeError,
+    );
     expect(() =>
       computeAvailability(baseInput({ from: SUN, to: addDays(SUN, MAX_AVAILABILITY_NIGHTS + 1) })),
     ).toThrow(AvailabilityRangeError);
@@ -95,13 +107,21 @@ describe("range", () => {
 
 describe("inventory counts", () => {
   it("counts every active room as free with no blocks or bookings", () => {
-    expect(dayOf(baseInput(), "deluxe", SUN)).toMatchObject({ total: 3, blocked: 0, booked: 0, free: 3, oversold: 0 });
+    expect(dayOf(baseInput(), "deluxe", SUN)).toMatchObject({
+      total: 3,
+      blocked: 0,
+      booked: 0,
+      free: 3,
+      oversold: 0,
+    });
   });
 
   it("leaves out inactive rooms and inactive room types", () => {
     const input = baseInput({
       rooms: [...baseInput().rooms.map((r) => (r.id === "103" ? { ...r, isActive: false } : r))],
-      roomTypes: baseInput().roomTypes.map((t) => (t.id === "suite" ? { ...t, isActive: false } : t)),
+      roomTypes: baseInput().roomTypes.map((t) =>
+        t.id === "suite" ? { ...t, isActive: false } : t,
+      ),
     });
     const result = computeAvailability(input);
     expect(result.map((r) => r.roomTypeId)).toEqual(["deluxe"]);
@@ -122,7 +142,9 @@ describe("out-of-order rooms", () => {
   });
 
   it("treats an open-ended block as blocked on every later night", () => {
-    const input = baseInput({ blocks: [{ roomId: "102", startDate: "2026-12-01", endDate: null }] });
+    const input = baseInput({
+      blocks: [{ roomId: "102", startDate: "2026-12-01", endDate: null }],
+    });
     expect(dayOf(input, "deluxe", SUN).blocked).toBe(1);
     expect(dayOf(input, "deluxe", MON).blocked).toBe(1);
   });
@@ -179,12 +201,22 @@ describe("bookings", () => {
       blocks: [{ roomId: "101", startDate: SUN, endDate: TUE }],
       bookings: [{ roomTypeId: "deluxe", checkIn: SUN, checkOut: TUE, quantity: 3 }],
     });
-    expect(dayOf(input, "deluxe", SUN)).toMatchObject({ total: 3, blocked: 1, booked: 3, free: 0, oversold: 1 });
+    expect(dayOf(input, "deluxe", SUN)).toMatchObject({
+      total: 3,
+      blocked: 1,
+      booked: 3,
+      free: 0,
+      oversold: 1,
+    });
   });
 });
 
 describe("price order: override → seasonal → weekend → base", () => {
-  const weekend = plan({ id: "wknd", kind: "weekend", adjustment: { mode: "percent", value: 2000 } });
+  const weekend = plan({
+    id: "wknd",
+    kind: "weekend",
+    adjustment: { mode: "percent", value: 2000 },
+  });
   const winter = plan({
     id: "winter",
     kind: "seasonal",
@@ -194,7 +226,10 @@ describe("price order: override → seasonal → weekend → base", () => {
   });
 
   it("uses the base rate on a plain weekday", () => {
-    expect(dayOf(baseInput(), "deluxe", MON)).toMatchObject({ price: 500_000, priceSource: "base" });
+    expect(dayOf(baseInput(), "deluxe", MON)).toMatchObject({
+      price: 500_000,
+      priceSource: "base",
+    });
   });
 
   it("applies the weekend rule on the property's weekend days", () => {
@@ -205,9 +240,17 @@ describe("price order: override → seasonal → weekend → base", () => {
   });
 
   it("lets a weekend rule name its own days", () => {
-    const thuFri = plan({ id: "tf", kind: "weekend", daysOfWeek: [4, 5], adjustment: { mode: "amount", value: 50_000 } });
+    const thuFri = plan({
+      id: "tf",
+      kind: "weekend",
+      daysOfWeek: [4, 5],
+      adjustment: { mode: "amount", value: 50_000 },
+    });
     const input = baseInput({ from: "2026-12-31", to: SAT, ratePlans: [thuFri] });
-    expect(dayOf(input, "deluxe", "2026-12-31")).toMatchObject({ price: 550_000, priceSource: "weekend" });
+    expect(dayOf(input, "deluxe", "2026-12-31")).toMatchObject({
+      price: 550_000,
+      priceSource: "weekend",
+    });
     expect(dayOf(input, "deluxe", FRI)).toMatchObject({ price: 550_000, priceSource: "weekend" });
   });
 
@@ -230,7 +273,9 @@ describe("price order: override → seasonal → weekend → base", () => {
       from: FRI,
       to: SUN,
       ratePlans: [weekend, winter],
-      overrides: [{ roomTypeId: "deluxe", date: FRI, price: 450_000, closed: false, minStay: null }],
+      overrides: [
+        { roomTypeId: "deluxe", date: FRI, price: 450_000, closed: false, minStay: null },
+      ],
     });
     expect(dayOf(input, "deluxe", FRI)).toMatchObject({ price: 450_000, priceSource: "override" });
     expect(dayOf(input, "deluxe", SAT).priceSource).toBe("seasonal");
@@ -243,27 +288,59 @@ describe("price order: override → seasonal → weekend → base", () => {
       ratePlans: [weekend],
       overrides: [{ roomTypeId: "deluxe", date: FRI, price: null, closed: false, minStay: 2 }],
     });
-    expect(dayOf(input, "deluxe", FRI)).toMatchObject({ price: 600_000, priceSource: "weekend", minStay: 2 });
+    expect(dayOf(input, "deluxe", FRI)).toMatchObject({
+      price: 600_000,
+      priceSource: "weekend",
+      minStay: 2,
+    });
   });
 
   it("an override for one room type leaves the others alone", () => {
     const input = baseInput({
       overrides: [{ roomTypeId: "deluxe", date: SUN, price: 1, closed: true, minStay: 3 }],
     });
-    expect(dayOf(input, "suite", SUN)).toMatchObject({ price: 1_200_000, priceSource: "base", closed: false, minStay: 1 });
+    expect(dayOf(input, "suite", SUN)).toMatchObject({
+      price: 1_200_000,
+      priceSource: "base",
+      closed: false,
+      minStay: 1,
+    });
   });
 
   it("a room-type rule beats a property-wide rule of equal priority", () => {
-    const allTypes = plan({ id: "a", kind: "seasonal", startDate: SUN, endDate: TUE, adjustment: { mode: "fixed", value: 1 } });
-    const deluxeOnly = plan({ ...allTypes, id: "b", roomTypeId: "deluxe", adjustment: { mode: "fixed", value: 2 } });
+    const allTypes = plan({
+      id: "a",
+      kind: "seasonal",
+      startDate: SUN,
+      endDate: TUE,
+      adjustment: { mode: "fixed", value: 1 },
+    });
+    const deluxeOnly = plan({
+      ...allTypes,
+      id: "b",
+      roomTypeId: "deluxe",
+      adjustment: { mode: "fixed", value: 2 },
+    });
     const input = baseInput({ ratePlans: [allTypes, deluxeOnly] });
     expect(dayOf(input, "deluxe", SUN).price).toBe(2);
     expect(dayOf(input, "suite", SUN).price).toBe(1);
   });
 
   it("higher priority wins between overlapping seasons, whatever the row order", () => {
-    const low = plan({ id: "low", kind: "seasonal", startDate: SUN, endDate: TUE, priority: 1, adjustment: { mode: "fixed", value: 111 } });
-    const high = plan({ ...low, id: "high", priority: 5, adjustment: { mode: "fixed", value: 999 } });
+    const low = plan({
+      id: "low",
+      kind: "seasonal",
+      startDate: SUN,
+      endDate: TUE,
+      priority: 1,
+      adjustment: { mode: "fixed", value: 111 },
+    });
+    const high = plan({
+      ...low,
+      id: "high",
+      priority: 5,
+      adjustment: { mode: "fixed", value: 999 },
+    });
     expect(dayOf(baseInput({ ratePlans: [low, high] }), "deluxe", SUN).price).toBe(999);
     expect(dayOf(baseInput({ ratePlans: [high, low] }), "deluxe", SUN).price).toBe(999);
   });
@@ -277,8 +354,16 @@ describe("price order: override → seasonal → weekend → base", () => {
   });
 
   it("an open-ended season runs until switched off", () => {
-    const open = plan({ id: "o", kind: "seasonal", startDate: "2026-06-01", adjustment: { mode: "amount", value: -100_000 } });
-    expect(dayOf(baseInput({ ratePlans: [open] }), "deluxe", MON)).toMatchObject({ price: 400_000, priceSource: "seasonal" });
+    const open = plan({
+      id: "o",
+      kind: "seasonal",
+      startDate: "2026-06-01",
+      adjustment: { mode: "amount", value: -100_000 },
+    });
+    expect(dayOf(baseInput({ ratePlans: [open] }), "deluxe", MON)).toMatchObject({
+      price: 400_000,
+      priceSource: "seasonal",
+    });
   });
 });
 
@@ -287,7 +372,12 @@ describe("closed dates and minimum stay", () => {
     const input = baseInput({
       overrides: [{ roomTypeId: "deluxe", date: SUN, price: null, closed: true, minStay: null }],
     });
-    expect(dayOf(input, "deluxe", SUN)).toMatchObject({ closed: true, free: 3, price: 500_000, priceSource: "base" });
+    expect(dayOf(input, "deluxe", SUN)).toMatchObject({
+      closed: true,
+      free: 3,
+      price: 500_000,
+      priceSource: "base",
+    });
     expect(dayOf(input, "deluxe", MON).closed).toBe(false);
   });
 
@@ -295,7 +385,11 @@ describe("closed dates and minimum stay", () => {
     const input = baseInput({
       overrides: [{ roomTypeId: "deluxe", date: SUN, price: 900_000, closed: true, minStay: null }],
     });
-    expect(dayOf(input, "deluxe", SUN)).toMatchObject({ closed: true, price: 900_000, priceSource: "override" });
+    expect(dayOf(input, "deluxe", SUN)).toMatchObject({
+      closed: true,
+      price: 900_000,
+      priceSource: "override",
+    });
   });
 
   it("defaults minimum stay to one night and never reports less", () => {
@@ -339,7 +433,9 @@ describe("createGetAvailability", () => {
 
   it("rejects a bad range before touching the database", async () => {
     const load = vi.fn();
-    await expect(createGetAvailability(load)("prop-1", TUE, SUN)).rejects.toThrow(AvailabilityRangeError);
+    await expect(createGetAvailability(load)("prop-1", TUE, SUN)).rejects.toThrow(
+      AvailabilityRangeError,
+    );
     expect(load).not.toHaveBeenCalled();
   });
 });

@@ -5,6 +5,9 @@
  */
 export type IsoDate = string;
 
+/** Bangladesh weekend: Friday and Saturday (0 = Sunday … 6 = Saturday). */
+export const BD_WEEKEND_DAYS: readonly number[] = [5, 6];
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 
