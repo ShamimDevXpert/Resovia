@@ -151,16 +151,14 @@ describe("bookings: row level security", () => {
   it("tenant A cannot book tenant B's room", async () => {
     const msg = await pgError(
       asTenant(A, (tx) =>
-        tx
-          .insert(s.bookingRooms)
-          .values(
-            line(A, {
-              roomId: ids[B]!.room,
-              checkIn: "2027-05-01",
-              checkOut: "2027-05-02",
-              nightlyRates: [1],
-            }),
-          ),
+        tx.insert(s.bookingRooms).values(
+          line(A, {
+            roomId: ids[B]!.room,
+            checkIn: "2027-05-01",
+            checkOut: "2027-05-02",
+            nightlyRates: [1],
+          }),
+        ),
       ),
     );
     expect(msg).toMatch(/foreign key/);
