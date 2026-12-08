@@ -1,3 +1,4 @@
+import { createCheckoutTask } from "../housekeeping/tasks";
 import {
   canUseRoomForCheckIn,
   checkOutGuard,
@@ -411,6 +412,12 @@ export const checkOut = async (tx: Tx, input: CheckOutInput, ctx: Ctx) => {
       topic: "housekeeping.task_requested",
       entityId: roomId,
       actorUserId: ctx.userId,
+    });
+    // The checkout cleaning task, in the same transaction as the check-out.
+    await createCheckoutTask(tx, ctx, {
+      propertyId: input.propertyId,
+      roomId,
+      bookingId: booking.id,
     });
   }
 

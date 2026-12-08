@@ -32,7 +32,12 @@ const propertyId = () =>
     .notNull()
     .references(() => properties.id, { onDelete: "cascade" });
 
-export const hkTaskType = pgEnum("hk_task_type", ["checkout", "stay_over", "deep_clean", "touch_up"]);
+export const hkTaskType = pgEnum("hk_task_type", [
+  "checkout",
+  "stay_over",
+  "deep_clean",
+  "touch_up",
+]);
 export const hkTaskStatus = pgEnum("hk_task_status", [
   "pending",
   "assigned",

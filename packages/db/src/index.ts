@@ -7,3 +7,4 @@ export * from "./rooms/availability-loader";
 export * from "./bookings/index";
 export * from "./folios/index";
 export * from "./cashbox/index";
+export * from "./housekeeping/index";
