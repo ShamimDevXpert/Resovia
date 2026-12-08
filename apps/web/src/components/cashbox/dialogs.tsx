@@ -12,7 +12,7 @@ import { useLocale, useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n";
 import { apiSend, type ApiResult } from "../rooms-rates/client-api";
 import { Field, FormDialog, taka as readTaka, text } from "../rooms-rates/form";
-import { categoryLabel, signedTaka, taka } from "./format";
+import { categoryLabel, drawerName, signedTaka, taka } from "./format";
 import type { Approver, CashboxSummary, CashEntry } from "./types";
 
 type T = ReturnType<typeof useT>;
@@ -53,7 +53,7 @@ export function OpenDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("cashbox.openTitle", { name: box.name })}
+      title={t("cashbox.openTitle", { name: drawerName(box, t("cashbox.frontDesk")) })}
       description={t("cashbox.openDescription")}
       submitLabel={t("cashbox.open")}
       onSubmit={async (form) => {
@@ -113,7 +113,8 @@ export function MovementDialog({
       title={direction === "in" ? t("cashbox.cashInTitle") : t("cashbox.cashOutTitle")}
       description={
         <>
-          {box.name} · {t("cashbox.inDrawerNow", { amount: taka(expectedPaisa, locale) })}
+          {drawerName(box, t("cashbox.frontDesk"))} ·{" "}
+          {t("cashbox.inDrawerNow", { amount: taka(expectedPaisa, locale) })}
         </>
       }
       submitLabel={direction === "in" ? t("cashbox.cashIn") : t("cashbox.cashOut")}
@@ -276,7 +277,7 @@ export function CloseDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("cashbox.closeTitle", { name: box.name })}
+      title={t("cashbox.closeTitle", { name: drawerName(box, t("cashbox.frontDesk")) })}
       description={t("cashbox.closeDescription")}
       submitLabel={t("cashbox.closeConfirm")}
       onSubmit={async (form) => {
@@ -299,25 +300,25 @@ export function CloseDialog({
         return null;
       }}
     >
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2" data-testid="denominations">
+      <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2" data-testid="denominations">
         {DENOMINATIONS.map((d) => {
           const n = count[`${d}`] ?? 0;
           return (
             <label key={d} className="flex items-center gap-2 text-sm">
-              <span className="tabular w-14 shrink-0 font-medium">৳{d}</span>
+              <span className="tabular w-12 shrink-0 font-medium">৳{d}</span>
               <span className="text-muted-foreground">×</span>
               <Input
                 aria-label={`৳${d}`}
                 name={`d${d}`}
                 inputMode="numeric"
-                className="h-9"
+                className="h-9 w-20 shrink-0"
                 value={n === 0 ? "" : String(n)}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "");
                   setCount((c) => ({ ...c, [`${d}`]: v === "" ? 0 : Number(v) }));
                 }}
               />
-              <span className="tabular w-20 shrink-0 text-right text-xs text-muted-foreground">
+              <span className="tabular min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
                 {n ? taka(d * 100 * n, locale) : ""}
               </span>
             </label>
