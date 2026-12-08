@@ -2,6 +2,14 @@
 
 All notable changes to Resovia. Newest first.
 
+## Housekeeping & maintenance (2026-12-08)
+
+- Core: `@resovia/core/housekeeping`: task flow, inspection rules, priority order, "guest arriving, room not ready" banner, team now, due times, stay-over rule, default checklists (en/bn), maintenance ticket flow. 33 tests.
+- Database: migration `0007_housekeeping` with `hk_tasks`, `checklist_templates`, `hk_task_items`, `maintenance_tickets`; FORCE RLS on all; one open task per room. Check-out creates a cleaning task; `createStayOverTasks` is the night-audit seam; tickets can block a room.
+- API: tasks, history, assign, start, checklist items, finish, inspect, cancel, stay-over tasks, checklists, maintenance tickets with block; Server-Sent Events for live screens.
+- Web: Tasks (cards and list, search, staff filter, history), Maintenance and Checklists tabs. English and Bangla.
+- Seed: two more housekeepers, tasks in every state, two arrivals into dirty rooms, a ticket blocking room 205.
+
 ## Check-in, check-out, folios and payments (2026-12-08)
 
 - Core: `@resovia/core/folio`: service charge then VAT on (net + service charge), per-line rounding, a rounding line on the total, reversals, refunds, early/late fees, check-out guard, check-in room rules. 50 tests (PLAN.md §9 was a stub; cases derived from the brief).

@@ -12,7 +12,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Daily operations | Dashboard                                                                                        | `/dashboard`     | Starter                   | Placeholder |
 | Daily operations | Bookings                                                                                         | `/bookings`      | Starter                   | Shipped     |
 | Daily operations | Rooms & Accommodation                                                                            | `/rooms`         | Starter                   | Shipped     |
-| Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Placeholder |
+| Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Shipped     |
 | Daily operations | Guests & Chat                                                                                    | `/guests`        | Starter                   | Placeholder |
 | Daily operations | Meals                                                                                            | `/meals`         | Business                  | Placeholder |
 | Property & team  | Staff & HRM                                                                                      | `/staff`         | Business (Full HR: Ultra) | Placeholder |
