@@ -234,3 +234,28 @@ describe("bookings API", () => {
     expect(res.status).toBe(422);
   });
 });
+
+describe("live board events", () => {
+  it("streams booking events after Last-Event-ID", async () => {
+    const res = await fetchStream(`${base}/events`, { "last-event-id": "0" });
+    expect(res.headers.get("content-type")).toContain("text/event-stream");
+    const reader = res.body!.getReader();
+    const decoder = new TextDecoder();
+    let text = "";
+    while (!text.includes("booking.created")) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value);
+    }
+    await reader.cancel();
+    expect(text).toMatch(/event: ready/);
+    expect(text).toMatch(/event: booking\ndata: \{"topic":"booking.created".*\nid: \d+/);
+  });
+});
+
+async function fetchStream(path: string, headers: Record<string, string>) {
+  const { app } = await import("./helpers");
+  return app.request(`http://localhost:3000/api/v1${path}`, {
+    headers: { cookie: owner.cookie, ...headers },
+  });
+}
