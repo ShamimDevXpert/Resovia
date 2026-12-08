@@ -5,19 +5,7 @@ import {
   type FolioLineKind,
   type PaymentMethod,
 } from "@resovia/core/folio";
-import {
-  and,
-  desc,
-  eq,
-  gte,
-  ilike,
-  inArray,
-  isNotNull,
-  lt,
-  or,
-  sql,
-  type SQL,
-} from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, isNotNull, lt, or, sql, type SQL } from "drizzle-orm";
 import type { Tx } from "../client";
 import { appendEvent } from "../bookings/context";
 import { BookingError } from "../bookings/errors";
@@ -79,10 +67,11 @@ const bumpBooking = async (
 };
 
 /**
- * A payment on a booking's folio with a receipt number. Cash goes into the
- * receiver's open cashbox and is refused without one.
+ * Inserts a payment on the booking's folio with a receipt number. Cash goes
+ * into the property's open front-desk cashbox and is refused without one.
+ * Does not bump the booking version (createBooking uses it for deposits).
  */
-export const recordFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) => {
+export const writeFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) => {
   if (!Number.isInteger(input.amount) || input.amount <= 0) {
     throw new BookingError(
       "invalid_request",
@@ -108,7 +97,8 @@ export const recordFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) =>
       method: input.method,
       amountPaisa: input.amount,
       reference: input.reference?.trim() || null,
-      isDeposit: input.isDeposit ?? booking.status === "confirmed",
+      isDeposit:
+        input.isDeposit ?? (booking.status === "confirmed" || booking.status === "tentative"),
       cashboxSessionId: drawer?.sessionId ?? null,
       receiptNo,
       receivedBy: ctx.userId,
@@ -128,8 +118,14 @@ export const recordFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) =>
       ctx,
     );
   }
-  const version = await bumpBooking(tx, ctx, input.propertyId, booking.id, "booking.paid");
-  return { ...payment!, version };
+  return payment!;
+};
+
+/** writeFolioPayment, then bump the booking version and tell live screens. */
+export const recordFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) => {
+  const payment = await writeFolioPayment(tx, input, ctx);
+  const version = await bumpBooking(tx, ctx, input.propertyId, input.bookingId, "booking.paid");
+  return { ...payment, version };
 };
 
 /** A refund is a negative payment pointing at the original, same method. Cash refunds come out of the drawer. */
