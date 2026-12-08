@@ -76,14 +76,12 @@ export async function seedDemo(db: Db) {
         })
         .returning();
       for (const o of DEMO_TENANT.outlets) {
-        await tx
-          .insert(s.outlets)
-          .values({
-            tenantId: DEMO_TENANT_ID,
-            propertyId: property!.id,
-            name: o.name,
-            kind: o.kind,
-          });
+        await tx.insert(s.outlets).values({
+          tenantId: DEMO_TENANT_ID,
+          propertyId: property!.id,
+          name: o.name,
+          kind: o.kind,
+        });
       }
       // rooms & rates seed: wired by the Rooms and Rates PR (seedRoomsAndRates(tx, { tenantId, propertyId })).
 
@@ -92,15 +90,13 @@ export async function seedDemo(db: Db) {
           .insert(s.memberships)
           .values({ tenantId: DEMO_TENANT_ID, userId: u.id, roleId: roleIds.get(u.role)! });
       }
-      await tx
-        .insert(s.auditLogs)
-        .values({
-          tenantId: DEMO_TENANT_ID,
-          actorUserId: ownerId,
-          action: "seed.demo",
-          entity: "tenant",
-          entityId: DEMO_TENANT_ID,
-        });
+      await tx.insert(s.auditLogs).values({
+        tenantId: DEMO_TENANT_ID,
+        actorUserId: ownerId,
+        action: "seed.demo",
+        entity: "tenant",
+        entityId: DEMO_TENANT_ID,
+      });
       return { propertyId: property!.id };
     },
     db,
