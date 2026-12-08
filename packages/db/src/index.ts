@@ -5,3 +5,4 @@ export * from "./schema/index";
 export { syncCatalog } from "./catalog";
 export * from "./rooms/availability-loader";
 export * from "./bookings/index";
+export * from "./folios/index";

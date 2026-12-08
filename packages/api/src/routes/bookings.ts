@@ -357,7 +357,7 @@ const QuoteSchema = z
 
 /* ---------- errors ---------- */
 
-const STATUS_FOR: Record<BookingError["code"], 404 | 409 | 422> = {
+export const STATUS_FOR: Record<BookingError["code"], 403 | 404 | 409 | 422> = {
   room_unavailable: 409,
   no_availability: 409,
   dates_closed: 409,
@@ -367,10 +367,18 @@ const STATUS_FOR: Record<BookingError["code"], 404 | 409 | 422> = {
   promo_invalid: 422,
   not_found: 404,
   transition_refused: 422,
+  room_not_ready: 409,
+  balance_due: 409,
+  refund_due: 409,
+  cashbox_closed: 409,
+  not_refundable: 422,
+  already_reversed: 409,
+  folio_closed: 409,
+  forbidden: 403,
 };
 
 /** Runs a repository call and turns a BookingError into the matching API error. */
-const run = async <T>(fn: () => Promise<T>): Promise<T> => {
+export const run = async <T>(fn: () => Promise<T>): Promise<T> => {
   try {
     return await fn();
   } catch (err) {

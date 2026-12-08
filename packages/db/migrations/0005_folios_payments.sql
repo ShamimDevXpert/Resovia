@@ -21,6 +21,13 @@ ALTER TABLE "properties"
   ADD CONSTRAINT "properties_tax_bps_ck" CHECK ("vat_bps" BETWEEN 0 AND 10000 AND "service_charge_bps" BETWEEN 0 AND 10000),
   ADD CONSTRAINT "properties_rounding_ck" CHECK ("invoice_rounding_paisa" IN (1, 50, 100, 500, 1000));
 
+-- The ID shown at check-in. The full number is kept for the guest register
+-- (police reporting for foreign guests); scans stay in guest_documents (R2).
+ALTER TABLE "guests"
+  ADD COLUMN "id_kind" "guest_document_kind",
+  ADD COLUMN "id_number" text,
+  ADD CONSTRAINT "guests_id_number_ck" CHECK ("id_number" IS NULL OR ("id_kind" IS NOT NULL AND "id_number" ~ '^[A-Za-z0-9-]{4,30}$'));
+
 CREATE TYPE "public"."folio_status" AS ENUM('open', 'settled', 'billed_to_company');
 CREATE TYPE "public"."folio_line_kind" AS ENUM('room', 'early_check_in', 'late_check_out', 'discount', 'extra', 'adjustment');
 
