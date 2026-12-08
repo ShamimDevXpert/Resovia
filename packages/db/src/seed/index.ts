@@ -6,6 +6,7 @@ import { migrate } from "../migrate";
 import * as s from "../schema/index";
 import { withTenant } from "../with-tenant";
 import { DEMO_STAFF, DEMO_TENANT } from "./fixtures";
+import { seedRoomsAndRates } from "./rooms";
 
 /** Password for every demo user. Dev and demo databases only. */
 export const DEMO_PASSWORD = "resovia-demo-123";
@@ -15,7 +16,8 @@ export const PLATFORM_ADMIN = { name: "Resovia Admin", email: "admin@resovia.tes
 
 /**
  * Seeds the demo tenant "Azure Bay Grand Resort" on Ultra: property, outlet
- * "Ocean Table", one staff user per role and a platform admin. Re-running
+ * "Ocean Table", 3 room types with 18 rooms and demo rates, one staff user per
+ * role and a platform admin. Re-running
  * replaces the demo tenant and its users.
  */
 export async function seedDemo(db: Db) {
@@ -83,7 +85,7 @@ export async function seedDemo(db: Db) {
           kind: o.kind,
         });
       }
-      // rooms & rates seed: wired by the Rooms and Rates PR (seedRoomsAndRates(tx, { tenantId, propertyId })).
+      await seedRoomsAndRates(tx, { tenantId: DEMO_TENANT_ID, propertyId: property!.id });
 
       for (const u of userIds) {
         await tx
