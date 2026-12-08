@@ -325,15 +325,13 @@ describe("moveBookingLine", () => {
   });
 
   it("refuses an out-of-order room", async () => {
-    await owner.db
-      .insert(s.roomBlocks)
-      .values({
-        tenantId: T,
-        propertyId,
-        roomId: roomIds["102"]!,
-        startDate: D(70),
-        endDate: D(75),
-      });
+    await owner.db.insert(s.roomBlocks).values({
+      tenantId: T,
+      propertyId,
+      roomId: roomIds["102"]!,
+      startDate: D(70),
+      endDate: D(75),
+    });
     const made = await inTenant((tx) =>
       createBooking(
         tx,

@@ -7,6 +7,7 @@ const PUBLIC = [
   /^\/accept-invite/,
   /^\/api\//,
   /^\/llms(-full)?\.txt$/,
+  /^\/docs\//,
   /^\/_next\//,
   /^\/favicon/,
 ];
