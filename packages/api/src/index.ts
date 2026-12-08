@@ -4,3 +4,4 @@ export { ApiError } from "./lib/errors";
 export { smsOutbox } from "./lib/sms";
 export * from "./middleware";
 export type * from "./types";
+export { setObjectStorage, type ObjectStorage } from "./lib/r2";

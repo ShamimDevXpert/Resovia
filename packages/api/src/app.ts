@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { ApiError } from "./lib/errors";
 import { loadSession } from "./middleware";
 import { bookings } from "./routes/bookings";
+import { guestDocuments } from "./routes/guest-documents";
 import { health } from "./routes/health";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
@@ -58,7 +59,8 @@ export function createApp() {
     .route("/", team)
     .route("/", rooms)
     .route("/", rates)
-    .route("/", bookings);
+    .route("/", bookings)
+    .route("/", guestDocuments);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",
