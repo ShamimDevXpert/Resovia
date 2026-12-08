@@ -1,0 +1,11 @@
+{
+  "name": "@resovia/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Resovia Staff (Expo). Placeholder until the mobile phase.",
+  "scripts": {
+    "typecheck": "echo 'mobile: placeholder, nothing to typecheck'",
+    "lint": "echo 'mobile: placeholder, nothing to lint'",
+    "test": "echo 'mobile: placeholder, no tests'"
+  }
+}
