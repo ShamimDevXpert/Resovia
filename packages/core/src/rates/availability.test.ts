@@ -5,7 +5,7 @@ import {
   computeAvailability,
   createGetAvailability,
 } from "./availability";
-import { addDays, dayOfWeek, eachDate, isIsoDate } from "./dates";
+import { addDays, dayOfWeek, eachDate, isIsoDate, todayIn } from "./dates";
 import { applyAdjustment } from "./pricing";
 import type { AvailabilityInput, RatePlanInput } from "./types";
 
@@ -73,6 +73,12 @@ describe("dates", () => {
       "2027-01-01",
     ]);
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
+  });
+
+  it("gives the business date in the property's time zone", () => {
+    const lateUtc = new Date("2026-12-08T19:30:00Z");
+    expect(todayIn("Asia/Dhaka", lateUtc)).toBe("2026-12-09");
+    expect(todayIn("UTC", lateUtc)).toBe("2026-12-08");
   });
 
   it("knows 2027-01-01 is a Friday", () => {

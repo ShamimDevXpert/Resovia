@@ -6,6 +6,8 @@ import { health } from "./routes/health";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
 import { onboarding } from "./routes/onboarding";
+import { rates } from "./routes/rates";
+import { rooms } from "./routes/rooms";
 import { signup } from "./routes/signup";
 import { team } from "./routes/team";
 import type { AppEnv } from "./types";
@@ -52,7 +54,9 @@ export function createApp() {
     .route("/", me)
     .route("/", onboarding)
     .route("/", invites)
-    .route("/", team);
+    .route("/", team)
+    .route("/", rooms)
+    .route("/", rates);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",

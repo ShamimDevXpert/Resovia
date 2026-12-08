@@ -41,3 +41,12 @@ export const eachDate = (from: IsoDate, to: IsoDate): IsoDate[] => {
  */
 export const isWithin = (date: IsoDate, start: IsoDate, end: IsoDate | null): boolean =>
   date >= start && (end === null || date < end);
+
+/** The calendar date right now in an IANA time zone (a property's business date). */
+export const todayIn = (timeZone: string, now: Date = new Date()): IsoDate =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
