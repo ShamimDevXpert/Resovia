@@ -100,22 +100,6 @@ export const folioLines = pgTable(
   ],
 );
 
-export const cashboxSessions = pgTable(
-  "cashbox_sessions",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    tenantId: tenantId(),
-    propertyId: propertyId(),
-    openedBy: text("opened_by").notNull(),
-    openedAt: ts("opened_at").notNull().defaultNow(),
-    openingFloatPaisa: money("opening_float_paisa").notNull().default(0),
-    closedAt: ts("closed_at"),
-    closedBy: text("closed_by"),
-    closingCountPaisa: money("closing_count_paisa"),
-  },
-  (t) => [unique("cashbox_sessions_tenant_id_uq").on(t.tenantId, t.id)],
-);
-
 export const documentCounters = pgTable(
   "document_counters",
   {

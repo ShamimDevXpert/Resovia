@@ -13,7 +13,6 @@ import {
   ilike,
   inArray,
   isNotNull,
-  isNull,
   lt,
   or,
   sql,
@@ -23,7 +22,8 @@ import type { Tx } from "../client";
 import { appendEvent } from "../bookings/context";
 import { BookingError } from "../bookings/errors";
 import { bookings, guests, payments } from "../schema/bookings";
-import { cashboxSessions, folioLines, folios } from "../schema/folios";
+import { CashboxError, postCashboxEntry, requireOpenCashboxSession } from "../cashbox/seam";
+import { folioLines, folios } from "../schema/folios";
 import {
   ensureFolio,
   loadBillingSettings,
@@ -35,99 +35,13 @@ import {
   type Ctx,
 } from "./context";
 
-/* ---------- cashbox seam ---------- */
-
-/**
- * Minimal cashbox seam: a person opens a drawer for a property, cash payments
- * and cash refunds are tied to their open drawer, and they close it. The
- * Cashbox module adds movements, counted cash and the day close on top.
- */
-export const currentCashbox = async (tx: Tx, propertyId: string, userId: string) => {
-  const [open] = await tx
-    .select()
-    .from(cashboxSessions)
-    .where(
-      and(
-        eq(cashboxSessions.propertyId, propertyId),
-        eq(cashboxSessions.openedBy, userId),
-        isNull(cashboxSessions.closedAt),
-      ),
-    );
-  return open ?? null;
-};
-
-export const openCashbox = async (
-  tx: Tx,
-  input: { propertyId: string; openingFloat: number },
-  ctx: Ctx,
-) => {
-  if (!Number.isInteger(input.openingFloat) || input.openingFloat < 0) {
-    throw new BookingError("invalid_request", "Enter an opening float of zero or more.");
+const requireOpenCashbox = async (tx: Tx, propertyId: string) => {
+  try {
+    return await requireOpenCashboxSession(tx, { propertyId });
+  } catch (err) {
+    if (err instanceof CashboxError) throw new BookingError("cashbox_closed", err.message);
+    throw err;
   }
-  const existing = await currentCashbox(tx, input.propertyId, ctx.userId);
-  if (existing) return existing;
-  const [row] = await tx
-    .insert(cashboxSessions)
-    .values({
-      tenantId: ctx.tenantId,
-      propertyId: input.propertyId,
-      openedBy: ctx.userId,
-      openingFloatPaisa: input.openingFloat,
-    })
-    .returning();
-  return row!;
-};
-
-export const closeCashbox = async (
-  tx: Tx,
-  input: { propertyId: string; countedCash?: number | null },
-  ctx: Ctx,
-) => {
-  const open = await currentCashbox(tx, input.propertyId, ctx.userId);
-  if (!open) throw new BookingError("cashbox_closed", "You have no open cashbox.");
-  const [row] = await tx
-    .update(cashboxSessions)
-    .set({
-      closedAt: new Date(),
-      closedBy: ctx.userId,
-      closingCountPaisa: input.countedCash ?? null,
-    })
-    .where(eq(cashboxSessions.id, open.id))
-    .returning();
-  return row!;
-};
-
-/** Cash in the drawer from payments: float + cash payments - cash refunds. */
-export const cashboxSummary = async (tx: Tx, propertyId: string, userId: string) => {
-  const open = await currentCashbox(tx, propertyId, userId);
-  if (!open) return null;
-  const [row] = await tx
-    .select({
-      cashIn: sql<number>`coalesce(sum(${payments.amountPaisa}) filter (where ${payments.amountPaisa} > 0), 0)::bigint`,
-      cashOut: sql<number>`coalesce(-sum(${payments.amountPaisa}) filter (where ${payments.amountPaisa} < 0), 0)::bigint`,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(payments)
-    .where(eq(payments.cashboxSessionId, open.id));
-  const cashIn = Number(row?.cashIn ?? 0);
-  const cashOut = Number(row?.cashOut ?? 0);
-  return {
-    id: open.id,
-    openedAt: open.openedAt.toISOString(),
-    openingFloat: open.openingFloatPaisa,
-    cashIn,
-    cashOut,
-    expected: open.openingFloatPaisa + cashIn - cashOut,
-    payments: row?.count ?? 0,
-  };
-};
-
-const requireOpenCashbox = async (tx: Tx, propertyId: string, userId: string) => {
-  const open = await currentCashbox(tx, propertyId, userId);
-  if (!open) {
-    throw new BookingError("cashbox_closed", "Open your cashbox before taking or refunding cash.");
-  }
-  return open;
 };
 
 /* ---------- payments ---------- */
@@ -182,8 +96,7 @@ export const recordFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) =>
   if (!booking) throw new BookingError("not_found", "Booking not found.");
   const folio = await ensureFolio(tx, ctx, input.propertyId, booking.id);
   if (folio.status === "settled") throw new BookingError("folio_closed", "This folio is settled.");
-  const drawer =
-    input.method === "cash" ? await requireOpenCashbox(tx, input.propertyId, ctx.userId) : null;
+  const drawer = input.method === "cash" ? await requireOpenCashbox(tx, input.propertyId) : null;
   const receiptNo = await nextDocumentNumber(tx, ctx, input.propertyId, "receipt");
   const [payment] = await tx
     .insert(payments)
@@ -196,11 +109,25 @@ export const recordFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) =>
       amountPaisa: input.amount,
       reference: input.reference?.trim() || null,
       isDeposit: input.isDeposit ?? booking.status === "confirmed",
-      cashboxSessionId: drawer?.id ?? null,
+      cashboxSessionId: drawer?.sessionId ?? null,
       receiptNo,
       receivedBy: ctx.userId,
     })
     .returning();
+  if (drawer) {
+    await postCashboxEntry(
+      tx,
+      {
+        sessionId: drawer.sessionId,
+        direction: "in",
+        category: "room_payment",
+        amountPaisa: input.amount,
+        sourceType: "payment",
+        sourceId: payment!.id,
+      },
+      ctx,
+    );
+  }
   const version = await bumpBooking(tx, ctx, input.propertyId, booking.id, "booking.paid");
   return { ...payment!, version };
 };
@@ -214,11 +141,14 @@ export const refundFolioPayment = async (
   if (input.reason.trim().length < 3) {
     throw new BookingError("invalid_request", "Say why the money is going back.");
   }
+  // payments is append-only (no UPDATE grant, so no row lock): serialise refunds per payment.
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${`refund:${input.paymentId}`}, 0))`,
+  );
   const [original] = await tx
     .select()
     .from(payments)
-    .where(and(eq(payments.id, input.paymentId), eq(payments.propertyId, input.propertyId)))
-    .for("update");
+    .where(and(eq(payments.id, input.paymentId), eq(payments.propertyId, input.propertyId)));
   if (!original) throw new BookingError("not_found", "Payment not found.");
   const related = await tx.select().from(payments).where(eq(payments.reversesId, original.id));
   let row;
@@ -231,8 +161,7 @@ export const refundFolioPayment = async (
   } catch (err) {
     throw new BookingError("not_refundable", (err as Error).message);
   }
-  const drawer =
-    original.method === "cash" ? await requireOpenCashbox(tx, input.propertyId, ctx.userId) : null;
+  const drawer = original.method === "cash" ? await requireOpenCashbox(tx, input.propertyId) : null;
   const receiptNo = await nextDocumentNumber(tx, ctx, input.propertyId, "receipt");
   const [refund] = await tx
     .insert(payments)
@@ -246,11 +175,26 @@ export const refundFolioPayment = async (
       reference: original.reference,
       reversesId: original.id,
       reason: input.reason.trim(),
-      cashboxSessionId: drawer?.id ?? null,
+      cashboxSessionId: drawer?.sessionId ?? null,
       receiptNo,
       receivedBy: ctx.userId,
     })
     .returning();
+  if (drawer) {
+    await postCashboxEntry(
+      tx,
+      {
+        sessionId: drawer.sessionId,
+        direction: "out",
+        category: "refund",
+        amountPaisa: -row.amount,
+        sourceType: "payment",
+        sourceId: refund!.id,
+        note: input.reason.trim(),
+      },
+      ctx,
+    );
+  }
   if (original.bookingId) {
     await bumpBooking(tx, ctx, input.propertyId, original.bookingId, "booking.refunded");
   }

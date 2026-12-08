@@ -1,7 +1,8 @@
 -- 0005 Check-in, folios and payments: property stay/billing settings, folios,
--- append-only folio lines, payment refunds as reversals, a minimal cashbox
--- session seam (the Cashbox module builds on it), invoices and document
--- counters. Money is paisa; rates are basis points.
+-- append-only folio lines, payment refunds as reversals, invoices and
+-- document counters. Cashbox tables belong to the Cashbox module (0006);
+-- payments.cashbox_session_id is added here without a foreign key and 0006
+-- adds the FK. Money is paisa; rates are basis points.
 
 -- Property stay and billing settings (vat_bps and service_charge_bps exist since 0000).
 ALTER TABLE "properties"
@@ -76,23 +77,6 @@ CREATE TABLE "folio_lines" (
 	CONSTRAINT "folio_lines_description_ck" CHECK (length(trim("description")) > 0)
 );
 
-CREATE TABLE "cashbox_sessions" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"tenant_id" uuid NOT NULL,
-	"property_id" uuid NOT NULL,
-	"opened_by" text NOT NULL,
-	"opened_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"opening_float_paisa" bigint DEFAULT 0 NOT NULL,
-	"closed_at" timestamp with time zone,
-	"closed_by" text,
-	"closing_count_paisa" bigint,
-	CONSTRAINT "cashbox_sessions_tenant_id_uq" UNIQUE("tenant_id","id"),
-	CONSTRAINT "cashbox_sessions_float_ck" CHECK ("opening_float_paisa" >= 0),
-	CONSTRAINT "cashbox_sessions_closed_ck" CHECK (("closed_at" IS NULL) = ("closed_by" IS NULL))
-);
--- One open drawer per person per property.
-CREATE UNIQUE INDEX "cashbox_sessions_one_open_uq" ON "cashbox_sessions" ("tenant_id","property_id","opened_by") WHERE "closed_at" IS NULL;
-
 CREATE TABLE "document_counters" (
 	"tenant_id" uuid NOT NULL,
 	"property_id" uuid NOT NULL,
@@ -138,8 +122,6 @@ ALTER TABLE "folio_lines" ADD CONSTRAINT "folio_lines_property_id_properties_id_
 ALTER TABLE "folio_lines" ADD CONSTRAINT "folio_lines_folio_fk" FOREIGN KEY ("tenant_id","folio_id") REFERENCES "public"."folios"("tenant_id","id") ON DELETE restrict;
 ALTER TABLE "folio_lines" ADD CONSTRAINT "folio_lines_reverses_fk" FOREIGN KEY ("tenant_id","reverses_id") REFERENCES "public"."folio_lines"("tenant_id","id") ON DELETE restrict;
 ALTER TABLE "folio_lines" ADD CONSTRAINT "folio_lines_booking_room_fk" FOREIGN KEY ("tenant_id","booking_room_id") REFERENCES "public"."booking_rooms"("tenant_id","id") ON DELETE SET NULL ("booking_room_id");
-ALTER TABLE "cashbox_sessions" ADD CONSTRAINT "cashbox_sessions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade;
-ALTER TABLE "cashbox_sessions" ADD CONSTRAINT "cashbox_sessions_property_id_properties_id_fk" FOREIGN KEY ("property_id") REFERENCES "public"."properties"("id") ON DELETE cascade;
 ALTER TABLE "document_counters" ADD CONSTRAINT "document_counters_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade;
 ALTER TABLE "document_counters" ADD CONSTRAINT "document_counters_property_id_properties_id_fk" FOREIGN KEY ("property_id") REFERENCES "public"."properties"("id") ON DELETE cascade;
 ALTER TABLE "invoices" ADD CONSTRAINT "invoices_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade;
@@ -147,7 +129,6 @@ ALTER TABLE "invoices" ADD CONSTRAINT "invoices_property_id_properties_id_fk" FO
 ALTER TABLE "invoices" ADD CONSTRAINT "invoices_folio_fk" FOREIGN KEY ("tenant_id","folio_id") REFERENCES "public"."folios"("tenant_id","id") ON DELETE restrict;
 ALTER TABLE "payments" ADD CONSTRAINT "payments_folio_fk" FOREIGN KEY ("tenant_id","folio_id") REFERENCES "public"."folios"("tenant_id","id") ON DELETE restrict;
 ALTER TABLE "payments" ADD CONSTRAINT "payments_reverses_fk" FOREIGN KEY ("tenant_id","reverses_id") REFERENCES "public"."payments"("tenant_id","id") ON DELETE restrict;
-ALTER TABLE "payments" ADD CONSTRAINT "payments_cashbox_session_fk" FOREIGN KEY ("tenant_id","cashbox_session_id") REFERENCES "public"."cashbox_sessions"("tenant_id","id") ON DELETE restrict;
 
 CREATE INDEX "folios_property_status_idx" ON "folios" USING btree ("tenant_id","property_id","status");
 CREATE INDEX "folio_lines_folio_idx" ON "folio_lines" USING btree ("tenant_id","folio_id","posted_at");
@@ -159,7 +140,7 @@ CREATE UNIQUE INDEX "payments_receipt_uq" ON "payments" ("tenant_id","property_i
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['folios','folio_lines','cashbox_sessions','document_counters','invoices']
+  FOREACH t IN ARRAY ARRAY['folios','folio_lines','document_counters','invoices']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
@@ -170,7 +151,5 @@ BEGIN
 END $$;
 
 GRANT SELECT, INSERT, UPDATE ON folios, document_counters TO resovia_app;
--- Opening and closing a drawer; the Cashbox module adds its own append-only entries.
-GRANT SELECT, INSERT, UPDATE ON cashbox_sessions TO resovia_app;
 -- Folio lines and invoices are append-only for the app, like payments.
 GRANT SELECT, INSERT ON folio_lines, invoices TO resovia_app;
