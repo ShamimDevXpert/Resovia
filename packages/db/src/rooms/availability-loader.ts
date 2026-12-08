@@ -1,6 +1,7 @@
 import { and, eq, gt, gte, isNull, lt, or } from "drizzle-orm";
 import { BD_WEEKEND_DAYS, type AvailabilityLoader, type IsoDate } from "@resovia/core/rates";
 import type { Tx } from "../client";
+import { bookingRooms } from "../schema/bookings";
 import { rateOverrides, ratePlans, roomBlocks, roomTypes, rooms } from "../schema/rooms";
 
 /**
@@ -9,7 +10,8 @@ import { rateOverrides, ratePlans, roomBlocks, roomTypes, rooms } from "../schem
  *
  *   await withTenant(ctx, (tx) => createGetAvailability(availabilityLoader(tx))(propertyId, from, to));
  *
- * Bookings join in once the Bookings module adds booking_rooms (migration 0004).
+ * Bookings are the booking_rooms rows that still hold inventory (tentative,
+ * confirmed or checked in), one row per room, assigned or in the "No room" lane.
  */
 export const availabilityLoader =
   (tx: Tx): AvailabilityLoader =>
@@ -42,6 +44,22 @@ export const availabilityLoader =
         ),
       );
 
+    const held = await tx
+      .select({
+        roomTypeId: bookingRooms.roomTypeId,
+        checkIn: bookingRooms.checkIn,
+        checkOut: bookingRooms.checkOut,
+      })
+      .from(bookingRooms)
+      .where(
+        and(
+          eq(bookingRooms.propertyId, propertyId),
+          eq(bookingRooms.holdsInventory, true),
+          lt(bookingRooms.checkIn, to),
+          gt(bookingRooms.checkOut, from),
+        ),
+      );
+
     return {
       weekendDays: [...BD_WEEKEND_DAYS],
       roomTypes: types
@@ -49,7 +67,7 @@ export const availabilityLoader =
         .map((t) => ({ id: t.id, name: t.name, baseRate: t.baseRatePaisa, isActive: t.isActive })),
       rooms: roomRows.map((r) => ({ id: r.id, roomTypeId: r.roomTypeId, isActive: r.isActive })),
       blocks: blocks.map((b) => ({ roomId: b.roomId, startDate: b.startDate, endDate: b.endDate })),
-      bookings: [],
+      bookings: held.map((b) => ({ ...b, quantity: 1 })),
       ratePlans: plans.map((p) => ({
         id: p.id,
         kind: p.kind,

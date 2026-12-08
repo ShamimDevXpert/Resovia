@@ -10,7 +10,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Group            | Module                                                                                           | Route            | Cheapest plan             | Status      |
 | ---------------- | ------------------------------------------------------------------------------------------------ | ---------------- | ------------------------- | ----------- |
 | Daily operations | Dashboard                                                                                        | `/dashboard`     | Starter                   | Placeholder |
-| Daily operations | Bookings                                                                                         | `/bookings`      | Starter                   | Placeholder |
+| Daily operations | Bookings                                                                                         | `/bookings`      | Starter                   | Shipped     |
 | Daily operations | Rooms & Accommodation                                                                            | `/rooms`         | Starter                   | Shipped     |
 | Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Placeholder |
 | Daily operations | Guests & Chat                                                                                    | `/guests`        | Starter                   | Placeholder |

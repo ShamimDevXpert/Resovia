@@ -2,6 +2,14 @@
 
 All notable changes to Resovia. Newest first.
 
+## Bookings (2026-12-08)
+
+- Core: `moveBooking()` rules (out of order, checked-in arrival locked, keep or reprice on a room-type change), `assignRoom()` scoring, totals and payment state, chip tones, `BK-0001` codes.
+- Database: migration `0004_bookings` with guests, guest documents, bookings, booking rooms, payments (append-only) and a live event feed; FORCE RLS on all; a GiST exclusion constraint makes overlapping stays in one room impossible; a per-room-type lock stops two desks taking the last room. Availability now counts bookings.
+- API: board, list, create and walk-in, detail with audit timeline, move, status, payments, auto-assign, quote, guest search, private R2 upload for ID scans, and Server-Sent Events for live screens.
+- Web: Table, Calendar (7/14/30 days, drag and drop with optimistic update and rollback) and Room board tabs; New booking and Walk-in drawers; booking detail page. English and Bangla.
+- Tests: Playwright race where two desks book the last room at once and one is told it is no longer available.
+
 ## Rooms & Accommodation, Discounts & Rates (2026-12-08)
 
 - Core: `getAvailability` engine (override → seasonal → weekend → base; blocked, booked, free, oversold, closed, min stay) and discount/promo rules (`checkPromoCode`, `bestDiscount`, no stacking). `todayIn()` for a property's business date.
