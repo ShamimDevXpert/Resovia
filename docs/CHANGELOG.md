@@ -2,6 +2,14 @@
 
 All notable changes to Resovia. Newest first.
 
+## Cashbox (2026-12-08)
+
+- Core: cash categories by side, `sessionTotals()` (float + in − out, by category, reversals net out), denominations ৳1000 to ৳1, `closeCheck()` with the variance limit. New permission `cashbox:approve`; front desk can now close its drawer.
+- Database: migration `0006_cashbox` with `cashboxes` (front desk and per-outlet), `cashbox_sessions` (one open per drawer), append-only `cashbox_entries` (reversals, linked handover legs), `approval_pins`; triggers stop entries into a closed day and edits to a closed day; FORCE RLS on all. Seam for Payments: `requireOpenCashboxSession` and `postCashboxEntry`.
+- API: today, movements, closed days, approvers, setup, open, cash in/out, reverse, handover, close with manager PIN, set PIN.
+- Web: Today, Movements and Closed days tabs. English and Bangla.
+- Seed: two closed days and an open day at the front desk (৳24,350 expected) and Ocean Table (৳5,935).
+
 ## Bookings (2026-12-08)
 
 - Core: `moveBooking()` rules (out of order, checked-in arrival locked, keep or reprice on a room-type change), `assignRoom()` scoring, totals and payment state, chip tones, `BK-0001` codes.

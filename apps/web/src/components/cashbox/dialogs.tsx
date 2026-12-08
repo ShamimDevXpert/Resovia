@@ -299,25 +299,25 @@ export function CloseDialog({
         return null;
       }}
     >
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2" data-testid="denominations">
+      <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2" data-testid="denominations">
         {DENOMINATIONS.map((d) => {
           const n = count[`${d}`] ?? 0;
           return (
             <label key={d} className="flex items-center gap-2 text-sm">
-              <span className="tabular w-14 shrink-0 font-medium">৳{d}</span>
+              <span className="tabular w-12 shrink-0 font-medium">৳{d}</span>
               <span className="text-muted-foreground">×</span>
               <Input
                 aria-label={`৳${d}`}
                 name={`d${d}`}
                 inputMode="numeric"
-                className="h-9"
+                className="h-9 w-20 shrink-0"
                 value={n === 0 ? "" : String(n)}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "");
                   setCount((c) => ({ ...c, [`${d}`]: v === "" ? 0 : Number(v) }));
                 }}
               />
-              <span className="tabular w-20 shrink-0 text-right text-xs text-muted-foreground">
+              <span className="tabular min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
                 {n ? taka(d * 100 * n, locale) : ""}
               </span>
             </label>

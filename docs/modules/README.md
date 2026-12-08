@@ -20,7 +20,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Property & team  | Other Services                                                                                   | `/services`      | Business                  | Placeholder |
 | Money & pricing  | Discounts & Rates                                                                                | `/rates`         | Starter                   | Shipped     |
 | Money & pricing  | Payments                                                                                         | `/payments`      | Starter                   | Placeholder |
-| Money & pricing  | Cashbox                                                                                          | `/cashbox`       | Starter                   | Placeholder |
+| Money & pricing  | Cashbox                                                                                          | `/cashbox`       | Starter                   | Shipped     |
 | Money & pricing  | Finance                                                                                          | `/finance`       | Business                  | Placeholder |
 | Money & pricing  | Expenses                                                                                         | `/expenses`      | Business                  | Placeholder |
 | Money & pricing  | Billing & Subscription                                                                           | `/billing`       | Starter                   | Placeholder |
