@@ -359,10 +359,11 @@ const progressLine = (task: HkTask, zone: string, locale: Locale, t: T) => {
 function PrimaryAction({ task, actions, t }: { task: HkTask; actions: CardActions; t: T }) {
   const a = actions.abilities;
   if (!a.canWrite) return null;
-  if (task.status === "pending" && !task.assignee && a.canInspect) {
+  // A supervisor hands unassigned work out; with no housekeepers on the team, they clean it.
+  if (task.status === "pending" && !task.assignee && a.canInspect && actions.staff.length > 0) {
     return (
       <NativeSelect
-        className="w-auto"
+        className="h-8 w-auto text-xs"
         defaultValue=""
         disabled={actions.busy}
         aria-label={t("housekeeping.assign")}
@@ -436,7 +437,7 @@ function TaskCard({
           <div className="text-lg font-semibold">
             {t("housekeeping.room", { number: task.roomNumber })}
           </div>
-          <div className="truncate text-sm text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             {task.roomTypeName}
             {task.floor !== null && ` · ${t("housekeeping.floor", { n: task.floor })}`}
             {" · "}
