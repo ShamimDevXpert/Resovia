@@ -567,5 +567,157 @@
     "confirmDelete": "Delete this? This cannot be undone.",
     "noProperty": "Add a property first.",
     "readOnly": "You can view this page but not change it."
+  },
+  "frontDesk": {
+    "checkIn": {
+      "title": "Check in",
+      "room": "Room",
+      "readyOnly": "Only ready rooms are listed. A manager can pick one that is not ready.",
+      "notReady": "not ready",
+      "keepRoom": "Keep room {n}",
+      "idKind": "ID type",
+      "idNumber": "ID number",
+      "idPhoto": "ID photo (optional)",
+      "early": "Early check-in before {time}: fee {fee}",
+      "waive": "Waive the fee",
+      "notArrival": "Check-in opens on the arrival day.",
+      "assignFirst": "Choose a room for every guest.",
+      "takePayment": "Take payment now (optional)",
+      "submit": "Check in",
+      "done": "Checked in",
+      "walkInHint": "Walk-in created. Record the guest's ID to finish check-in."
+    },
+    "folio": {
+      "title": "Folio",
+      "roomBill": "Room bill",
+      "extras": "Extras",
+      "paid": "Paid",
+      "balance": "Balance",
+      "subtotal": "Subtotal",
+      "serviceCharge": "Service charge {rate}",
+      "vat": "VAT {rate}",
+      "rounding": "Rounding",
+      "total": "Total",
+      "noLines": "Nothing posted yet. Room nights post at check-in.",
+      "date": "Date",
+      "item": "Item",
+      "amount": "Amount",
+      "reverse": "Reverse",
+      "reversed": "Reversed",
+      "reversal": "Reversal",
+      "reason": "Reason",
+      "addExtra": "Add extra",
+      "description": "Description",
+      "add": "Add",
+      "charged": "Charge added",
+      "reversedOk": "Line reversed",
+      "kind": {
+        "room": "Room night",
+        "early_check_in": "Early check-in",
+        "late_check_out": "Late check-out",
+        "discount": "Discount",
+        "extra": "Extra",
+        "adjustment": "Adjustment"
+      }
+    },
+    "checkOut": {
+      "title": "Check out",
+      "late": "Late check-out after {time}: fee {fee}",
+      "billToCompany": "Bill to company",
+      "companyName": "Company name",
+      "companyAddress": "Company address",
+      "companyTaxId": "BIN / tax ID",
+      "sendSms": "SMS receipt",
+      "sendEmail": "Email receipt",
+      "blocked": "Collect the balance of {amount}, or bill it to a company.",
+      "refundDue": "The guest has paid {amount} too much. Refund it first.",
+      "submit": "Check out",
+      "done": "Checked out · invoice {number}",
+      "invoice": "Invoice",
+      "proForma": "Pro-forma invoice"
+    },
+    "pay": {
+      "method": "Method",
+      "amount": "Amount (৳)",
+      "reference": "Reference",
+      "cashClosed": "Cash needs an open cashbox.",
+      "openCashbox": "Open cashbox",
+      "receipt": "Receipt",
+      "refund": "Refund",
+      "refundAmount": "Refund amount (৳)",
+      "refundReason": "Reason",
+      "refundSubmit": "Refund",
+      "refunded": "Refunded",
+      "receiptNo": "Receipt {n}"
+    },
+    "invoice": {
+      "title": "Tax invoice",
+      "proForma": "Pro-forma invoice",
+      "number": "Invoice {n}",
+      "billedTo": "Billed to",
+      "guest": "Guest",
+      "stay": "Stay",
+      "booking": "Booking",
+      "vatReg": "VAT reg. {n}",
+      "print": "Print or save as PDF",
+      "payments": "Payments",
+      "thanks": "Thank you for staying with us.",
+      "issued": "Issued {date}",
+      "notIssued": "Not issued yet: final at check-out."
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "refundTitle": "Refund receipt",
+      "from": "Received from",
+      "by": "Received by",
+      "balanceAfter": "Balance after this",
+      "forBooking": "For booking"
+    }
+  },
+  "payments": {
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "method": "Method",
+      "all": "All methods",
+      "search": "Booking, guest, receipt or reference",
+      "apply": "Apply"
+    },
+    "stats": {
+      "received": "Received",
+      "refunded": "Refunded",
+      "net": "Net",
+      "count": "Rows"
+    },
+    "col": {
+      "date": "Date",
+      "receipt": "Receipt",
+      "booking": "Booking",
+      "guest": "Guest",
+      "method": "Method",
+      "reference": "Reference",
+      "by": "By",
+      "amount": "Amount"
+    },
+    "empty": "No payments match these filters.",
+    "emptyDue": "Nothing owed. Every folio is settled.",
+    "emptyRefunds": "No refunds yet.",
+    "due": {
+      "balance": "Balance",
+      "total": "Total",
+      "billTo": "Bill to",
+      "status": "Status",
+      "departure": "Departure"
+    },
+    "cashbox": {
+      "open": "Cashbox open",
+      "closed": "Cashbox closed",
+      "openIt": "Open cashbox",
+      "closeIt": "Close cashbox",
+      "stub": "Temporary switch until the Cashbox module ships."
+    },
+    "refundOf": "Refund of {n}",
+    "prev": "Previous",
+    "next": "Next"
   }
 }
