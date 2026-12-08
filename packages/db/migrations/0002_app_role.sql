@@ -1,11 +1,15 @@
 -- Application role. No BYPASSRLS, does not own tables.
 -- Login and password are set per environment (see src/migrate.ts for local/CI;
 -- on Neon: ALTER ROLE resovia_app LOGIN PASSWORD '<secret>').
+-- Roles are cluster-wide, so two databases migrating at once (parallel test
+-- packages) can race between the check and the CREATE. Losing that race is fine.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'resovia_app') THEN
     CREATE ROLE resovia_app NOLOGIN NOBYPASSRLS;
   END IF;
+EXCEPTION WHEN duplicate_object OR unique_violation THEN
+  NULL;
 END $$;
 
 GRANT USAGE ON SCHEMA public, app TO resovia_app;
