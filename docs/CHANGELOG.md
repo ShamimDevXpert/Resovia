@@ -2,6 +2,13 @@
 
 All notable changes to Resovia. Newest first.
 
+## Rooms & Accommodation, Discounts & Rates (2026-12-08)
+
+- Core: `getAvailability` engine (override → seasonal → weekend → base; blocked, booked, free, oversold, closed, min stay) and discount/promo rules (`checkPromoCode`, `bestDiscount`, no stacking). `todayIn()` for a property's business date.
+- Database: migration `0003_rooms_rates` with `room_types`, `rooms`, `room_blocks`, `rate_plans`, `rate_overrides`, `discounts`, `promo_codes`; FORCE RLS on all, composite tenant FKs, no overlapping out-of-order periods, case-insensitive promo codes. Demo seed adds 3 room types, 18 rooms, a weekend rule, a winter season, two discounts and `WELCOME1000`.
+- API: room types, rooms (bulk create, bulk status), out-of-order periods, availability, rate plans, bulk rate overrides, discounts, promo codes and code validation; new permissions `rates:read` and `rates:write`.
+- Web: Rooms, Room types and Out of order tabs; Rate calendar with bulk price, close and min-stay editing; Seasons & weekends; Discounts; Promo codes with a tester. English and Bangla.
+
 ## Phase 0: Foundation (2026-12-08)
 
 - Turborepo + pnpm monorepo: `apps/web`, `apps/mobile` (placeholder), `packages/{core,db,api,api-client,ui,tsconfig,eslint-config}`.

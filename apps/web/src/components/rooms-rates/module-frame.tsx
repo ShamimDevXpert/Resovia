@@ -1,0 +1,95 @@
+import "server-only";
+import { cheapestPlanFor, findModule, PLAN_LABELS, type Permission } from "@resovia/core";
+import { Button, EmptyState, PageHeader } from "@resovia/ui";
+import { LockIcon } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getT } from "@/i18n/server";
+import { apiFetch } from "@/lib/api-server";
+import { currentProperty, getMe, type MeProperty } from "@/lib/session";
+
+export type ModuleContext = {
+  property: MeProperty;
+  canWrite: boolean;
+  locale: "en" | "bn";
+  /** GET a path under /properties/:propertyId. Throws on a non-200. */
+  load: <T>(path: string) => Promise<T>;
+};
+
+/**
+ * Shared frame for the Rooms and Rates screens: header with the module's tabs,
+ * plan lock, read-only notice, and a loader bound to the current property.
+ */
+export async function moduleContext(
+  moduleId: "rooms" | "rates",
+  tab: string,
+  writePermission: Permission,
+): Promise<
+  | { kind: "ready"; ctx: ModuleContext; header: React.ReactNode }
+  | { kind: "blocked"; page: React.ReactNode }
+> {
+  const mod = findModule(moduleId);
+  const me = await getMe();
+  if (!mod || !me?.current) notFound();
+  const { t, locale } = await getT();
+  const property = await currentProperty(me);
+  const locked = mod.feature !== null && !me.current.features.includes(mod.feature);
+  const header = (
+    <PageHeader
+      title={mod.label[locale]}
+      subtitle={property?.name ?? me.current.tenantName}
+      linkComponent={Link}
+      tabs={
+        locked
+          ? []
+          : mod.tabs.map((x) => ({
+              href: `${mod.href}/${x.slug}`,
+              label: x.label[locale],
+              active: x.slug === tab,
+            }))
+      }
+    />
+  );
+  if (locked || !property) {
+    const plan = mod.feature ? PLAN_LABELS[cheapestPlanFor(mod.feature)][locale] : "";
+    return {
+      kind: "blocked",
+      page: (
+        <div className="flex flex-col gap-6">
+          {header}
+          {locked ? (
+            <EmptyState
+              icon={<LockIcon />}
+              title={t("placeholder.lockedTitle")}
+              description={t("placeholder.lockedDescription", { module: mod.label[locale], plan })}
+              action={
+                <Button asChild variant="accent">
+                  <Link href="/billing">{t("placeholder.upgrade")}</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState title={t("forms.noProperty")} />
+          )}
+        </div>
+      ),
+    };
+  }
+  const perms = me.current.permissions;
+  const base = `/properties/${property.id}`;
+  return {
+    kind: "ready",
+    header,
+    ctx: {
+      property,
+      locale,
+      canWrite: perms.includes("*") || perms.includes(writePermission),
+      load: async <T,>(path: string) => {
+        const { status, data } = await apiFetch<T>(`${base}${path}`);
+        if (status === 403) notFound();
+        if (status !== 200) throw new Error(`GET ${path} failed with ${status}`);
+        return data;
+      },
+    },
+  };
+}

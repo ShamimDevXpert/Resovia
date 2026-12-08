@@ -83,7 +83,7 @@ export const MODULES: ModuleDef[] = [
     tabs: [
       t("rooms", "Rooms", "রুম"),
       t("types", "Room types", "রুমের ধরন"),
-      t("amenities", "Amenities", "সুবিধা"),
+      t("out-of-order", "Out of order", "আউট অফ অর্ডার"),
     ],
   },
   {
@@ -177,7 +177,8 @@ export const MODULES: ModuleDef[] = [
     label: { en: "Discounts & Rates", bn: "ছাড় ও রেট" },
     description: "Rate plans, seasonal prices, closed dates, discounts and promo codes.",
     tabs: [
-      t("rates", "Rates", "রেট"),
+      t("calendar", "Rate calendar", "রেট ক্যালেন্ডার"),
+      t("rules", "Seasons & weekends", "সিজন ও সাপ্তাহিক ছুটি"),
       t("discounts", "Discounts", "ছাড়"),
       t("promo", "Promo codes", "প্রোমো কোড"),
     ],
