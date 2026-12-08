@@ -10,7 +10,8 @@ import type { Tx } from "../client";
 import { appendEvent } from "../bookings/context";
 import { BookingError } from "../bookings/errors";
 import { bookings, guests, payments } from "../schema/bookings";
-import { CashboxError, postCashboxEntry, requireOpenCashboxSession } from "../cashbox/seam";
+import { CashboxError } from "../cashbox/errors";
+import { postCashboxEntry, requireOpenCashboxSession, type PostEntryInput } from "../cashbox/seam";
 import { folioLines, folios } from "../schema/folios";
 import {
   ensureFolio,
@@ -23,14 +24,29 @@ import {
   type Ctx,
 } from "./context";
 
-const requireOpenCashbox = async (tx: Tx, propertyId: string) => {
-  try {
-    return await requireOpenCashboxSession(tx, { propertyId });
-  } catch (err) {
-    if (err instanceof CashboxError) throw new BookingError("cashbox_closed", err.message);
-    throw err;
+/* ---------- cashbox seam (Cashbox module, 0006) ---------- */
+
+const asBookingError = (err: unknown): never => {
+  if (err instanceof CashboxError) {
+    if (err.code === "cashbox_not_open" || err.code === "session_closed") {
+      throw new BookingError(
+        "cashbox_closed",
+        "Open the front-desk cashbox before taking or refunding cash.",
+      );
+    }
+    if (err.code === "insufficient_cash") {
+      throw new BookingError("insufficient_cash", err.message, err.details);
+    }
+    throw new BookingError("invalid_request", err.message, err.details);
   }
+  throw err;
 };
+
+const requireOpenCashbox = (tx: Tx, propertyId: string) =>
+  requireOpenCashboxSession(tx, { propertyId }).catch(asBookingError);
+
+const postCash = (tx: Tx, input: PostEntryInput, ctx: Ctx) =>
+  postCashboxEntry(tx, input, ctx).catch(asBookingError);
 
 /* ---------- payments ---------- */
 
@@ -105,7 +121,7 @@ export const writeFolioPayment = async (tx: Tx, input: NewPayment, ctx: Ctx) => 
     })
     .returning();
   if (drawer) {
-    await postCashboxEntry(
+    await postCash(
       tx,
       {
         sessionId: drawer.sessionId,
@@ -177,7 +193,7 @@ export const refundFolioPayment = async (
     })
     .returning();
   if (drawer) {
-    await postCashboxEntry(
+    await postCash(
       tx,
       {
         sessionId: drawer.sessionId,

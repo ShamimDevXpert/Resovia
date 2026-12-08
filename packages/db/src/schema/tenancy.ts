@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
   boolean,
   index,
@@ -122,6 +123,10 @@ export const properties = pgTable(
     lateCheckOutFeeValue: integer("late_check_out_fee_value").notNull().default(5000),
     invoiceRoundingPaisa: integer("invoice_rounding_paisa").notNull().default(100),
     vatRegistrationNo: text("vat_registration_no"),
+    /** A cashbox may close this far off expected before a manager PIN is needed (0006). */
+    cashVarianceLimitPaisa: bigint("cash_variance_limit_paisa", { mode: "number" })
+      .notNull()
+      .default(50000),
     roomCount: integer("room_count").notNull().default(0),
     subdomain: text("subdomain").unique(),
     customDomain: text("custom_domain").unique(),

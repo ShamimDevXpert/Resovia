@@ -15,10 +15,12 @@ import {
   refundFolioPayment,
   reverseFolioLine,
   setBillTo,
-  stubCloseCashbox,
-  stubOpenCashbox,
+  openCashboxSession,
+  setupCashboxes,
   requireOpenCashboxSession,
+  schema,
 } from "@resovia/db";
+import { and, eq } from "drizzle-orm";
 import { ApiError } from "../lib/errors";
 import { moduleGuard } from "../lib/module-guard";
 import { sendEmail } from "../lib/email";
@@ -597,23 +599,47 @@ frontDesk.openapi(
 frontDesk.openapi(
   createRoute({
     method: "post",
-    path: "/properties/{propertyId}/payments/cashbox/stub",
+    path: "/properties/{propertyId}/payments/cashbox/open",
     tags: ["Payments"],
-    summary: "TEMPORARY: open or close the stub front-desk cashbox until the Cashbox module ships",
-    request: { params: PropertyParams, ...body(z.object({ open: z.boolean() })) },
+    summary:
+      "Open the front-desk cashbox with a float (shortcut for the Payments page; the Cashbox module owns the full flow)",
+    request: {
+      params: PropertyParams,
+      ...body(z.object({ floatPaisa: Paisa.min(0).default(0) }).openapi("OpenFrontDeskCashbox")),
+    },
     responses: { 200: ok(z.object({ open: z.boolean() })), ...errorResponses },
   }),
   async (c) => {
     const { propertyId } = c.req.valid("param");
-    const { open } = c.req.valid("json");
+    const { floatPaisa } = c.req.valid("json");
     must(c, "cashbox:write");
-    if (open) stubOpenCashbox(propertyId);
-    else stubCloseCashbox(propertyId);
+    await c.var.tx(async (tx) => {
+      const already = await requireOpenCashboxSession(tx, { propertyId }).then(
+        () => true,
+        () => false,
+      );
+      if (already) return;
+      await setupCashboxes(tx, propertyId, ctxOf(c));
+      const [box] = await tx
+        .select({ id: schema.cashboxes.id })
+        .from(schema.cashboxes)
+        .where(
+          and(eq(schema.cashboxes.propertyId, propertyId), eq(schema.cashboxes.kind, "front_desk")),
+        );
+      if (!box)
+        throw new ApiError(
+          422,
+          "no_front_desk_cashbox",
+          "This property has no front-desk cashbox.",
+        );
+      await openCashboxSession(tx, { propertyId, cashboxId: box.id, floatPaisa }, ctxOf(c));
+    });
     c.set("audit", {
-      action: open ? "cashbox.open" : "cashbox.close",
+      action: "cashbox.open",
       entity: "property",
       entityId: propertyId,
+      after: { floatPaisa },
     });
-    return c.json({ open }, 200);
+    return c.json({ open: true }, 200);
   },
 );

@@ -5,3 +5,4 @@ export * from "./plans";
 export * from "./roles";
 export * from "./rates";
 export * from "./bookings";
+export * from "./cashbox";

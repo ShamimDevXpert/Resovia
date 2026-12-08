@@ -371,6 +371,7 @@ export const STATUS_FOR: Record<BookingError["code"], 403 | 404 | 409 | 422> = {
   balance_due: 409,
   refund_due: 409,
   cashbox_closed: 409,
+  insufficient_cash: 409,
   not_refundable: 422,
   already_reversed: 409,
   folio_closed: 409,

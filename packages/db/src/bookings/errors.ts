@@ -14,6 +14,7 @@ export type BookingErrorCode =
   | "balance_due"
   | "refund_due"
   | "cashbox_closed"
+  | "insufficient_cash"
   | "not_refundable"
   | "already_reversed"
   | "folio_closed"

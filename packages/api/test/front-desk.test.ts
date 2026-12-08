@@ -209,8 +209,10 @@ describe("front desk API", () => {
   });
 
   it("payments page: list with filters, due list, receipts, cashbox stub", async () => {
-    const opened = await as("POST", "/payments/cashbox/stub", { open: true });
+    const opened = await as("POST", "/payments/cashbox/open", { floatPaisa: 500_000 });
     expect(opened.json.open).toBe(true);
+    const status = await as("GET", "/payments/cashbox");
+    expect(status.json.open).toBe(true);
     const b = await book("104", "Rakib Hasan");
     const inn = await checkIn(b, { payment: { method: "cash", amount: 200_000 } });
     expect(inn.status).toBe(200);
@@ -236,7 +238,6 @@ describe("front desk API", () => {
     expect(due.json.rows.map((r: { guestName: string }) => r.guestName)).toEqual(
       expect.arrayContaining(["Rakib Hasan", "Tahmina Akter"]),
     );
-    await as("POST", "/payments/cashbox/stub", { open: false });
   });
 
   it("housekeeping cannot read payments", async () => {

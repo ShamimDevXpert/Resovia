@@ -3,7 +3,7 @@ import { addDays } from "@resovia/core/rates";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BookingError, businessDate, createBooking, type NewBooking } from "../src/bookings/index";
-import { stubCashboxEntries, stubCloseCashbox, stubOpenCashbox } from "../src/cashbox/seam";
+import { closeCashboxSession, openCashboxSession, setupCashboxes } from "../src/cashbox/writes";
 import { createDb } from "../src/client";
 import {
   addFolioCharge,
@@ -34,6 +34,7 @@ const D = (n: number) => addDays(TODAY, n);
 /** A wall-clock time in Dhaka (UTC+6) on a given date. */
 const at = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+06:00`);
 let propertyId = "";
+let cashboxId = "";
 let deluxe = "";
 const roomIds: Record<string, string> = {};
 
@@ -299,7 +300,17 @@ describe("payments, refunds and the cashbox seam", () => {
       tx.select().from(s.bookings).where(eq(s.bookings.status, "checked_in")),
     );
     bookingId = rows[0]!.id;
-    const drawer = stubOpenCashbox(propertyId);
+    const drawer = await inTenant(async (tx) => {
+      await setupCashboxes(tx, propertyId, ctx());
+      const [box] = await tx.select().from(s.cashboxes).where(eq(s.cashboxes.kind, "front_desk"));
+      cashboxId = box!.id;
+      const session = await openCashboxSession(
+        tx,
+        { propertyId, cashboxId, floatPaisa: 500_000 },
+        ctx(),
+      );
+      return { sessionId: session.id };
+    });
     const a = await inTenant((tx) =>
       recordFolioPayment(tx, { propertyId, bookingId, method: "cash", amount: 200_000 }, ctx()),
     );
@@ -314,11 +325,13 @@ describe("payments, refunds and the cashbox seam", () => {
     expect(a.cashboxSessionId).toBe(drawer.sessionId);
     expect(b.cashboxSessionId).toBeNull();
     expect(Number(b.receiptNo!.slice(3))).toBe(Number(a.receiptNo!.slice(3)) + 1);
-    expect(stubCashboxEntries().at(-1)).toMatchObject({
+    const [entry] = await inTenant((tx) =>
+      tx.select().from(s.cashboxEntries).where(eq(s.cashboxEntries.sourceId, a.id)),
+    );
+    expect(entry).toMatchObject({
       direction: "in",
       category: "room_payment",
       amountPaisa: 200_000,
-      sourceId: a.id,
     });
   });
 
@@ -347,18 +360,23 @@ describe("payments, refunds and the cashbox seam", () => {
       ),
       "not_refundable",
     );
-    expect(stubCashboxEntries().at(-1)).toMatchObject({
-      direction: "out",
-      category: "refund",
-      amountPaisa: 50_000,
-      sourceId: r.id,
-    });
+    const [out] = await inTenant((tx) =>
+      tx.select().from(s.cashboxEntries).where(eq(s.cashboxEntries.sourceId, r.id)),
+    );
+    expect(out).toMatchObject({ direction: "out", category: "refund", amountPaisa: 50_000 });
     const receipt = await inTenant((tx) => getReceipt(tx, propertyId, r.id));
     expect(receipt).toMatchObject({ refund: true, amount: -50_000, reason: "Guest changed plan" });
   });
 
   it("a cash refund with the drawer closed is refused", async () => {
-    stubCloseCashbox(propertyId);
+    await owner.db.update(s.properties).set({ cashVarianceLimitPaisa: 100_000_000 });
+    await inTenant((tx) =>
+      closeCashboxSession(
+        tx,
+        { propertyId, cashboxId, denominations: {}, note: "Test close" },
+        ctx(),
+      ),
+    );
     await expectCode(
       inTenant((tx) =>
         refundFolioPayment(
