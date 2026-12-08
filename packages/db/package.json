@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
-    "./seed/fixtures": "./src/seed/fixtures.ts"
+    "./seed/fixtures": "./src/seed/fixtures.ts",
+    "./seed/rooms": "./src/seed/rooms.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
