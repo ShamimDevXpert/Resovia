@@ -324,7 +324,10 @@
         "tentative": "Marked tentative",
         "payment": "Took a payment",
         "refund": "Refunded",
-        "auto_assign": "Assigned a room"
+        "auto_assign": "Assigned a room",
+        "charge": "Added a charge",
+        "reverse": "Reversed a charge",
+        "bill_to": "Set bill to company"
       },
       "someone": "Someone",
       "kind": {

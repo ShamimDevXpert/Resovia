@@ -29,4 +29,5 @@ export type DeskMethod = (typeof DESK_METHODS)[number];
 export const ID_KINDS = ["nid", "passport", "visa", "driving_licence", "other"] as const;
 
 /** "15%" from basis points. */
-export const pct = (bps: number) => `${(bps / 100).toLocaleString("en", { maximumFractionDigits: 2 })}%`;
+export const pct = (bps: number) =>
+  `${(bps / 100).toLocaleString("en", { maximumFractionDigits: 2 })}%`;

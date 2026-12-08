@@ -21,7 +21,7 @@ export type ModuleContext = {
  * plan lock, read-only notice, and a loader bound to the current property.
  */
 export async function moduleContext(
-  moduleId: "rooms" | "rates",
+  moduleId: "rooms" | "rates" | "payments",
   tab: string,
   writePermission: Permission,
 ): Promise<

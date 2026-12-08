@@ -334,6 +334,8 @@ export const getBookingDetail = async (tx: Tx, propertyId: string, bookingId: st
       amount: Number(p.amountPaisa),
       reference: p.reference,
       isDeposit: p.isDeposit,
+      receiptNo: p.receiptNo,
+      reversesId: p.reversesId,
       receivedAt: p.receivedAt.toISOString(),
     })),
     documents: documents.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() })),

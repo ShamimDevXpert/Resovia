@@ -29,14 +29,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { api, toPaisa, type BookingDetail } from "../bookings/api";
 import { formatDate, money } from "../bookings/format";
 import { useToast } from "../bookings/toast";
-import {
-  DESK_METHODS,
-  ID_KINDS,
-  pct,
-  type DeskMethod,
-  type DeskRoom,
-  type Folio,
-} from "./types";
+import { DESK_METHODS, ID_KINDS, pct, type DeskMethod, type DeskRoom, type Folio } from "./types";
 
 type Props = {
   propertyId: string;
@@ -58,9 +51,9 @@ export function FrontDeskPanel(props: Props) {
   return (
     <div className="space-y-6" data-testid="front-desk">
       {detail.status === "confirmed" && props.canWrite && <CheckInCard {...props} />}
-      {(detail.status === "checked_in" || detail.status === "checked_out" || folio.lines.length > 0) && (
-        <FolioCard {...props} />
-      )}
+      {(detail.status === "checked_in" ||
+        detail.status === "checked_out" ||
+        folio.lines.length > 0) && <FolioCard {...props} />}
       {detail.status === "checked_in" && props.canWrite && <CheckOutCard {...props} />}
     </div>
   );
@@ -73,25 +66,48 @@ function Totals({ totals, rates }: { totals: FolioTotals; rates: Folio["rates"] 
   const locale = useLocale();
   return (
     <dl className="space-y-1.5 text-sm" data-testid="folio-totals">
-      <Line label={t("frontDesk.folio.roomBill")} value={money(totals.roomBill, locale)} testId="room-bill" />
-      <Line label={t("frontDesk.folio.extras")} value={money(totals.extras, locale)} testId="extras" />
+      <Line
+        label={t("frontDesk.folio.roomBill")}
+        value={money(totals.roomBill, locale)}
+        testId="room-bill"
+      />
+      <Line
+        label={t("frontDesk.folio.extras")}
+        value={money(totals.extras, locale)}
+        testId="extras"
+      />
       <Line
         muted
         label={t("frontDesk.folio.serviceCharge", { rate: pct(rates.serviceChargeBps) })}
         value={money(totals.serviceCharge, locale)}
       />
-      <Line muted label={t("frontDesk.folio.vat", { rate: pct(rates.vatBps) })} value={money(totals.vat, locale)} />
+      <Line
+        muted
+        label={t("frontDesk.folio.vat", { rate: pct(rates.vatBps) })}
+        value={money(totals.vat, locale)}
+      />
       {totals.rounding !== 0 && (
         <Line muted label={t("frontDesk.folio.rounding")} value={money(totals.rounding, locale)} />
       )}
-      <Line strong label={t("frontDesk.folio.total")} value={money(totals.total, locale)} testId="folio-total" />
-      <Line label={t("frontDesk.folio.paid")} value={money(totals.paid, locale)} testId="folio-paid" />
+      <Line
+        strong
+        label={t("frontDesk.folio.total")}
+        value={money(totals.total, locale)}
+        testId="folio-total"
+      />
+      <Line
+        label={t("frontDesk.folio.paid")}
+        value={money(totals.paid, locale)}
+        testId="folio-paid"
+      />
       <Line
         strong
         label={t("frontDesk.folio.balance")}
         value={money(totals.balance, locale)}
         testId="folio-balance"
-        tone={totals.balance > 0 ? "text-danger" : totals.balance < 0 ? "text-warning" : "text-success"}
+        tone={
+          totals.balance > 0 ? "text-danger" : totals.balance < 0 ? "text-warning" : "text-success"
+        }
       />
     </dl>
   );
@@ -113,7 +129,9 @@ function Line({
   testId?: string;
 }) {
   return (
-    <div className={cn("flex items-center justify-between gap-3", muted && "text-muted-foreground")}>
+    <div
+      className={cn("flex items-center justify-between gap-3", muted && "text-muted-foreground")}
+    >
       <dt className={cn(!muted && "text-muted-foreground")}>{label}</dt>
       <dd className={cn("tabular-nums", strong && "font-semibold", tone)} data-testid={testId}>
         {value}
@@ -219,10 +237,19 @@ function CheckInCard({ propertyId, detail, folio, rooms, timeZone, walkIn }: Pro
   const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
   const arrivalOk = detail.today >= detail.checkIn;
   const [now] = useState(() => new Date());
-  const firstRate = [...detail.rooms].sort((a, b) => a.checkIn.localeCompare(b.checkIn))[0]?.nightlyRates[0] ?? 0;
-  const early = earlyCheckIn({ now, timeZone, arrival: detail.checkIn, policy: folio.policy, firstNightRate: firstRate });
+  const firstRate =
+    [...detail.rooms].sort((a, b) => a.checkIn.localeCompare(b.checkIn))[0]?.nightlyRates[0] ?? 0;
+  const early = earlyCheckIn({
+    now,
+    timeZone,
+    arrival: detail.checkIn,
+    policy: folio.policy,
+    firstNightRate: firstRate,
+  });
   const earlyFee = early.early && !waive ? early.fee : 0;
-  const override = Object.values(picks).some((id) => id && roomById.get(id)?.status !== "vacant_clean");
+  const override = Object.values(picks).some(
+    (id) => id && roomById.get(id)?.status !== "vacant_clean",
+  );
 
   // What the folio will hold after check-in, computed with the same core rules as the server.
   const preview = useMemo(() => {
@@ -236,10 +263,28 @@ function CheckInCard({ propertyId, detail, folio, rooms, timeZone, walkIn }: Pro
       }
     }
     if (detail.totals.discount > 0) {
-      push({ kind: "discount", description: "", amount: -detail.totals.discount, serviceCharge: true, vat: true });
+      push({
+        kind: "discount",
+        description: "",
+        amount: -detail.totals.discount,
+        serviceCharge: true,
+        vat: true,
+      });
     }
-    if (earlyFee > 0) push({ kind: "early_check_in", description: "", amount: earlyFee, serviceCharge: true, vat: true });
-    const payments = folio.payments.map((p) => ({ id: p.id, method: p.method, amount: p.amount, reversesId: p.reversesId }));
+    if (earlyFee > 0)
+      push({
+        kind: "early_check_in",
+        description: "",
+        amount: earlyFee,
+        serviceCharge: true,
+        vat: true,
+      });
+    const payments = folio.payments.map((p) => ({
+      id: p.id,
+      method: p.method,
+      amount: p.amount,
+      reversesId: p.reversesId,
+    }));
     return summarizeFolio(charges, payments, { roundingUnit: folio.roundingUnit });
   }, [detail, folio, earlyFee]);
 
@@ -252,11 +297,19 @@ function CheckInCard({ propertyId, detail, folio, rooms, timeZone, walkIn }: Pro
       body: { contentType: file.type, sizeBytes: file.size },
     });
     if (!signed.ok) return false;
-    const put = await fetch(signed.data.uploadUrl, { method: "PUT", body: file, headers: { "content-type": file.type } });
+    const put = await fetch(signed.data.uploadUrl, {
+      method: "PUT",
+      body: file,
+      headers: { "content-type": file.type },
+    });
     if (!put.ok) return false;
     const saved = await api(docs, {
       method: "POST",
-      body: { key: signed.data.key, kind: idKind, numberLast4: idNumber.replace(/[^A-Za-z0-9]/g, "").slice(-4) || null },
+      body: {
+        key: signed.data.key,
+        kind: idKind,
+        numberLast4: idNumber.replace(/[^A-Za-z0-9]/g, "").slice(-4) || null,
+      },
     });
     return saved.ok;
   };
@@ -327,7 +380,11 @@ function CheckInCard({ propertyId, detail, folio, rooms, timeZone, walkIn }: Pro
                       <option value={current.id}>{current.number}</option>
                     )}
                     {choices.map((room) => (
-                      <option key={room.id} value={room.id} disabled={!room.ready && !folio.canOverride}>
+                      <option
+                        key={room.id}
+                        value={room.id}
+                        disabled={!room.ready && !folio.canOverride}
+                      >
                         {room.number}
                         {room.ready ? "" : ` (${t("frontDesk.checkIn.notReady")})`}
                       </option>
@@ -342,7 +399,11 @@ function CheckInCard({ propertyId, detail, folio, rooms, timeZone, walkIn }: Pro
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor="id-kind">{t("frontDesk.checkIn.idKind")}</Label>
-              <NativeSelect id="id-kind" value={idKind} onChange={(e) => setIdKind(e.target.value as typeof idKind)}>
+              <NativeSelect
+                id="id-kind"
+                value={idKind}
+                onChange={(e) => setIdKind(e.target.value as typeof idKind)}
+              >
                 {ID_KINDS.map((k) => (
                   <option key={k} value={k}>
                     {t(`bookings.detail.kind.${k}`)}
@@ -381,14 +442,21 @@ function CheckInCard({ propertyId, detail, folio, rooms, timeZone, walkIn }: Pro
               action={
                 folio.canOverride ? (
                   <label className="flex items-center gap-2 text-sm">
-                    <Checkbox checked={waive} onCheckedChange={(v) => setWaive(v === true)} data-testid="waive-early" />
+                    <Checkbox
+                      checked={waive}
+                      onCheckedChange={(v) => setWaive(v === true)}
+                      data-testid="waive-early"
+                    />
                     {t("frontDesk.checkIn.waive")}
                   </label>
                 ) : undefined
               }
             >
               <span data-testid="early-fee">
-                {t("frontDesk.checkIn.early", { time: folio.policy.checkInTime, fee: money(early.fee, locale) })}
+                {t("frontDesk.checkIn.early", {
+                  time: folio.policy.checkInTime,
+                  fee: money(early.fee, locale),
+                })}
               </span>
             </Banner>
           )}
@@ -465,7 +533,13 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
   const addExtra = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!desc.trim() || !amount.trim()) return;
-    if (await run(`${base}/folio/charges`, { kind: "extra", description: desc.trim(), amount: toPaisa(amount) }, t("frontDesk.folio.charged"))) {
+    if (
+      await run(
+        `${base}/folio/charges`,
+        { kind: "extra", description: desc.trim(), amount: toPaisa(amount) },
+        t("frontDesk.folio.charged"),
+      )
+    ) {
       setDesc("");
       setAmount("");
     }
@@ -474,7 +548,9 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
   const takePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!draft.amount.trim()) return;
-    if (await run(`${base}/folio/payments`, paymentBody(draft), t("bookings.detail.paymentRecorded"))) {
+    if (
+      await run(`${base}/folio/payments`, paymentBody(draft), t("bookings.detail.paymentRecorded"))
+    ) {
       setDraft({ ...draft, amount: "", reference: "" });
     }
   };
@@ -488,7 +564,9 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
         <Button asChild variant="outline" size="sm">
           <Link href={`/print/invoice/${detail.id}`} target="_blank" data-testid="invoice-link">
             <FileText className="size-4" aria-hidden />
-            {folio.status === "open" ? t("frontDesk.checkOut.proForma") : t("frontDesk.checkOut.invoice")}
+            {folio.status === "open"
+              ? t("frontDesk.checkOut.proForma")
+              : t("frontDesk.checkOut.invoice")}
           </Link>
         </Button>
       </CardHeader>
@@ -502,26 +580,39 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
                 <tr>
                   <th className="px-3 py-2 font-medium">{t("frontDesk.folio.date")}</th>
                   <th className="px-3 py-2 font-medium">{t("frontDesk.folio.item")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("frontDesk.folio.amount")}</th>
+                  <th className="px-3 py-2 text-right font-medium">
+                    {t("frontDesk.folio.amount")}
+                  </th>
                   <th className="px-3 py-2 text-right font-medium">{t("frontDesk.folio.total")}</th>
                   {open && folio.canOverride && <th className="px-3 py-2" />}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {folio.lines.map((line) => (
-                  <tr key={line.id} className={cn(line.reversed && "text-muted-foreground line-through")}>
+                  <tr
+                    key={line.id}
+                    className={cn(line.reversed && "text-muted-foreground line-through")}
+                  >
                     <td className="px-3 py-2 whitespace-nowrap">
                       {formatDate(line.serviceDate ?? line.postedAt.slice(0, 10), locale)}
                     </td>
                     <td className="px-3 py-2">
-                      <div>{line.reversesId ? t("frontDesk.folio.reversal") : t(`frontDesk.folio.kind.${line.kind}`)}</div>
+                      <div>
+                        {line.reversesId
+                          ? t("frontDesk.folio.reversal")
+                          : t(`frontDesk.folio.kind.${line.kind}`)}
+                      </div>
                       <div className="text-xs text-muted-foreground no-underline">
                         {line.description}
                         {line.reason ? ` · ${line.reason}` : ""}
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">{money(line.amount, locale)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums font-medium">{money(line.total, locale)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {money(line.amount, locale)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums font-medium">
+                      {money(line.total, locale)}
+                    </td>
                     {open && folio.canOverride && (
                       <td className="px-3 py-2 text-right">
                         {!line.reversed && !line.reversesId && (
@@ -551,7 +642,13 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
             className="flex flex-wrap items-end gap-3"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (await run(`${base}/folio/lines/${reversing}/reverse`, { reason: reason.trim() }, t("frontDesk.folio.reversedOk"))) {
+              if (
+                await run(
+                  `${base}/folio/lines/${reversing}/reverse`,
+                  { reason: reason.trim() },
+                  t("frontDesk.folio.reversedOk"),
+                )
+              ) {
                 setReversing(null);
               }
             }}
@@ -567,7 +664,12 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
                 data-testid="reverse-reason"
               />
             </div>
-            <Button type="submit" variant="destructive" disabled={busy} data-testid="reverse-submit">
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={busy}
+              data-testid="reverse-submit"
+            >
               {t("frontDesk.folio.reverse")}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setReversing(null)}>
@@ -585,12 +687,24 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
               <div className="text-sm font-medium">{t("frontDesk.folio.addExtra")}</div>
               <div className="space-y-1">
                 <Label htmlFor="extra-desc">{t("frontDesk.folio.description")}</Label>
-                <Input id="extra-desc" value={desc} maxLength={200} onChange={(e) => setDesc(e.target.value)} data-testid="extra-desc" />
+                <Input
+                  id="extra-desc"
+                  value={desc}
+                  maxLength={200}
+                  onChange={(e) => setDesc(e.target.value)}
+                  data-testid="extra-desc"
+                />
               </div>
               <div className="flex items-end gap-3">
                 <div className="flex-1 space-y-1">
                   <Label htmlFor="extra-amount">{t("frontDesk.pay.amount")}</Label>
-                  <Input id="extra-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} data-testid="extra-amount" />
+                  <Input
+                    id="extra-amount"
+                    inputMode="decimal"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    data-testid="extra-amount"
+                  />
                 </div>
                 <Button type="submit" variant="outline" disabled={busy} data-testid="extra-submit">
                   {t("frontDesk.folio.add")}
@@ -611,7 +725,12 @@ function FolioCard({ propertyId, detail, folio, canWrite }: Props) {
               idPrefix="folio-pay"
             />
             <div className="flex justify-end">
-              <Button type="submit" variant="outline" disabled={busy || !draft.amount.trim()} data-testid="folio-pay-submit">
+              <Button
+                type="submit"
+                variant="outline"
+                disabled={busy || !draft.amount.trim()}
+                data-testid="folio-pay-submit"
+              >
                 {t("bookings.detail.record")}
               </Button>
             </div>
@@ -642,7 +761,19 @@ function CheckOutCard({ propertyId, detail, folio }: Props) {
   const late = folio.lateCheckOut;
   const lateFee = late.late && !waive ? late.fee : 0;
   // The late fee is taxed like a room night; the server posts it and re-checks the balance.
-  const lateTotal = lateFee > 0 ? priceCharge({ kind: "late_check_out", description: "", amount: lateFee, serviceCharge: true, vat: true }, folio.rates).total : 0;
+  const lateTotal =
+    lateFee > 0
+      ? priceCharge(
+          {
+            kind: "late_check_out",
+            description: "",
+            amount: lateFee,
+            serviceCharge: true,
+            vat: true,
+          },
+          folio.rates,
+        ).total
+      : 0;
   const balance = folio.totals.balance + lateTotal;
   const blocked = (balance > 0 && !company) || balance < 0;
 
@@ -650,18 +781,27 @@ function CheckOutCard({ propertyId, detail, folio }: Props) {
     e.preventDefault();
     setError(null);
     setSaving(true);
-    const r = await api<{ invoiceNumber: string }>(`/properties/${propertyId}/bookings/${detail.id}/check-out`, {
-      method: "POST",
-      body: {
-        expectedVersion: detail.version,
-        lateFee: late.late && waive ? { apply: false } : undefined,
-        billToCompany: company && name.trim() ? { name: name.trim(), address: address.trim() || null, taxId: taxId.trim() || null } : null,
-        sendReceipt: { sms, email },
+    const r = await api<{ invoiceNumber: string }>(
+      `/properties/${propertyId}/bookings/${detail.id}/check-out`,
+      {
+        method: "POST",
+        body: {
+          expectedVersion: detail.version,
+          lateFee: late.late && waive ? { apply: false } : undefined,
+          billToCompany:
+            company && name.trim()
+              ? { name: name.trim(), address: address.trim() || null, taxId: taxId.trim() || null }
+              : null,
+          sendReceipt: { sms, email },
+        },
       },
-    });
+    );
     setSaving(false);
     if (!r.ok) return setError(r.error.message);
-    toast({ tone: "success", text: t("frontDesk.checkOut.done", { number: r.data.invoiceNumber }) });
+    toast({
+      tone: "success",
+      text: t("frontDesk.checkOut.done", { number: r.data.invoiceNumber }),
+    });
     router.refresh();
   };
 
@@ -687,24 +827,41 @@ function CheckOutCard({ propertyId, detail, folio }: Props) {
               }
             >
               <span data-testid="late-fee">
-                {t("frontDesk.checkOut.late", { time: folio.policy.checkOutTime, fee: money(late.fee, locale) })}
+                {t("frontDesk.checkOut.late", {
+                  time: folio.policy.checkOutTime,
+                  fee: money(late.fee, locale),
+                })}
               </span>
             </Banner>
           )}
 
           <label className="flex items-center gap-2 text-sm font-medium">
-            <Checkbox checked={company} onCheckedChange={(v) => setCompany(v === true)} data-testid="bill-to-company" />
+            <Checkbox
+              checked={company}
+              onCheckedChange={(v) => setCompany(v === true)}
+              data-testid="bill-to-company"
+            />
             {t("frontDesk.checkOut.billToCompany")}
           </label>
           {company && (
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1">
                 <Label htmlFor="company-name">{t("frontDesk.checkOut.companyName")}</Label>
-                <Input id="company-name" required value={name} onChange={(e) => setName(e.target.value)} data-testid="company-name" />
+                <Input
+                  id="company-name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  data-testid="company-name"
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="company-address">{t("frontDesk.checkOut.companyAddress")}</Label>
-                <Input id="company-address" value={address} onChange={(e) => setAddress(e.target.value)} />
+                <Input
+                  id="company-address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="company-tax">{t("frontDesk.checkOut.companyTaxId")}</Label>
@@ -715,11 +872,19 @@ function CheckOutCard({ propertyId, detail, folio }: Props) {
 
           <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex items-center gap-2">
-              <Checkbox checked={sms} disabled={!detail.guest.phone} onCheckedChange={(v) => setSms(v === true)} />
+              <Checkbox
+                checked={sms}
+                disabled={!detail.guest.phone}
+                onCheckedChange={(v) => setSms(v === true)}
+              />
               {t("frontDesk.checkOut.sendSms")}
             </label>
             <label className="flex items-center gap-2">
-              <Checkbox checked={email} disabled={!detail.guest.email} onCheckedChange={(v) => setEmail(v === true)} />
+              <Checkbox
+                checked={email}
+                disabled={!detail.guest.email}
+                onCheckedChange={(v) => setEmail(v === true)}
+              />
               {t("frontDesk.checkOut.sendEmail")}
             </label>
           </div>
@@ -740,7 +905,8 @@ function CheckOutCard({ propertyId, detail, folio }: Props) {
           )}
           <div className="flex items-center justify-between gap-3">
             <StatusChip tone={balance > 0 ? "danger" : "success"}>
-              <BedDouble className="size-3.5" aria-hidden /> {t("frontDesk.folio.balance")} {money(balance, locale)}
+              <BedDouble className="size-3.5" aria-hidden /> {t("frontDesk.folio.balance")}{" "}
+              {money(balance, locale)}
             </StatusChip>
             <Button type="submit" disabled={saving || blocked} data-testid="check-out-submit">
               <LogOut className="size-4" aria-hidden /> {t("frontDesk.checkOut.submit")}

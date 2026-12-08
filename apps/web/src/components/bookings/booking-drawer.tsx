@@ -124,7 +124,8 @@ export function BookingDrawer({
           ? { id: guest.id }
           : { fullName: fullName.trim(), phone: phone.trim() || null },
         source: walkIn ? "walk_in" : source,
-        status: walkIn ? "checked_in" : "confirmed",
+        // A walk-in is created confirmed and finished on the check-in panel (ID, folio, payment).
+        status: "confirmed",
         adults,
         children,
         promoCode: promo.trim() || null,
@@ -159,6 +160,10 @@ export function BookingDrawer({
     setDeposit("");
     setPromo("");
     onCreated?.(res.data);
+    if (walkIn) {
+      router.push(`/bookings/${res.data.id}?walkIn=1`);
+      return;
+    }
     router.refresh();
   };
 
