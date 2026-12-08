@@ -10,6 +10,8 @@ import { currentProperty, getMe, type MeProperty } from "@/lib/session";
 
 export type ModuleContext = {
   property: MeProperty;
+  /** The signed-in user's id. */
+  userId: string;
   canWrite: boolean;
   /** True when the member's role grants `permission` (owners hold "*"). */
   can: (permission: Permission) => boolean;
@@ -19,11 +21,11 @@ export type ModuleContext = {
 };
 
 /**
- * Shared frame for the Rooms, Rates and Cashbox screens: header with the module's tabs,
+ * Shared frame for the Rooms, Rates, Cashbox and Housekeeping screens: header with the module's tabs,
  * plan lock, read-only notice, and a loader bound to the current property.
  */
 export async function moduleContext(
-  moduleId: "rooms" | "rates" | "payments" | "cashbox",
+  moduleId: "rooms" | "rates" | "payments" | "cashbox" | "housekeeping",
   tab: string,
   writePermission: Permission,
 ): Promise<
@@ -84,6 +86,7 @@ export async function moduleContext(
     header,
     ctx: {
       property,
+      userId: me.user.id,
       locale,
       canWrite: perms.includes("*") || perms.includes(writePermission),
       can: (permission) => perms.includes("*") || perms.includes(permission),
