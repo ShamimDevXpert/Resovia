@@ -1,0 +1,110 @@
+{
+  "app": {
+    "name": "Resovia",
+    "tagline": "Every Stay. Every Service. One Platform."
+  },
+  "shell": {
+    "search": "Search",
+    "searchPlaceholder": "Search modules, pages and actions…",
+    "noResults": "No results.",
+    "notifications": "Notifications",
+    "noNotifications": "You're all caught up.",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "signOut": "Sign out",
+    "profile": "Profile",
+    "property": "Property",
+    "business": "Business",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "grouped": "Grouped",
+    "flat": "Flat",
+    "menu": "Menu",
+    "home": "Home",
+    "lockedOn": "{plan}",
+    "expandable": "Expandable"
+  },
+  "placeholder": {
+    "title": "This screen is coming in a later phase",
+    "description": "The navigation, permissions and plan checks for this module are in place. The screen itself is built in its own phase.",
+    "lockedTitle": "Not in your plan",
+    "lockedDescription": "{module} is available on {plan} and above.",
+    "upgrade": "See plans"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "emailOrPhone": "Email or phone",
+    "email": "Email",
+    "phone": "Phone (optional)",
+    "password": "Password",
+    "name": "Your name",
+    "businessName": "Business name",
+    "noAccount": "New to Resovia?",
+    "haveAccount": "Already have an account?",
+    "verifyTitle": "Verify your phone",
+    "verifyDescription": "Enter the 6-digit code we sent to {phone}.",
+    "code": "Code",
+    "verify": "Verify",
+    "skip": "Skip for now",
+    "resend": "Send a new code",
+    "inviteTitle": "You're invited",
+    "inviteDescription": "Join {business} on Resovia as {role}.",
+    "accept": "Accept invite",
+    "inviteSignIn": "Sign in or create an account with the email or phone this invite was sent to, then accept."
+  },
+  "onboarding": {
+    "title": "Set up your property",
+    "step": "Step {n} of 4",
+    "back": "Back",
+    "next": "Continue",
+    "finish": "Go to dashboard",
+    "type": {
+      "title": "What kind of property do you run?",
+      "suggested": "Suggested plan: {plan}"
+    },
+    "types": {
+      "home": "Home / flat",
+      "guesthouse": "Guesthouse",
+      "hotel": "Hotel",
+      "resort": "Resort",
+      "restaurant": "Restaurant",
+      "hotel_group": "Hotel group"
+    },
+    "typeHints": {
+      "home": "A few rooms or a flat you rent out",
+      "guesthouse": "Small property, simple operations",
+      "hotel": "Front desk, housekeeping and a restaurant",
+      "resort": "Many rooms, outlets and a full team",
+      "restaurant": "Standalone restaurant or café",
+      "hotel_group": "Several properties under one business"
+    },
+    "details": {
+      "title": "Property details",
+      "name": "Property name",
+      "address": "Address",
+      "city": "City",
+      "phone": "Phone",
+      "email": "Email",
+      "rooms": "Number of rooms"
+    },
+    "settings": {
+      "title": "Time, money and taxes",
+      "timezone": "Timezone",
+      "currency": "Currency",
+      "vat": "VAT %",
+      "serviceCharge": "Service charge %"
+    },
+    "invite": {
+      "title": "Invite your team",
+      "description": "Send each person an invite by phone or email. You can do this later from Settings.",
+      "contact": "Phone or email",
+      "role": "Role",
+      "send": "Send invite",
+      "sent": "Invited",
+      "copy": "Copy link"
+    }
+  }
+}

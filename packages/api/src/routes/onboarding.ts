@@ -73,8 +73,8 @@ const complete = createRoute({
 });
 
 export const onboarding = new OpenAPIHono<AppEnv>();
+// "/x/*" also matches "/x" in Hono, so one registration covers both routes.
 onboarding.use("/properties/:propertyId/onboarding/*", ...guard({ roles: ["owner", "manager"] }));
-onboarding.use("/properties/:propertyId/onboarding", ...guard({ roles: ["owner", "manager"] }));
 
 onboarding.openapi(saveStep, async (c) => {
   const { propertyId } = c.req.valid("param");

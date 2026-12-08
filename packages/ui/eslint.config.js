@@ -1,1 +1,1 @@
-export { default } from "@resovia/eslint-config/base";
+export { default } from "@resovia/eslint-config/next";
