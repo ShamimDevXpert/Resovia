@@ -6,6 +6,7 @@ import { migrate } from "../migrate";
 import * as s from "../schema/index";
 import { withTenant } from "../with-tenant";
 import { DEMO_STAFF, DEMO_TENANT } from "./fixtures";
+import { seedCashbox } from "./cashbox";
 import { seedRoomsAndRates } from "./rooms";
 
 /** Password for every demo user. Dev and demo databases only. */
@@ -17,7 +18,7 @@ export const PLATFORM_ADMIN = { name: "Resovia Admin", email: "admin@resovia.tes
 /**
  * Seeds the demo tenant "Azure Bay Grand Resort" on Ultra: property, outlet
  * "Ocean Table", 3 room types with 18 rooms and demo rates, one staff user per
- * role and a platform admin. Re-running
+ * role and a platform admin, plus cashbox history and an open day (approval PIN 2580). Re-running
  * replaces the demo tenant and its users.
  */
 export async function seedDemo(db: Db) {
@@ -92,6 +93,15 @@ export async function seedDemo(db: Db) {
           .insert(s.memberships)
           .values({ tenantId: DEMO_TENANT_ID, userId: u.id, roleId: roleIds.get(u.role)! });
       }
+      const idOf = (role: RoleKey) => userIds.find((u) => u.role === role)!.id;
+      await seedCashbox(tx, {
+        tenantId: DEMO_TENANT_ID,
+        propertyId: property!.id,
+        frontDeskUserId: idOf("front_desk"),
+        managerUserId: idOf("manager"),
+        ownerUserId: ownerId,
+        cashierUserId: idOf("cashier"),
+      });
       await tx.insert(s.auditLogs).values({
         tenantId: DEMO_TENANT_ID,
         actorUserId: ownerId,

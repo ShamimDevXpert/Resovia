@@ -5,6 +5,7 @@ import { loadSession } from "./middleware";
 import { bookingEvents } from "./routes/booking-events";
 import { bookings } from "./routes/bookings";
 import { frontDesk } from "./routes/front-desk";
+import { cashbox } from "./routes/cashbox";
 import { guestDocuments } from "./routes/guest-documents";
 import { health } from "./routes/health";
 import { invites } from "./routes/invites";
@@ -64,7 +65,8 @@ export function createApp() {
     .route("/", bookings)
     .route("/", frontDesk)
     .route("/", guestDocuments)
-    .route("/", bookingEvents);
+    .route("/", bookingEvents)
+    .route("/", cashbox);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",

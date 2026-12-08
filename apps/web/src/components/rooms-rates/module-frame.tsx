@@ -11,17 +11,19 @@ import { currentProperty, getMe, type MeProperty } from "@/lib/session";
 export type ModuleContext = {
   property: MeProperty;
   canWrite: boolean;
+  /** True when the member's role grants `permission` (owners hold "*"). */
+  can: (permission: Permission) => boolean;
   locale: "en" | "bn";
   /** GET a path under /properties/:propertyId. Throws on a non-200. */
   load: <T>(path: string) => Promise<T>;
 };
 
 /**
- * Shared frame for the Rooms and Rates screens: header with the module's tabs,
+ * Shared frame for the Rooms, Rates and Cashbox screens: header with the module's tabs,
  * plan lock, read-only notice, and a loader bound to the current property.
  */
 export async function moduleContext(
-  moduleId: "rooms" | "rates" | "payments",
+  moduleId: "rooms" | "rates" | "payments" | "cashbox",
   tab: string,
   writePermission: Permission,
 ): Promise<
@@ -84,6 +86,7 @@ export async function moduleContext(
       property,
       locale,
       canWrite: perms.includes("*") || perms.includes(writePermission),
+      can: (permission) => perms.includes("*") || perms.includes(permission),
       load: async <T,>(path: string) => {
         const { status, data } = await apiFetch<T>(`${base}${path}`);
         if (status === 403) notFound();

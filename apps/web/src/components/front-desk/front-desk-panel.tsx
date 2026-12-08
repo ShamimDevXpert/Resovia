@@ -198,7 +198,7 @@ function PaymentFields({
       {draft.method === "cash" && !cashboxOpen && (
         <p className="text-sm text-warning" data-testid="cash-closed">
           {t("frontDesk.pay.cashClosed")}{" "}
-          <Link href="/payments/all" className="font-medium underline">
+          <Link href="/cashbox" className="font-medium underline">
             {t("frontDesk.pay.openCashbox")}
           </Link>
         </p>

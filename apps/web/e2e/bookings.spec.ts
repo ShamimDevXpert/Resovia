@@ -126,7 +126,7 @@ test("two desks book the last room at once: one wins, the other is told it is no
     return (await p.getByTestId("drawer-error").isVisible()) ? "refused" : "booked";
   };
   const results = await Promise.all([outcome(page), outcome(other)]);
-  expect(results.sort()).toEqual(["booked", "refused"]);
+  expect([...results].sort()).toEqual(["booked", "refused"]);
 
   const loser = results[0] === "refused" ? page : other;
   await expect(loser.getByTestId("drawer-error")).toContainText("no longer available");

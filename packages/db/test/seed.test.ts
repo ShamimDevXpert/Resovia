@@ -1,6 +1,7 @@
 import { ROLE_KEYS } from "@resovia/core";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
+import { getCashboxToday, listClosedDays } from "../src/cashbox/index";
 import { createDb } from "../src/client";
 import * as s from "../src/schema/index";
 import { DEMO_TENANT_ID, seedDemo } from "../src/seed/index";
@@ -36,5 +37,30 @@ describe("demo seed", () => {
     expect(data.outlets.map((o) => o.name)).toEqual(["Ocean Table"]);
     expect(new Set(data.roles.map((r) => r.key))).toEqual(new Set(ROLE_KEYS));
     expect(result.users).toBe(ROLE_KEYS.length + 1);
+  });
+
+  it("opens today's drawers with the reference figures and two closed days", async () => {
+    const view = await withTenant(
+      { tenantId: DEMO_TENANT_ID },
+      async (tx) => {
+        const [p] = await tx.select().from(s.properties);
+        return {
+          today: await getCashboxToday(tx, p!.id),
+          closed: await listClosedDays(tx, p!.id),
+        };
+      },
+      app.db,
+    );
+    expect(view.today.totals).toMatchObject({
+      floatPaisa: 500_000,
+      cashInPaisa: 2_070_000,
+      cashOutPaisa: 135_000,
+      expectedPaisa: 2_435_000,
+    });
+    const ocean = view.today.cashboxes.find((b) => b.kind === "restaurant");
+    expect(ocean).toMatchObject({ name: "Ocean Table", session: { expectedPaisa: 593_500 } });
+    expect(view.today.cashOnPropertyPaisa).toBe(3_028_500);
+    expect(view.closed.items.map((d) => d.variancePaisa)).toEqual([-70_000, 0]);
+    expect(view.closed.items[0]!.approvedBy).toBe("Nusrat Karim");
   });
 });
