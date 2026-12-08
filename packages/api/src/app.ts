@@ -1,0 +1,71 @@
+import { OpenAPIHono } from "@hono/zod-openapi";
+import { randomUUID } from "node:crypto";
+import { ApiError } from "./lib/errors";
+import { loadSession } from "./middleware";
+import { health } from "./routes/health";
+import { invites } from "./routes/invites";
+import { me } from "./routes/me";
+import { onboarding } from "./routes/onboarding";
+import { signup } from "./routes/signup";
+import { team } from "./routes/team";
+import type { AppEnv } from "./types";
+
+export const API_BASE = "/api/v1";
+
+export function createApp() {
+  const app = new OpenAPIHono<AppEnv>({
+    defaultHook: (result, c) => {
+      if (!result.success) {
+        return c.json(
+          {
+            error: {
+              code: "validation_failed",
+              message: "Some fields are invalid.",
+              details: result.error.issues,
+            },
+          },
+          422,
+        );
+      }
+    },
+  }).basePath(API_BASE);
+
+  app.use("*", async (c, next) => {
+    const requestId = c.req.header("x-request-id") ?? randomUUID();
+    c.set("requestId", requestId);
+    c.set("audit", undefined);
+    c.header("x-request-id", requestId);
+    await next();
+  });
+  app.use("*", loadSession);
+
+  app.onError((err, c) => {
+    if (err instanceof ApiError) return c.json(err.toBody(), err.status);
+    console.error(`[api] ${c.req.method} ${c.req.path}`, err);
+    return c.json({ error: { code: "internal", message: "Something went wrong." } }, 500);
+  });
+  app.notFound((c) => c.json({ error: { code: "not_found", message: "No such endpoint." } }, 404));
+
+  const routes = app
+    .route("/", health)
+    .route("/", signup)
+    .route("/", me)
+    .route("/", onboarding)
+    .route("/", invites)
+    .route("/", team);
+
+  app.doc31("/openapi.json", {
+    openapi: "3.1.0",
+    info: {
+      title: "Resovia API",
+      version: "1.0.0",
+      description:
+        "Every Stay. Every Service. One Platform. Tenant routes need a session cookie (or bearer token) and use X-Tenant-Id to pick the business.",
+    },
+    servers: [{ url: "/" }],
+  });
+
+  return routes;
+}
+
+export type AppType = ReturnType<typeof createApp>;

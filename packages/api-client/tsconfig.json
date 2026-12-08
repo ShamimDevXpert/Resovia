@@ -1,1 +1,5 @@
-{ "extends": "@resovia/tsconfig/library.json", "compilerOptions": { "lib": ["ES2023", "DOM"] }, "include": ["src"] }
+{
+  "extends": "@resovia/tsconfig/library.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM"] },
+  "include": ["src"]
+}
