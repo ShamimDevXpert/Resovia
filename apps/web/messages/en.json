@@ -276,7 +276,7 @@
       "closedOn": "Closed for sale on {dates}",
       "minStay": "Minimum stay {n} nights",
       "save": "Create booking",
-      "saveWalkIn": "Check in now",
+      "saveWalkIn": "Continue to check-in",
       "saving": "Saving…",
       "created": "Booking {code} created",
       "notes": "Notes"
@@ -314,7 +314,7 @@
       },
       "event": {
         "create": "Created the booking",
-        "walk_in": "Checked in a walk-in",
+        "walk_in": "Created a walk-in",
         "move": "Moved the booking",
         "confirmed": "Confirmed",
         "checked_in": "Checked in",

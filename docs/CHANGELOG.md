@@ -2,6 +2,13 @@
 
 All notable changes to Resovia. Newest first.
 
+## Check-in, check-out, folios and payments (2026-12-08)
+
+- Core: `@resovia/core/folio`: service charge then VAT on (net + service charge), per-line rounding, a rounding line on the total, reversals, refunds, early/late fees, check-out guard, check-in room rules. 50 tests (PLAN.md §9 was a stub; cases derived from the brief).
+- Database: migration `0005_folios_payments`: `folios`, append-only `folio_lines` with `reverses_id`, `invoices`, `document_counters`; payments gain folio link, refund reversals, receipt numbers and the cashbox session; property stay and billing settings; guest ID on the guest. FORCE RLS on every new table.
+- API: check-in, check-out, folio charges and reversals, bill to company, invoice, folio payments, refunds, payments list/due/receipt; new permissions `bookings:override` and `payments:refund`. Cash uses the Cashbox module's seam.
+- Web: check-in panel, folio and check-out panel on the booking page; printable invoice and receipts; Payments page (All, Due, Refunds); walk-in finishes on the check-in panel. English and Bangla.
+
 ## Bookings (2026-12-08)
 
 - Core: `moveBooking()` rules (out of order, checked-in arrival locked, keep or reprice on a room-type change), `assignRoom()` scoring, totals and payment state, chip tones, `BK-0001` codes.
