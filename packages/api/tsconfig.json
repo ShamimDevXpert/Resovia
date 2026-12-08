@@ -1,1 +1,1 @@
-{ "extends": "@resovia/tsconfig/library.json", "include": ["src", "test"] }
+{ "extends": "@resovia/tsconfig/library.json", "include": ["src", "test", "vitest.config.ts"] }
