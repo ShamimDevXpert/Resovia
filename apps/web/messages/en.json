@@ -292,7 +292,10 @@
       "room_type": "not for this room type",
       "min_nights": "stay too short",
       "unknown_code": "no such code"
-    }
+    },
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "copy": "Copy code"
   },
   "forms": {
     "save": "Save",
