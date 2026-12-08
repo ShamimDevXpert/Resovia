@@ -2,6 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { randomUUID } from "node:crypto";
 import { ApiError } from "./lib/errors";
 import { loadSession } from "./middleware";
+import { bookings } from "./routes/bookings";
 import { health } from "./routes/health";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
@@ -56,7 +57,8 @@ export function createApp() {
     .route("/", invites)
     .route("/", team)
     .route("/", rooms)
-    .route("/", rates);
+    .route("/", rates)
+    .route("/", bookings);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",
