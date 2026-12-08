@@ -11,14 +11,14 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | ---------------- | ------------------------------------------------------------------------------------------------ | ---------------- | ------------------------- | ----------- |
 | Daily operations | Dashboard                                                                                        | `/dashboard`     | Starter                   | Placeholder |
 | Daily operations | Bookings                                                                                         | `/bookings`      | Starter                   | Placeholder |
-| Daily operations | Rooms & Accommodation                                                                            | `/rooms`         | Starter                   | Placeholder |
+| Daily operations | Rooms & Accommodation                                                                            | `/rooms`         | Starter                   | Shipped     |
 | Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Placeholder |
 | Daily operations | Guests & Chat                                                                                    | `/guests`        | Starter                   | Placeholder |
 | Daily operations | Meals                                                                                            | `/meals`         | Business                  | Placeholder |
 | Property & team  | Staff & HRM                                                                                      | `/staff`         | Business (Full HR: Ultra) | Placeholder |
 | Property & team  | Inventory                                                                                        | `/inventory`     | Business                  | Placeholder |
 | Property & team  | Other Services                                                                                   | `/services`      | Business                  | Placeholder |
-| Money & pricing  | Discounts & Rates                                                                                | `/rates`         | Starter                   | Placeholder |
+| Money & pricing  | Discounts & Rates                                                                                | `/rates`         | Starter                   | Shipped     |
 | Money & pricing  | Payments                                                                                         | `/payments`      | Starter                   | Placeholder |
 | Money & pricing  | Cashbox                                                                                          | `/cashbox`       | Starter                   | Placeholder |
 | Money & pricing  | Finance                                                                                          | `/finance`       | Business                  | Placeholder |
