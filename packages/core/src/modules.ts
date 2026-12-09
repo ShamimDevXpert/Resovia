@@ -364,11 +364,13 @@ export const MODULES: ModuleDef[] = [
     feature: null,
     platformOnly: true,
     label: { en: "Platform Admin", bn: "প্ল্যাটফর্ম অ্যাডমিন" },
-    description: "Super-admin: tenants, plans, subscriptions and platform health.",
+    description:
+      "Super-admin: MRR, businesses and their plans, prices, support view and audit log.",
     tabs: [
-      t("tenants", "Tenants", "টেন্যান্ট"),
-      t("plans", "Plans", "প্ল্যান"),
-      t("health", "Health", "স্বাস্থ্য"),
+      t("overview", "MRR", "আয়"),
+      t("tenants", "Businesses", "ব্যবসা"),
+      t("plans", "Plans & prices", "প্ল্যান ও দাম"),
+      t("audit", "Audit log", "অডিট লগ"),
     ],
   },
 ];

@@ -66,6 +66,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
+      # The billing e2e signs in as the seeded platform admin.
+      - run: pnpm db:seed
       - run: pnpm --filter @resovia/web exec playwright install --with-deps chromium
       - run: pnpm --filter @resovia/web build
       - run: pnpm e2e

@@ -3,7 +3,7 @@ export { loadSession, requireAuth } from "./auth";
 export { idempotency, IDEMPOTENCY_HEADER, REPLAY_HEADER } from "./idempotency";
 export { requireFeature } from "./require-feature";
 export { requirePermission, requireRole } from "./require-role";
-export { resolveTenant, TENANT_COOKIE, TENANT_HEADER } from "./tenant";
+export { IMPERSONATION_COOKIE, resolveTenant, TENANT_COOKIE, TENANT_HEADER } from "./tenant";
 
 import type { Feature, Permission, RoleKey } from "@resovia/core";
 import { audit } from "./audit";

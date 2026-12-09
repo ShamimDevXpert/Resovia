@@ -16,6 +16,7 @@
     "./cashbox": "./src/cashbox/index.ts",
     "./housekeeping": "./src/housekeeping/index.ts",
     "./restaurant": "./src/restaurant/index.ts",
+    "./billing": "./src/billing/index.ts",
     "./night-audit": "./src/night-audit/index.ts",
     "./reports": "./src/reports/index.ts",
     "./staff": "./src/staff/index.ts"
