@@ -71,7 +71,12 @@ export default async function StayPropertyPage({ params, searchParams }: Props) 
             <p className="flex items-center gap-1 text-sm text-muted-foreground">
               <MapPinIcon className="size-4" aria-hidden />
               {[data.property.address, data.property.area, data.property.city]
-                .filter(Boolean)
+                .filter(
+                  (part, i, all): part is string =>
+                    // Skip area/city when the street address already names them.
+                    Boolean(part) &&
+                    (i === 0 || !all[0]?.toLowerCase().includes(part!.toLowerCase())),
+                )
                 .join(", ")}
             </p>
           </div>

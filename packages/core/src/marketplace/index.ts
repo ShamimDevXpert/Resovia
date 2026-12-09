@@ -184,12 +184,14 @@ export const sortListings = <T extends RankedListing>(
   const price = (x: T) => x.fromPrice ?? Number.MAX_SAFE_INTEGER;
   return [...items].sort((a, b) => {
     if (a.available !== b.available) return a.available ? -1 : 1;
-    let d = 0;
-    if (sort === "price_low") d = price(a) - price(b);
-    else if (sort === "price_high") d = price(b) - price(a);
-    else if (sort === "rating")
-      d = (b.rating ?? 0) - (a.rating ?? 0) || b.reviewCount - a.reviewCount;
-    else d = score(b) - score(a);
+    const d =
+      sort === "price_low"
+        ? price(a) - price(b)
+        : sort === "price_high"
+          ? price(b) - price(a)
+          : sort === "rating"
+            ? (b.rating ?? 0) - (a.rating ?? 0) || b.reviewCount - a.reviewCount
+            : score(b) - score(a);
     return d || a.propertyId.localeCompare(b.propertyId);
   });
 };
