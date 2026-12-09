@@ -41,6 +41,15 @@ export type Me = {
     subscription: { planCode: PlanCode; status: string; customFeatures: string[] };
     features: Feature[];
     properties: MeProperty[];
+    billing: {
+      state: "trial" | "active" | "grace" | "read_only" | "cancelled";
+      readOnly: boolean;
+      dueSince: string | null;
+      graceEndsAt: string | null;
+      trialEndsAt: string | null;
+    };
+    /** A platform admin's read-only support view of this business. */
+    impersonation: { reason: string; expiresAt: string } | null;
   } | null;
 };
 

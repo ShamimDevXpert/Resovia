@@ -121,4 +121,19 @@ describe("demo seed", () => {
     expect(view.board.inHouse.map((r) => r.roomNumber)).toContain("108");
     expect(view.board.menu.length).toBe(4);
   });
+  it("gives the demo tenant a paid billing history and adds platform demo tenants", async () => {
+    const data = await withTenant(
+      { tenantId: DEMO_TENANT_ID },
+      async (tx) => ({
+        sub: await tx.select().from(s.subscriptions),
+        invoices: await tx.select().from(s.billingInvoices),
+      }),
+      app.db,
+    );
+    expect(data.sub[0]).toMatchObject({ planCode: "ultra", billedUnits: 18, status: "active" });
+    expect(data.sub[0]!.recurringPaisa).toBeGreaterThan(0);
+    expect(data.invoices.filter((i) => i.status === "paid")).toHaveLength(2);
+    const others = await owner.db.select().from(s.tenants);
+    expect(others.filter((t) => t.slug.startsWith("demo-"))).toHaveLength(4);
+  });
 });

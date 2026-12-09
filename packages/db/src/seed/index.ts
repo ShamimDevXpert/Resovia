@@ -6,6 +6,7 @@ import { migrate } from "../migrate";
 import * as s from "../schema/index";
 import { withTenant } from "../with-tenant";
 import { DEMO_STAFF, DEMO_TENANT } from "./fixtures";
+import { seedDemoBilling, seedPlatformDemo } from "./billing";
 import { seedCashbox } from "./cashbox";
 import { DEMO_EXTRA_HOUSEKEEPERS, seedHousekeeping } from "./housekeeping";
 import { seedOperations } from "./operations";
@@ -68,14 +69,22 @@ export async function seedDemo(db: Db) {
       await tx
         .insert(s.tenants)
         .values({ id: DEMO_TENANT_ID, name: DEMO_TENANT.name, slug: DEMO_TENANT.slug });
-      await tx.insert(s.subscriptions).values({
-        tenantId: DEMO_TENANT_ID,
-        planCode: DEMO_TENANT.plan,
-        status: "active",
-        roomCount: 18,
-        currentPeriodStart: new Date(),
-        currentPeriodEnd: new Date(Date.now() + 30 * 86_400_000),
-      });
+      const [subRow] = await tx
+        .insert(s.subscriptions)
+        .values({
+          tenantId: DEMO_TENANT_ID,
+          planCode: DEMO_TENANT.plan,
+          status: "active",
+          roomCount: 18,
+          currentPeriodStart: new Date(),
+          currentPeriodEnd: new Date(Date.now() + 30 * 86_400_000),
+        })
+        .returning();
+      // Paid history (placeholder prices) and the current period.
+      await tx
+        .update(s.subscriptions)
+        .set(await seedDemoBilling(tx, { tenantId: DEMO_TENANT_ID, ownerUserId: ownerId }))
+        .where(eq(s.subscriptions.id, subRow!.id));
       const [property] = await tx
         .insert(s.properties)
         .values({
@@ -143,6 +152,8 @@ export async function seedDemo(db: Db) {
     },
     db,
   );
+
+  await seedPlatformDemo(db);
 
   const [check] = await withTenant(
     { tenantId: DEMO_TENANT_ID },

@@ -80,6 +80,9 @@ export const PERMISSIONS = [
   "reports:read",
   "settings:read",
   "settings:write",
+  /** See the plan, invoices and billing status. */
+  "billing:read",
+  /** Change plan, pay invoices. */
   "billing:manage",
   "members:invite",
 ] as const;
@@ -154,6 +157,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "inventory:read",
     "services:read",
     "reports:read",
+    "billing:read",
   ],
   hr: ["staff:read", "staff:write", "members:invite"],
 };

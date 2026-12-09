@@ -2,6 +2,8 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { randomUUID } from "node:crypto";
 import { ApiError } from "./lib/errors";
 import { loadSession } from "./middleware";
+import { admin, billingCron } from "./routes/admin";
+import { billing, billingGateway } from "./routes/billing";
 import { bookingEvents } from "./routes/booking-events";
 import { bookings } from "./routes/bookings";
 import { frontDesk } from "./routes/front-desk";
@@ -88,7 +90,11 @@ export function createApp() {
     .route("/", expensesRoutes)
     .route("/", services)
     .route("/", meals)
-    .route("/", finance);
+    .route("/", finance)
+    .route("/", billing)
+    .route("/", billingGateway)
+    .route("/", admin)
+    .route("/", billingCron);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",

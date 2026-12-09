@@ -6,6 +6,7 @@ const PUBLIC = [
   /^\/sign-up/,
   /^\/accept-invite/,
   /^\/qr\//,
+  /^\/pricing/,
   /^\/api\//,
   /^\/llms(-full)?\.txt$/,
   /^\/docs\//,

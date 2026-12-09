@@ -34,6 +34,14 @@ const MeSchema = z
         subscription: SubscriptionSchema,
         features: z.array(z.string()),
         properties: z.array(PropertySchema),
+        billing: z.object({
+          state: z.enum(["trial", "active", "grace", "read_only", "cancelled"]),
+          readOnly: z.boolean(),
+          dueSince: z.string().nullable(),
+          graceEndsAt: z.string().nullable(),
+          trialEndsAt: z.string().nullable(),
+        }),
+        impersonation: z.object({ reason: z.string(), expiresAt: z.string() }).nullable(),
       })
       .nullable(),
   })
@@ -77,14 +85,25 @@ me.openapi(route, async (c) => {
   const t = c.var.tenant as AppEnv["Variables"]["tenant"] | undefined;
   let current: z.infer<typeof MeSchema>["current"] = null;
   if (t) {
-    const props = await withTenant({ tenantId: t.tenantId, userId: user.id }, (tx) =>
-      t.propertyIds
-        ? tx.select().from(schema.properties).where(inArray(schema.properties.id, t.propertyIds))
-        : tx.select().from(schema.properties).orderBy(schema.properties.createdAt),
+    const { props, sub, tenantName } = await withTenant(
+      { tenantId: t.tenantId, userId: user.id },
+      async (tx) => ({
+        props: await (t.propertyIds
+          ? tx.select().from(schema.properties).where(inArray(schema.properties.id, t.propertyIds))
+          : tx.select().from(schema.properties).orderBy(schema.properties.createdAt)),
+        sub: (await tx.select().from(schema.subscriptions).limit(1))[0],
+        tenantName:
+          (
+            await tx
+              .select({ name: schema.tenants.name })
+              .from(schema.tenants)
+              .where(eq(schema.tenants.id, t.tenantId))
+          )[0]?.name ?? "",
+      }),
     );
     current = {
       tenantId: t.tenantId,
-      tenantName: memberships.find((m) => m.tenantId === t.tenantId)?.tenantName ?? "",
+      tenantName,
       role: t.role,
       permissions: [...t.permissions],
       subscription: {
@@ -94,6 +113,16 @@ me.openapi(route, async (c) => {
       },
       features: [...t.features],
       properties: props.map(toProperty),
+      billing: {
+        state: t.billing.state,
+        readOnly: t.billing.readOnly,
+        dueSince: t.billing.dueSince?.toISOString() ?? null,
+        graceEndsAt: t.billing.graceEndsAt?.toISOString() ?? null,
+        trialEndsAt: sub?.trialEndsAt?.toISOString() ?? null,
+      },
+      impersonation: t.impersonation
+        ? { reason: t.impersonation.reason, expiresAt: t.impersonation.expiresAt.toISOString() }
+        : null,
     };
   }
 
