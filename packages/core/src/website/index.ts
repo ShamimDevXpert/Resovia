@@ -269,6 +269,11 @@ export const liveOffers = (offers: SiteOffer[], today: string): SiteOffer[] =>
 /** Names a property can't take as its subdomain. */
 export const RESERVED_SUBDOMAINS = new Set([
   "www",
+  // Marketplace pages live at resovia.app/stays/<subdomain>.
+  "trips",
+  "sign-in",
+  "sign-up",
+  "mock-pay",
   "app",
   "api",
   "admin",

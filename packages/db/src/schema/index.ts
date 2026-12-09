@@ -12,3 +12,4 @@ export * from "./staff";
 export * from "./billing";
 export * from "./mobile";
 export * from "./communication";
+export * from "./marketplace";

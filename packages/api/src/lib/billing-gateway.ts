@@ -14,8 +14,14 @@ export type GatewayInitInput = {
   amountPaisa: number;
   invoiceNumber: string;
   method: GatewayMethod;
-  customer: { name: string; email: string; phone: string | null; city?: string | null };
+  customer: { name: string; email: string | null; phone: string | null; city?: string | null };
   urls: { success: string; fail: string; cancel: string; ipn: string };
+  /** What the payment page names (default: a Resovia subscription invoice). */
+  product?: { name: string; category: string };
+  /** Mock gateway only: the web page that stands in for the gateway. */
+  mockPage?: string;
+  /** Extra query for the mock page (e.g. where to return). */
+  mockQuery?: Record<string, string>;
 };
 
 export type GatewayValidation = {
@@ -82,7 +88,7 @@ export class SslCommerzGateway implements BillingGateway {
       ipn_url: input.urls.ipn,
       emi_option: "0",
       cus_name: input.customer.name,
-      cus_email: input.customer.email,
+      cus_email: input.customer.email ?? "guest@resovia.app",
       cus_add1: input.customer.city ?? "Dhaka",
       cus_city: input.customer.city ?? "Dhaka",
       cus_postcode: "1000",
@@ -90,8 +96,8 @@ export class SslCommerzGateway implements BillingGateway {
       cus_phone: input.customer.phone ?? "01700000000",
       shipping_method: "NO",
       num_of_item: "1",
-      product_name: `Resovia invoice ${input.invoiceNumber}`,
-      product_category: "Software subscription",
+      product_name: input.product?.name ?? `Resovia invoice ${input.invoiceNumber}`,
+      product_category: input.product?.category ?? "Software subscription",
       product_profile: "non-physical-goods",
       value_a: input.invoiceNumber,
     });
@@ -151,8 +157,9 @@ export class MockGateway implements BillingGateway {
       amount: String(input.amountPaisa),
       invoice: input.invoiceNumber,
       method: input.method,
+      ...input.mockQuery,
     });
-    return { redirectUrl: `/billing/mock-pay?${query.toString()}` };
+    return { redirectUrl: `${input.mockPage ?? "/billing/mock-pay"}?${query.toString()}` };
   }
   async validate(): Promise<GatewayValidation> {
     return {

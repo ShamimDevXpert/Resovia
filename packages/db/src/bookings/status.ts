@@ -4,6 +4,7 @@ import type { Tx } from "../client";
 import { bookingRooms, bookings, payments } from "../schema/bookings";
 import { rooms } from "../schema/rooms";
 import { appendEvent, propertyToday } from "./context";
+import { onBookingCancelled, onBookingConfirmed } from "../marketplace/commission";
 import { BookingError } from "./errors";
 
 type Ctx = { tenantId: string; userId: string; now?: Date };
@@ -96,6 +97,12 @@ export const changeBookingStatus = async (
       .update(rooms)
       .set({ status: "vacant_dirty", housekeepingStatus: "dirty", updatedAt: now })
       .where(sql`${rooms.id} in ${roomIds}`);
+  }
+
+  // 0015: a cancelled marketplace booking closes its payment hold and reverses its commission.
+  if (input.status === "cancelled") await onBookingCancelled(tx, ctx, booking.id, now);
+  if (input.status === "confirmed" && booking.status === "tentative") {
+    await onBookingConfirmed(tx, ctx, booking.id, now);
   }
 
   await appendEvent(tx, {

@@ -5,7 +5,7 @@ export type BookingStatus =
   "tentative" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
 
 export type BookingSource =
-  "direct" | "walk_in" | "phone" | "website" | "ota" | "agent" | "corporate";
+  "direct" | "walk_in" | "phone" | "website" | "ota" | "agent" | "corporate" | "marketplace";
 
 /** "quoted" follows the rate table; "deal" is a price agreed by hand and kept on moves. */
 export type PriceMode = "quoted" | "deal";

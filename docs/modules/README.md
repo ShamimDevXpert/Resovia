@@ -6,6 +6,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 - Public index for AI assistants: `/llms.txt` (and `/llms-full.txt` with every module inline)
 - One Markdown page per module: `/docs/modules/<id>.md`
 - The phone app for staff is documented in [staff-app.md](staff-app.md).
+- The guest marketplace (`/stays`) and the guest app are documented in [marketplace.md](marketplace.md).
 - When a module ships, add a hand-written guide here as `docs/modules/<id>.md` and a line to `docs/CHANGELOG.md`.
 
 | Group            | Module                                                                                           | Route            | Cheapest plan             | Status      |
@@ -28,7 +29,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Restaurant & bar | Restaurant & Bar (Overview, POS, Orders, Kitchen, Menu, Tables & QR, Reports, Cashbox, Settings) | `/restaurant`    | Business (or POS)         | Shipped     |
 | Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Shipped     |
 | Reports & online | Communication Center (Delivery log, Templates, Automations)                                      | `/communication` | Business                  | Shipped     |
-| Reports & online | Website Management (Design, Homepage, Rooms & offers, Domain)                                    | `/website`       | Starter                   | Shipped     |
+| Reports & online | Website Management (Design, Homepage, Rooms & offers, Domain, Marketplace)                       | `/website`       | Starter                   | Shipped     |
 | Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Placeholder |
 | Platform         | Settings                                                                                         | `/settings`      | Starter                   | Placeholder |
 | Platform         | Help & Docs                                                                                      | `/help`          | Starter                   | Placeholder |

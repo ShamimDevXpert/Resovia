@@ -67,6 +67,18 @@ export async function seedCommunication(
   await saveSiteDraft(tx, owner, p, { content }, ROOT);
   await publishSite(tx, owner, p, true, ROOT);
 
+  // Listed on the Resovia marketplace (opt-in), so /stays finds it.
+  await tx.insert(s.marketplaceListings).values({
+    tenantId: ids.tenantId,
+    propertyId: p,
+    isListed: true,
+    area: "Kolatoli",
+    depositBps: 3000,
+    allowPartial: true,
+    listedAt: new Date(),
+    updatedBy: ids.ownerUserId,
+  });
+
   // Automations on from now: older demo stays are not messaged.
   await saveAutomation(tx, owner, p, "booking_confirmed", {
     enabled: true,

@@ -26,6 +26,11 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // The production build refuses payments without SSLCommerz keys; e2e opts in to the test gateway.
-    env: { BETTER_AUTH_URL: baseURL, NEXT_PUBLIC_APP_URL: baseURL, BILLING_ALLOW_MOCK: "true" },
+    env: {
+      BETTER_AUTH_URL: baseURL,
+      NEXT_PUBLIC_APP_URL: baseURL,
+      BILLING_ALLOW_MOCK: "true",
+      MARKETPLACE_ALLOW_MOCK: "true",
+    },
   },
 });

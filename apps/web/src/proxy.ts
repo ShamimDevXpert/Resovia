@@ -11,6 +11,7 @@ const PUBLIC = [
   /^\/stay\//,
   /^\/review\//,
   /^\/pricing/,
+  /^\/stays(\/|$)/,
   /^\/api\//,
   /^\/llms(-full)?\.txt$/,
   /^\/docs\//,
