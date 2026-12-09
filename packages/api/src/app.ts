@@ -4,6 +4,7 @@ import { ApiError } from "./lib/errors";
 import { loadSession } from "./middleware";
 import { bookingEvents } from "./routes/booking-events";
 import { bookings } from "./routes/bookings";
+import { frontDesk } from "./routes/front-desk";
 import { cashbox } from "./routes/cashbox";
 import { guestDocuments } from "./routes/guest-documents";
 import { health } from "./routes/health";
@@ -62,6 +63,7 @@ export function createApp() {
     .route("/", rooms)
     .route("/", rates)
     .route("/", bookings)
+    .route("/", frontDesk)
     .route("/", guestDocuments)
     .route("/", bookingEvents)
     .route("/", cashbox);

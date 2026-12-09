@@ -33,6 +33,8 @@ export const PERMISSIONS = [
   "dashboard:read",
   "bookings:read",
   "bookings:write",
+  /** Manager overrides at the desk: dirty room at check-in, waive fees, reverse folio lines. */
+  "bookings:override",
   "rooms:read",
   "rooms:write",
   "rates:read",
@@ -47,6 +49,7 @@ export const PERMISSIONS = [
   "kitchen:write",
   "payments:read",
   "payments:write",
+  "payments:refund",
   "cashbox:read",
   "cashbox:write",
   "cashbox:close",

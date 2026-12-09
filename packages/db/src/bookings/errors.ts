@@ -8,7 +8,17 @@ export type BookingErrorCode =
   | "invalid_request"
   | "promo_invalid"
   | "not_found"
-  | "transition_refused";
+  | "transition_refused"
+  // 0005 front desk and payments
+  | "room_not_ready"
+  | "balance_due"
+  | "refund_due"
+  | "cashbox_closed"
+  | "insufficient_cash"
+  | "not_refundable"
+  | "already_reversed"
+  | "folio_closed"
+  | "forbidden";
 
 export class BookingError extends Error {
   readonly code: BookingErrorCode;

@@ -11,7 +11,7 @@ Route `/bookings` · feature `bookings` · Starter and above · read `bookings:r
 | Room board | `/bookings/board`    | Today at a glance: stat strip (in house, arriving, departing, free tonight) and a card per room with who is in it, arriving or leaving. "Assign rooms" places every No room booking for the next 30 days.                          |
 | Detail     | `/bookings/{id}`     | Header (guest, code, source, status, payment state) and status actions, stay summary per room, Total / Paid / Balance, payments with "Take payment", ID documents with upload and a 5-minute view link, and the change timeline.   |
 
-The header has **New booking** and **Walk-in** buttons. Both open a drawer: dates (walk-in starts today), room type with a live quote and free count, room (best room, a specific one with the reason it fits, or No room yet), guest (search or new), adults and children, rate per night (changing it makes a deal price), promo code, source and an optional deposit. A walk-in is created already checked in.
+The header has **New booking** and **Walk-in** buttons. Both open a drawer: dates (walk-in starts today), room type with a live quote and free count, room (best room, a specific one with the reason it fits, or No room yet), guest (search or new), adults and children, rate per night (changing it makes a deal price), promo code, source and an optional deposit. A walk-in is created and opens the check-in panel, where the guest's ID, room bill and an optional payment finish it. Check-in, the folio and check-out are described in [payments.md](payments.md).
 
 ## Chip tones
 

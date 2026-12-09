@@ -12,6 +12,7 @@
     "./money": "./src/money.ts",
     "./rates": "./src/rates/index.ts",
     "./bookings": "./src/bookings/index.ts",
+    "./folio": "./src/folio/index.ts",
     "./cashbox": "./src/cashbox/index.ts"
   },
   "scripts": {

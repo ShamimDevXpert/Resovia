@@ -24,7 +24,7 @@ import {
   bookingRooms,
   bookings,
   guests,
-  payments,
+  type payments,
   type GuestPreferences,
 } from "../schema/bookings";
 import { discounts, promoCodes, rooms, roomTypes } from "../schema/rooms";
@@ -36,6 +36,7 @@ import {
   windowAround,
 } from "./context";
 import { BookingError, isDoubleBooking, ROOM_UNAVAILABLE_MESSAGE } from "./errors";
+import { writeFolioPayment } from "../folios/payments";
 
 export const MAX_STAY_NIGHTS = 180;
 
@@ -375,16 +376,19 @@ export const createBooking = async (
       .where(eq(promoCodes.id, promoId));
   }
   if (input.deposit && input.deposit.amount > 0) {
-    await tx.insert(payments).values({
-      tenantId: ctx.tenantId,
-      propertyId: input.propertyId,
-      bookingId: booking!.id,
-      method: input.deposit.method,
-      amountPaisa: input.deposit.amount,
-      reference: input.deposit.reference ?? null,
-      isDeposit: true,
-      receivedBy: ctx.userId,
-    });
+    // 0005: deposits go through the folio writer (receipt number, cashbox rule for cash).
+    await writeFolioPayment(
+      tx,
+      {
+        propertyId: input.propertyId,
+        bookingId: booking!.id,
+        method: input.deposit.method,
+        amount: input.deposit.amount,
+        reference: input.deposit.reference ?? null,
+        isDeposit: true,
+      },
+      ctx,
+    );
   }
   await appendEvent(tx, {
     tenantId: ctx.tenantId,

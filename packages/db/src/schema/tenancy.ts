@@ -108,6 +108,21 @@ export const properties = pgTable(
     currency: text("currency").notNull().default("BDT"),
     vatBps: integer("vat_bps").notNull().default(1500),
     serviceChargeBps: integer("service_charge_bps").notNull().default(1000),
+    // 0005: stay times, early/late fees, invoice rounding.
+    checkInTime: text("check_in_time").notNull().default("14:00"),
+    checkOutTime: text("check_out_time").notNull().default("12:00"),
+    earlyCheckInFeeMode: text("early_check_in_fee_mode")
+      .$type<"flat" | "percent_of_night">()
+      .notNull()
+      .default("percent_of_night"),
+    earlyCheckInFeeValue: integer("early_check_in_fee_value").notNull().default(5000),
+    lateCheckOutFeeMode: text("late_check_out_fee_mode")
+      .$type<"flat" | "percent_of_night">()
+      .notNull()
+      .default("percent_of_night"),
+    lateCheckOutFeeValue: integer("late_check_out_fee_value").notNull().default(5000),
+    invoiceRoundingPaisa: integer("invoice_rounding_paisa").notNull().default(100),
+    vatRegistrationNo: text("vat_registration_no"),
     /** A cashbox may close this far off expected before a manager PIN is needed (0006). */
     cashVarianceLimitPaisa: bigint("cash_variance_limit_paisa", { mode: "number" })
       .notNull()

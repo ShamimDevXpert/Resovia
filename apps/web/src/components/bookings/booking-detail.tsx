@@ -24,10 +24,10 @@ import { PAYMENT_TONE, SOURCE_ICONS, STATUS_TONE } from "./tone";
 import { useToast } from "./toast";
 import { useLiveEvents } from "./use-live-events";
 
+// Check-in and check-out live in the front-desk panel (folio, ID, fees).
 const NEXT_STATUS: Record<string, string[]> = {
   tentative: ["confirmed", "cancelled"],
-  confirmed: ["checked_in", "cancelled", "no_show"],
-  checked_in: ["checked_out"],
+  confirmed: ["cancelled", "no_show"],
 };
 const ACTION_KEY = {
   confirmed: "confirm",
@@ -36,7 +36,7 @@ const ACTION_KEY = {
   cancelled: "cancel",
   no_show: "no_show",
 } as const;
-const METHODS = ["cash", "card", "bkash", "nagad", "rocket", "bank", "other"] as const;
+const METHODS = ["cash", "card", "bkash", "nagad", "bank"] as const;
 const KINDS = ["nid", "passport", "visa", "driving_licence", "other"] as const;
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -46,11 +46,16 @@ export function BookingDetailView({
   detail,
   canWrite,
   timeZone,
+  frontDesk,
+  canRefund = false,
 }: {
   propertyId: string;
   detail: BookingDetail;
   canWrite: boolean;
   timeZone: string;
+  /** The check-in / folio / check-out panel, rendered first in the left column. */
+  frontDesk?: React.ReactNode;
+  canRefund?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -79,7 +84,7 @@ export function BookingDetailView({
   };
 
   const eventLabel = (action: string) => {
-    const key = `bookings.detail.event.${action.replace(/^booking\./, "")}` as MessageKey;
+    const key = `bookings.detail.event.${action.replace(/^(booking|folio)\./, "")}` as MessageKey;
     const label = t(key);
     return label === key ? action : label;
   };
@@ -207,7 +212,14 @@ export function BookingDetailView({
             </CardContent>
           </Card>
 
-          <Payments detail={detail} base={base} canWrite={canWrite} onFail={fail} />
+          {frontDesk}
+          <Payments
+            detail={detail}
+            base={base}
+            canWrite={canWrite && detail.status !== "checked_in"}
+            canRefund={canRefund}
+            onFail={fail}
+          />
           <Documents
             detail={detail}
             base={base}
@@ -322,11 +334,13 @@ function Payments({
   detail,
   base,
   canWrite,
+  canRefund,
   onFail,
 }: {
   detail: BookingDetail;
   base: string;
   canWrite: boolean;
+  canRefund: boolean;
   onFail: (message?: string) => void;
 }) {
   const t = useT();
@@ -337,7 +351,32 @@ function Payments({
   const [method, setMethod] = useState<(typeof METHODS)[number]>("cash");
   const [reference, setReference] = useState("");
   const [saving, setSaving] = useState(false);
-  const open = !["cancelled", "no_show"].includes(detail.status);
+  const [refunding, setRefunding] = useState<string | null>(null);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundReason, setRefundReason] = useState("");
+  const open = !["cancelled", "no_show", "checked_out"].includes(detail.status);
+  const refundedFrom = (id: string) =>
+    detail.payments.filter((p) => p.reversesId === id).reduce((sum, p) => sum - p.amount, 0);
+
+  const refund = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!refunding) return;
+    setSaving(true);
+    const r = await api(`${base}/payments/${refunding}/refund`, {
+      method: "POST",
+      body: {
+        amount: refundAmount.trim() ? toPaisa(refundAmount) : null,
+        reason: refundReason.trim(),
+      },
+    });
+    setSaving(false);
+    if (!r.ok) return onFail(r.error.message);
+    setRefunding(null);
+    setRefundAmount("");
+    setRefundReason("");
+    toast({ tone: "success", text: t("frontDesk.pay.refunded") });
+    router.refresh();
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -384,12 +423,71 @@ function Payments({
                     {p.reference ? ` · ${p.reference}` : ""}
                   </div>
                 </div>
-                <div className={cn("font-medium tabular-nums", p.amount < 0 && "text-danger")}>
-                  {money(p.amount, locale)}
+                <div className="flex items-center gap-2">
+                  <div className={cn("font-medium tabular-nums", p.amount < 0 && "text-danger")}>
+                    {money(p.amount, locale)}
+                  </div>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link
+                      href={`/print/receipt/${p.id}`}
+                      target="_blank"
+                      data-testid="receipt-link"
+                    >
+                      {p.receiptNo ?? t("frontDesk.pay.receipt")}
+                    </Link>
+                  </Button>
+                  {canRefund && p.amount > 0 && !p.reversesId && refundedFrom(p.id) < p.amount && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setRefunding(p.id)}
+                      data-testid="refund-open"
+                    >
+                      {t("frontDesk.pay.refund")}
+                    </Button>
+                  )}
                 </div>
               </li>
             ))}
           </ul>
+        )}
+        {refunding && (
+          <form onSubmit={refund} className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
+            <div className="space-y-1">
+              <Label htmlFor="refund-amount">{t("frontDesk.pay.refundAmount")}</Label>
+              <Input
+                id="refund-amount"
+                inputMode="decimal"
+                value={refundAmount}
+                onChange={(e) => setRefundAmount(e.target.value)}
+                placeholder={String(
+                  (detail.payments.find((p) => p.id === refunding)!.amount -
+                    refundedFrom(refunding)) /
+                    100,
+                )}
+                data-testid="refund-amount"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="refund-reason">{t("frontDesk.pay.refundReason")}</Label>
+              <Input
+                id="refund-reason"
+                required
+                minLength={3}
+                value={refundReason}
+                onChange={(e) => setRefundReason(e.target.value)}
+                data-testid="refund-reason"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={saving}
+              data-testid="refund-submit"
+            >
+              {t("frontDesk.pay.refundSubmit")}
+            </Button>
+          </form>
         )}
         {canWrite && open && (
           <form

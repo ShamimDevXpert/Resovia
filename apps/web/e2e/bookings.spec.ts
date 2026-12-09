@@ -126,7 +126,7 @@ test("two desks book the last room at once: one wins, the other is told it is no
     return (await p.getByTestId("drawer-error").isVisible()) ? "refused" : "booked";
   };
   const results = await Promise.all([outcome(page), outcome(other)]);
-  expect(results.sort()).toEqual(["booked", "refused"]);
+  expect([...results].sort()).toEqual(["booked", "refused"]);
 
   const loser = results[0] === "refused" ? page : other;
   await expect(loser.getByTestId("drawer-error")).toContainText("no longer available");
@@ -211,22 +211,23 @@ test("drag a booking to another room; a refusal from the server rolls it back", 
   await other.context().close();
 });
 
-test("walk-in checks a guest in straight away", async ({ page }) => {
+test("walk-in opens the check-in panel and checks the guest in", async ({ page }) => {
   await openHotel(page, ["201"]);
   await page.goto("/bookings/board");
   await page.getByRole("button", { name: "Walk-in" }).click();
   const drawer = page.getByTestId("booking-drawer");
   await expect(drawer.getByTestId("quote-summary")).toContainText("1 free");
   await drawer.getByLabel("Full name").fill("Rafiq Islam");
-  await drawer.getByRole("button", { name: "Check in now" }).click();
-  await expect(page.getByTestId("toast").first()).toContainText(/Booking BK-\d{4} created/);
+  await drawer.getByRole("button", { name: "Continue to check-in" }).click();
 
-  await expect(page.getByTestId("room-card-201")).toContainText("Rafiq Islam");
-  await page.goto("/bookings/table");
-  await page
-    .getByRole("link", { name: /BK-\d{4}/ })
-    .first()
-    .click();
+  await expect(page).toHaveURL(/\/bookings\/[0-9a-f-]+\?walkIn=1/);
+  const panel = page.getByTestId("check-in-panel");
+  await expect(panel).toContainText("Record the guest's ID");
+  await panel.getByTestId("id-number").fill("1990123456789");
+  if (await panel.getByTestId("waive-early").isVisible())
+    await panel.getByTestId("waive-early").click();
+  await panel.getByTestId("check-in-submit").click();
   await expect(page.getByTestId("booking-status")).toContainText("Checked in");
-  await expect(page.getByTestId("timeline")).toContainText("Checked in a walk-in");
+  await expect(page.getByTestId("timeline")).toContainText("Created a walk-in");
+  await expect(page.getByTestId("timeline")).toContainText("Checked in");
 });

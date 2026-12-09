@@ -11,7 +11,7 @@ import {
   moveBookingLine,
   propertyToday,
   quoteStay,
-  recordPayment,
+  recordFolioPayment,
   searchGuests,
 } from "@resovia/db";
 import { ApiError } from "../lib/errors";
@@ -357,7 +357,7 @@ const QuoteSchema = z
 
 /* ---------- errors ---------- */
 
-const STATUS_FOR: Record<BookingError["code"], 404 | 409 | 422> = {
+export const STATUS_FOR: Record<BookingError["code"], 403 | 404 | 409 | 422> = {
   room_unavailable: 409,
   no_availability: 409,
   dates_closed: 409,
@@ -367,10 +367,19 @@ const STATUS_FOR: Record<BookingError["code"], 404 | 409 | 422> = {
   promo_invalid: 422,
   not_found: 404,
   transition_refused: 422,
+  room_not_ready: 409,
+  balance_due: 409,
+  refund_due: 409,
+  cashbox_closed: 409,
+  insufficient_cash: 409,
+  not_refundable: 422,
+  already_reversed: 409,
+  folio_closed: 409,
+  forbidden: 403,
 };
 
 /** Runs a repository call and turns a BookingError into the matching API error. */
-const run = async <T>(fn: () => Promise<T>): Promise<T> => {
+export const run = async <T>(fn: () => Promise<T>): Promise<T> => {
   try {
     return await fn();
   } catch (err) {
@@ -568,7 +577,7 @@ bookings.openapi(
     method: "post",
     path: "/properties/{propertyId}/bookings/{bookingId}/status",
     tags: ["Bookings"],
-    summary: "Confirm, check in, check out, cancel or mark a no-show",
+    summary: "Confirm, cancel or mark a no-show (check-in and check-out have their own routes)",
     request: {
       params: BookingParams,
       ...body(
@@ -583,6 +592,14 @@ bookings.openapi(
     const { propertyId, bookingId } = c.req.valid("param");
     const input = c.req.valid("json");
     const tenant = c.var.tenant;
+    if (input.status === "checked_in" || input.status === "checked_out") {
+      const route = input.status === "checked_in" ? "check-in" : "check-out";
+      throw new ApiError(
+        422,
+        "use_front_desk",
+        `Use POST /properties/{propertyId}/bookings/{bookingId}/${route}: it posts the folio, ID and fees.`,
+      );
+    }
     const result = await run(() =>
       c.var.tx((tx) =>
         changeBookingStatus(
@@ -608,13 +625,14 @@ bookings.openapi(
     method: "post",
     path: "/properties/{propertyId}/bookings/{bookingId}/payments",
     tags: ["Bookings"],
-    summary: "Record a deposit or payment (append-only; refunds are negative)",
+    summary:
+      "Record a deposit or payment on the folio (refunds: POST /payments/{paymentId}/refund)",
     request: {
       params: BookingParams,
       ...body(
         z
           .object({
-            amount: Paisa.refine((v) => v !== 0, "Enter an amount"),
+            amount: Paisa.refine((v) => v > 0, "Enter an amount. Refund from the payment instead."),
             method: Method,
             reference: z.string().max(100).nullish(),
             isDeposit: z.boolean().optional(),
@@ -630,7 +648,7 @@ bookings.openapi(
     const tenant = c.var.tenant;
     const payment = await run(() =>
       c.var.tx((tx) =>
-        recordPayment(
+        recordFolioPayment(
           tx,
           { ...input, propertyId, bookingId },
           { tenantId: tenant.tenantId, userId: tenant.userId },
@@ -638,7 +656,7 @@ bookings.openapi(
       ),
     );
     c.set("audit", {
-      action: input.amount < 0 ? "booking.refund" : "booking.payment",
+      action: "booking.payment",
       entity: "booking",
       entityId: bookingId,
       after: { amount: input.amount, method: input.method, reference: input.reference ?? null },

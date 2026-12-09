@@ -198,6 +198,7 @@ describe("bookings API", () => {
         guest: { fullName: "Tanvir Hasan" },
       },
     );
+    await as("POST", "/payments/cashbox/open", { floatPaisa: 0 });
     const paid = await as("POST", `/bookings/${created.json.id}/payments`, {
       amount: 500_000,
       method: "cash",
