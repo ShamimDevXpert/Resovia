@@ -47,6 +47,8 @@ bookingEvents.get("/properties/:propertyId/events", async (c) => {
         const rows = await tx((t) => readPropertyEvents(t, propertyId, lastId));
         for (const row of rows) {
           lastId = row.id;
+          // Chat lines and reviews share the feed; the calendar ignores them.
+          if (row.topic.startsWith("chat.") || row.topic.startsWith("review.")) continue;
           await stream.writeSSE({
             id: String(row.id),
             event: "booking",

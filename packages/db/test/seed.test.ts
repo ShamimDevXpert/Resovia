@@ -2,6 +2,7 @@ import { ROLE_KEYS } from "@resovia/core";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { getCashboxToday, listClosedDays } from "../src/cashbox/index";
+import { chatInbox, listAutomations, listDeliveries, publicSite } from "../src/communication/index";
 import { createDb } from "../src/client";
 import * as s from "../src/schema/index";
 import { getTaskBoard, listTickets } from "../src/housekeeping/index";
@@ -153,6 +154,36 @@ describe("demo seed", () => {
     expect(view.day.summary.notMarked).toBeGreaterThanOrEqual(1);
     expect(view.corrections.length).toBe(1);
     expect(view.leave.counts.pending).toBe(1);
+  });
+
+  it("seeds the guest side: a live website, automations, a chat with 108 and a published review", async () => {
+    const view = await withTenant(
+      { tenantId: DEMO_TENANT_ID },
+      async (tx) => {
+        const [p] = await tx.select().from(s.properties);
+        const [site] = await tx.select().from(s.websites);
+        return {
+          site,
+          pub: await publicSite(tx, p!.id),
+          automations: await listAutomations(tx, p!.id),
+          inbox: await chatInbox(tx, p!.id, { filter: "unread" }),
+          log: await listDeliveries(tx, p!.id),
+        };
+      },
+      app.db,
+    );
+    expect(view.site).toMatchObject({ subdomain: "azure-bay-grand-resort", isLive: true });
+    expect(view.pub.content.offers.map((o) => o.promoCode)).toEqual(["WELCOME1000"]);
+    expect(view.pub.reviews.items).toHaveLength(1);
+    expect(
+      view.automations
+        .filter((a) => a.enabled)
+        .map((a) => a.event)
+        .sort(),
+    ).toEqual(["booking_confirmed", "pre_arrival", "review_request"]);
+    // The desk replied to the first message; the second is still unread.
+    expect(view.inbox.items.map((i) => i.unread)).toEqual([1]);
+    expect(view.log.items.map((m) => m.status)).toEqual(["sent"]);
   });
 
   it("gives the demo tenant a paid billing history and adds platform demo tenants", async () => {

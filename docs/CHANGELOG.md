@@ -9,6 +9,14 @@ All notable changes to Resovia. Newest first.
 - Database: migration `0014_mobile_app` with `push_devices`, `push_outbox`, self check-in rules on `hr_settings` and check-in/out locations on `attendance_records`.
 - API: Better Auth bearer sessions for native clients; push device registration; self check-in and check-out; self check-in rules; front-desk day; push sender (Inngest every minute or `POST /cron/push`). Housekeeping assignment, failed inspection, leave and correction requests now send push alerts.
 
+## Communication center, Guests & Chat, Website (2026-12-09)
+
+- Core: `@resovia/core/messaging` (events, channels, en/bn default templates, placeholders, SMS part counting, timing, phone normalising, review summary) and `@resovia/core/website` (themes, sections, content normalising, subdomain and domain checks, host routing). New permissions `communication:read/write`, `website:read/write`.
+- Database: migration `0013_communication_website` with `communication_settings`, `message_templates`, `message_automations`, `message_deliveries` (no deletes), `guest_portal_links`, `chat_messages` (insert-only), `guest_reviews`, `websites`; FORCE RLS on all; `SECURITY DEFINER` lookups for public pages and the scheduler.
+- API: templates, automations, delivery log, one-off messages, retry, run; guest profiles, chat with SSE, reviews; website draft, publish, subdomain, custom domain with TXT check, preview; public site, availability, online booking, stay page with chat, review form; `POST /cron/messages`; Inngest `guest-messages` every 5 minutes. SMS, WhatsApp and email go through a logging driver until providers are added.
+- Web: Guests & Chat (Guests, profiles, Chat, Reviews), Communication Center (Delivery log, Templates, Automations), Website Management (Design, Homepage, Rooms & offers, Domain, Preview); public site with three themes, booking engine (pay at property), guest stay page and review page; host routing in `proxy.ts`. English and Bangla.
+- Seed: Azure Bay's site live at `azure-bay-grand-resort`, three automations on, a chat with room 108, a published review and a sent SMS.
+
 ## Inventory, expenses, finance, other services and meals (2026-12-09)
 
 - Core: `@resovia/core/inventory` (quantities in thousandths, weighted average cost, low stock, purchase order states), `expenses` (cash or bank, receipt rules), `services` (price with service charge and VAT), `meals` (which meals count on a date, plan charge) and `finance` (P&L builder and CSV). New permissions `expenses:*`, `services:*`, `meals:*`.

@@ -46,6 +46,13 @@ export const PERMISSIONS = [
   "housekeeping:inspect",
   "guests:read",
   "guests:write",
+  /** Delivery log and templates. */
+  "communication:read",
+  /** Edit templates and automations, send a one-off message. */
+  "communication:write",
+  "website:read",
+  /** Edit and publish the property website, connect a domain. */
+  "website:write",
   "restaurant:read",
   "restaurant:write",
   /** Take payment for an order or post room service to the guest's folio. */
@@ -103,6 +110,8 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "rates:read",
     "guests:read",
     "guests:write",
+    "communication:read",
+    "website:read",
     "payments:read",
     "payments:write",
     "cashbox:read",
