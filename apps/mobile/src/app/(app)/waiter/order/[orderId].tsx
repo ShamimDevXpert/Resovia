@@ -1,7 +1,17 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { BackButton } from "../../../../components/back";
-import { Banner, Button, Card, Chip, ListRow, Loading, RowWrap, Screen, Txt } from "../../../../components/ui";
+import {
+  Banner,
+  Button,
+  Card,
+  Chip,
+  ListRow,
+  Loading,
+  RowWrap,
+  Screen,
+  Txt,
+} from "../../../../components/ui";
 import { taka } from "../../../../lib/format";
 import { useApi, useSubmit } from "../../../../lib/hooks";
 import { useI18n } from "../../../../lib/i18n";
@@ -34,10 +44,17 @@ export default function OrderScreen() {
     );
   }
   const o = order.data;
-  const name = (i: { name: string; nameBn: string | null }) => (locale === "bn" && i.nameBn ? i.nameBn : i.name);
+  const name = (i: { name: string; nameBn: string | null }) =>
+    locale === "bn" && i.nameBn ? i.nameBn : i.name;
   const live = o.items.filter((i) => i.kdsStatus !== "void");
   const action = async (what: "serve" | "accept", label: string) => {
-    const r = await run({ method: "POST", path: `${path}/${what}`, body: {}, label: `${o.code}: ${label}`, scope: `order:${o.id}` });
+    const r = await run({
+      method: "POST",
+      path: `${path}/${what}`,
+      body: {},
+      label: `${o.code}: ${label}`,
+      scope: `order:${o.id}`,
+    });
     if (r.state === "sent") void order.reload();
   };
 
@@ -53,7 +70,12 @@ export default function OrderScreen() {
       {o.pendingCount > 0 ? (
         <Card>
           <Txt weight="medium">{t("waiter.awaiting")}</Txt>
-          <Button variant="accent" label={t("waiter.acceptQr")} onPress={() => action("accept", t("waiter.acceptQr"))} loading={busy} />
+          <Button
+            variant="accent"
+            label={t("waiter.acceptQr")}
+            onPress={() => action("accept", t("waiter.acceptQr"))}
+            loading={busy}
+          />
         </Card>
       ) : null}
       <Card style={{ paddingVertical: 4 }}>
@@ -64,14 +86,20 @@ export default function OrderScreen() {
             last={i === live.length - 1}
             title={`${item.quantity} × ${name(item)}`}
             subtitle={
-              [item.modifiers.map((m) => m.name).join(", "), item.note].filter(Boolean).join(" · ") || undefined
+              [item.modifiers.map((m) => m.name).join(", "), item.note]
+                .filter(Boolean)
+                .join(" · ") || undefined
             }
             right={
               <View style={{ alignItems: "flex-end", gap: 4 }}>
                 <Txt size={14}>{taka(item.lineTotalPaisa, locale)}</Txt>
                 <Chip
                   tone={item.awaitingApproval ? "accent" : KDS_TONE[item.kdsStatus]}
-                  label={item.awaitingApproval ? t("waiter.state.needs_approval") : t(`waiter.kds.${item.kdsStatus}`)}
+                  label={
+                    item.awaitingApproval
+                      ? t("waiter.state.needs_approval")
+                      : t(`waiter.kds.${item.kdsStatus}`)
+                  }
                 />
               </View>
             }
@@ -80,8 +108,12 @@ export default function OrderScreen() {
       </Card>
       <Card>
         <Line label={t("waiter.subtotal")} value={taka(o.subtotalPaisa, locale)} />
-        {o.discountPaisa > 0 ? <Line label={t("waiter.discount")} value={`−${taka(o.discountPaisa, locale)}`} /> : null}
-        {o.serviceChargePaisa > 0 ? <Line label={t("waiter.service")} value={taka(o.serviceChargePaisa, locale)} /> : null}
+        {o.discountPaisa > 0 ? (
+          <Line label={t("waiter.discount")} value={`−${taka(o.discountPaisa, locale)}`} />
+        ) : null}
+        {o.serviceChargePaisa > 0 ? (
+          <Line label={t("waiter.service")} value={taka(o.serviceChargePaisa, locale)} />
+        ) : null}
         {o.vatPaisa > 0 ? <Line label={t("waiter.vat")} value={taka(o.vatPaisa, locale)} /> : null}
         <Line bold label={t("waiter.total")} value={taka(o.totalPaisa, locale)} />
       </Card>
@@ -91,7 +123,9 @@ export default function OrderScreen() {
           variant="secondary"
           label={t("waiter.addItems")}
           onPress={() =>
-            router.push(`/waiter/new?orderId=${o.id}&tableName=${encodeURIComponent(o.table?.name ?? o.code)}` as never)
+            router.push(
+              `/waiter/new?orderId=${o.id}&tableName=${encodeURIComponent(o.table?.name ?? o.code)}` as never,
+            )
           }
         />
         <Button

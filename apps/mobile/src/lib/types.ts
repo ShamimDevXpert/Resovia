@@ -22,12 +22,7 @@ export type Me = {
 export type Person = { id: string; name: string };
 
 export type HkStatus =
-  | "pending"
-  | "assigned"
-  | "cleaning"
-  | "awaiting_inspection"
-  | "ready"
-  | "cancelled";
+  "pending" | "assigned" | "cleaning" | "awaiting_inspection" | "ready" | "cancelled";
 export type HkType = "checkout" | "stay_over" | "deep_clean" | "touch_up";
 
 export type HkTask = {
@@ -59,13 +54,7 @@ export type HkBoard = {
   tasks: HkTask[];
 };
 
-export type TableState =
-  | "free"
-  | "queued"
-  | "preparing"
-  | "served"
-  | "needs_approval"
-  | "closed";
+export type TableState = "free" | "queued" | "preparing" | "served" | "needs_approval" | "closed";
 
 export type MenuItem = {
   id: string;
@@ -118,7 +107,13 @@ export type PosBoard = {
     seats: number;
     area: string | null;
     state: TableState;
-    order: { id: string; code: string; minutesOpen: number; totalPaisa: number; readyCount: number } | null;
+    order: {
+      id: string;
+      code: string;
+      minutesOpen: number;
+      totalPaisa: number;
+      readyCount: number;
+    } | null;
   }[];
   orders: Order[];
   menu: MenuCategory[];
@@ -127,12 +122,7 @@ export type PosBoard = {
 export type Outlet = { id: string; name: string; kind: string; isActive: boolean };
 
 export type BookingStatus =
-  | "tentative"
-  | "confirmed"
-  | "checked_in"
-  | "checked_out"
-  | "cancelled"
-  | "no_show";
+  "tentative" | "confirmed" | "checked_in" | "checked_out" | "cancelled" | "no_show";
 
 export type DeskRow = {
   id: string;
@@ -151,9 +141,20 @@ export type DeskRow = {
   version: number;
 };
 
-export type DeskDay = { date: string; arrivals: DeskRow[]; departures: DeskRow[]; inHouse: DeskRow[] };
+export type DeskDay = {
+  date: string;
+  arrivals: DeskRow[];
+  departures: DeskRow[];
+  inHouse: DeskRow[];
+};
 
-export type GuestHit = { id: string; fullName: string; phone: string | null; email: string | null; isVip: boolean };
+export type GuestHit = {
+  id: string;
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  isVip: boolean;
+};
 
 export type DayState = "present" | "half_day" | "absent" | "leave" | "off" | "not_marked";
 export type Remark = { kind: string; minutes?: number };
@@ -246,7 +247,13 @@ export type BookingDetail = {
   children: number;
   notes: string | null;
   today: string;
-  guest: { id: string; fullName: string; phone: string | null; email: string | null; isVip: boolean };
+  guest: {
+    id: string;
+    fullName: string;
+    phone: string | null;
+    email: string | null;
+    isVip: boolean;
+  };
   rooms: { lineId: string; roomTypeName: string; roomNumber: string | null; nights: number }[];
   totals: { total: number; paid: number; balance: number };
 };

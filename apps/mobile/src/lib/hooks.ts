@@ -56,7 +56,11 @@ export function useApi<T>(
     } catch (err) {
       const cached = readCache<T>(key);
       const message =
-        err instanceof ApiError ? err.message : err instanceof NetworkError ? null : t("common.error");
+        err instanceof ApiError
+          ? err.message
+          : err instanceof NetworkError
+            ? null
+            : t("common.error");
       if (live.current)
         setState({
           data: cached?.value ?? null,

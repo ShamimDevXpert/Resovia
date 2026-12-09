@@ -10,7 +10,6 @@ import { colors, radius, toneColors } from "../../../lib/theme";
 import type { PosBoard } from "../../../lib/types";
 import { TABLE_TONE } from "../../../components/tones";
 
-
 /** The floor: every table with its state; tap a free one to order, a busy one to see it. */
 export default function Tables() {
   const { t, locale } = useI18n();
@@ -27,12 +26,24 @@ export default function Tables() {
       refreshing={board.loading}
       onRefresh={board.reload}
       savedAt={board.savedAt}
-      right={<Button variant="secondary" label={t("waiter.newOrder")} onPress={() => router.push("/waiter/new" as never)} disabled={!outlet} />}
+      right={
+        <Button
+          variant="secondary"
+          label={t("waiter.newOrder")}
+          onPress={() => router.push("/waiter/new" as never)}
+          disabled={!outlet}
+        />
+      }
     >
       {outlets.length > 1 ? (
         <RowWrap>
           {outlets.map((o) => (
-            <Button key={o.id} variant={o.id === outlet?.id ? "primary" : "secondary"} label={o.name} onPress={() => choose(o.id)} />
+            <Button
+              key={o.id}
+              variant={o.id === outlet?.id ? "primary" : "secondary"}
+              label={o.name}
+              onPress={() => choose(o.id)}
+            />
           ))}
         </RowWrap>
       ) : null}
@@ -58,7 +69,10 @@ export default function Tables() {
               }
               style={({ pressed }) => [
                 styles.table,
-                { borderColor: busy ? c.fg : colors.border, opacity: pressed ? 0.8 : table.state === "closed" ? 0.5 : 1 },
+                {
+                  borderColor: busy ? c.fg : colors.border,
+                  opacity: pressed ? 0.8 : table.state === "closed" ? 0.5 : 1,
+                },
               ]}
             >
               <Txt weight="bold" size={18}>

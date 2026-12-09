@@ -2,7 +2,17 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { BackButton } from "../../../components/back";
-import { Banner, Button, Card, Empty, Loading, RowWrap, Screen, SectionLabel, Txt } from "../../../components/ui";
+import {
+  Banner,
+  Button,
+  Card,
+  Empty,
+  Loading,
+  RowWrap,
+  Screen,
+  SectionLabel,
+  Txt,
+} from "../../../components/ui";
 import { taka } from "../../../lib/format";
 import { useApi, useSubmit } from "../../../lib/hooks";
 import { useI18n } from "../../../lib/i18n";
@@ -36,7 +46,8 @@ export default function NewOrder() {
   const lines = Object.entries(cart).filter(([, q]) => q > 0);
   const total = lines.reduce((s, [id, q]) => s + (items.get(id)?.pricePaisa ?? 0) * q, 0);
   const count = lines.reduce((s, [, q]) => s + q, 0);
-  const name = (i: { name: string; nameBn: string | null }) => (locale === "bn" && i.nameBn ? i.nameBn : i.name);
+  const name = (i: { name: string; nameBn: string | null }) =>
+    locale === "bn" && i.nameBn ? i.nameBn : i.name;
 
   const add = (item: MenuItem, delta: number) =>
     setCart((c) => ({ ...c, [item.id]: Math.max(0, Math.min(99, (c[item.id] ?? 0) + delta)) }));
@@ -98,30 +109,55 @@ export default function NewOrder() {
           <SectionLabel>{name(cat)}</SectionLabel>
           <Card style={{ paddingVertical: 4 }}>
             {cat.items.map((item, i) => (
-              <View key={item.id} style={[styles.qtyRow, i < cat.items.length - 1 && styles.border]}>
+              <View
+                key={item.id}
+                style={[styles.qtyRow, i < cat.items.length - 1 && styles.border]}
+              >
                 <Pressable style={{ flex: 1, paddingVertical: 10 }} onPress={() => add(item, 1)}>
                   <Txt weight="medium">{name(item)}</Txt>
                   <Txt muted size={13}>
                     {taka(item.pricePaisa, locale)}
                   </Txt>
                 </Pressable>
-                <Stepper value={cart[item.id] ?? 0} onChange={(v) => add(item, v - (cart[item.id] ?? 0))} min={0} />
+                <Stepper
+                  value={cart[item.id] ?? 0}
+                  onChange={(v) => add(item, v - (cart[item.id] ?? 0))}
+                  min={0}
+                />
               </View>
             ))}
           </Card>
         </View>
       ))}
       {count > 0 ? (
-        <Button big label={`${t("waiter.send")} · ${t("waiter.cart", { n: count, amount: taka(total, locale) })}`} onPress={send} loading={busy} />
+        <Button
+          big
+          label={`${t("waiter.send")} · ${t("waiter.cart", { n: count, amount: taka(total, locale) })}`}
+          onPress={send}
+          loading={busy}
+        />
       ) : null}
     </Screen>
   );
 }
 
-function Stepper({ value, onChange, min }: { value: number; onChange: (v: number) => void; min: number }) {
+function Stepper({
+  value,
+  onChange,
+  min,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  min: number;
+}) {
   return (
     <RowWrap gap={4}>
-      <Pressable accessibilityLabel="−" onPress={() => onChange(Math.max(min, value - 1))} style={styles.step} hitSlop={6}>
+      <Pressable
+        accessibilityLabel="−"
+        onPress={() => onChange(Math.max(min, value - 1))}
+        style={styles.step}
+        hitSlop={6}
+      >
         <Txt weight="bold" size={20} style={{ color: colors.primary }}>
           −
         </Txt>
@@ -129,7 +165,12 @@ function Stepper({ value, onChange, min }: { value: number; onChange: (v: number
       <Txt weight="bold" style={{ minWidth: 28, textAlign: "center" }}>
         {value}
       </Txt>
-      <Pressable accessibilityLabel="+" onPress={() => onChange(value + 1)} style={styles.step} hitSlop={6}>
+      <Pressable
+        accessibilityLabel="+"
+        onPress={() => onChange(value + 1)}
+        style={styles.step}
+        hitSlop={6}
+      >
         <Txt weight="bold" size={20} style={{ color: colors.primary }}>
           +
         </Txt>

@@ -129,14 +129,20 @@ export function Screen({
   );
 }
 
-export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
-  <View style={[styles.card, style]}>{children}</View>
-);
+export const Card = ({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) => <View style={[styles.card, style]}>{children}</View>;
 
 export const Gap = ({ h = 12 }: { h?: number }) => <View style={{ height: h }} />;
 
 export const RowWrap = ({ children, gap = 8 }: { children: ReactNode; gap?: number }) => (
-  <View style={{ flexDirection: "row", flexWrap: "wrap", gap, alignItems: "center" }}>{children}</View>
+  <View style={{ flexDirection: "row", flexWrap: "wrap", gap, alignItems: "center" }}>
+    {children}
+  </View>
 );
 
 /* ---------- controls ---------- */
@@ -177,7 +183,11 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         big && styles.buttonBig,
-        { backgroundColor: p.bg, borderColor: p.border ?? p.bg, opacity: off ? 0.5 : pressed ? 0.85 : 1 },
+        {
+          backgroundColor: p.bg,
+          borderColor: p.border ?? p.bg,
+          opacity: off ? 0.5 : pressed ? 0.85 : 1,
+        },
         style,
       ]}
     >
@@ -293,7 +303,11 @@ export function Tabs<K extends string>({
             onPress={() => onChange(it.key)}
             style={[styles.tab, on && { borderBottomColor: colors.primary }]}
           >
-            <Txt weight={on ? "bold" : "medium"} size={14} style={{ color: on ? colors.primary : colors.mutedForeground }}>
+            <Txt
+              weight={on ? "bold" : "medium"}
+              size={14}
+              style={{ color: on ? colors.primary : colors.mutedForeground }}
+            >
               {it.label}
               {it.count !== undefined ? ` ${it.count}` : ""}
             </Txt>
@@ -325,7 +339,12 @@ export function Field({ label, ...input }: TextInputProps & { label: string }) {
 }
 
 export const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <Txt size={13} weight="bold" muted style={{ textTransform: "uppercase", letterSpacing: 0.5, marginTop: 8 }}>
+  <Txt
+    size={13}
+    weight="bold"
+    muted
+    style={{ textTransform: "uppercase", letterSpacing: 0.5, marginTop: 8 }}
+  >
     {children}
   </Txt>
 );

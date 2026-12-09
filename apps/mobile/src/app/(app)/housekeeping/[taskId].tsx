@@ -4,7 +4,19 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BackButton } from "../../../components/back";
 import { HK_TONE } from "../../../components/tones";
-import { Banner, Button, Card, Chip, Field, Gap, Loading, RowWrap, Screen, SectionLabel, Txt } from "../../../components/ui";
+import {
+  Banner,
+  Button,
+  Card,
+  Chip,
+  Field,
+  Gap,
+  Loading,
+  RowWrap,
+  Screen,
+  SectionLabel,
+  Txt,
+} from "../../../components/ui";
 import { clockIn } from "../../../lib/format";
 import { useApi, useSubmit } from "../../../lib/hooks";
 import { useT } from "../../../lib/i18n";
@@ -156,7 +168,10 @@ export default function TaskScreen() {
                 size={28}
                 color={item.done ? colors.success : editable ? colors.primary : colors.input}
               />
-              <Txt style={{ flex: 1, textDecorationLine: item.done ? "line-through" : "none" }} muted={item.done}>
+              <Txt
+                style={{ flex: 1, textDecorationLine: item.done ? "line-through" : "none" }}
+                muted={item.done}
+              >
                 {item.label}
               </Txt>
             </Pressable>
@@ -184,14 +199,36 @@ export default function TaskScreen() {
             <Card>
               <Field label={t("hk.failNote")} value={note} onChangeText={setNote} multiline />
               <RowWrap>
-                <Button variant="secondary" label={t("common.cancel")} onPress={() => setFailing(false)} />
-                <Button variant="danger" label={t("hk.fail")} onPress={() => inspect("fail")} disabled={!note.trim()} loading={busy} />
+                <Button
+                  variant="secondary"
+                  label={t("common.cancel")}
+                  onPress={() => setFailing(false)}
+                />
+                <Button
+                  variant="danger"
+                  label={t("hk.fail")}
+                  onPress={() => inspect("fail")}
+                  disabled={!note.trim()}
+                  loading={busy}
+                />
               </RowWrap>
             </Card>
           ) : (
             <View style={{ flexDirection: "row", gap: 10 }}>
-              <Button style={{ flex: 1 }} big variant="secondary" label={t("hk.fail")} onPress={() => setFailing(true)} />
-              <Button style={{ flex: 1 }} big label={t("hk.pass")} onPress={() => inspect("pass")} loading={busy} />
+              <Button
+                style={{ flex: 1 }}
+                big
+                variant="secondary"
+                label={t("hk.fail")}
+                onPress={() => setFailing(true)}
+              />
+              <Button
+                style={{ flex: 1 }}
+                big
+                label={t("hk.pass")}
+                onPress={() => inspect("pass")}
+                loading={busy}
+              />
             </View>
           )}
         </>

@@ -7,7 +7,9 @@ import type { Outlet } from "./types";
 /** The outlet a waiter works in: the one chosen last, else the first active one. */
 export function useOutlet() {
   const { property } = useSession();
-  const outlets = useApi<Outlet[]>(property ? `/properties/${property.id}/restaurant/outlets` : null);
+  const outlets = useApi<Outlet[]>(
+    property ? `/properties/${property.id}/restaurant/outlets` : null,
+  );
   const [chosen, setChosen] = useState<string | null>(() => getPref("outletId"));
   const active = (outlets.data ?? []).filter((o) => o.isActive);
   const outlet = active.find((o) => o.id === chosen) ?? active[0] ?? null;

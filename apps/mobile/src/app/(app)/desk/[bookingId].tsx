@@ -2,7 +2,18 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { BackButton } from "../../../components/back";
-import { Banner, Button, Card, Chip, Field, Loading, RowWrap, Screen, SectionLabel, Txt } from "../../../components/ui";
+import {
+  Banner,
+  Button,
+  Card,
+  Chip,
+  Field,
+  Loading,
+  RowWrap,
+  Screen,
+  SectionLabel,
+  Txt,
+} from "../../../components/ui";
 import { shortDate, taka } from "../../../lib/format";
 import { useApi, useSubmit } from "../../../lib/hooks";
 import { useI18n } from "../../../lib/i18n";
@@ -83,17 +94,22 @@ export default function BookingScreen() {
           {b.guest.isVip ? <Chip tone="accent" label="VIP" /> : null}
         </RowWrap>
         <Txt>
-          {shortDate(b.checkIn, locale)} → {shortDate(b.checkOut, locale)} · {t("desk.adults", { n: b.adults })}
+          {shortDate(b.checkIn, locale)} → {shortDate(b.checkOut, locale)} ·{" "}
+          {t("desk.adults", { n: b.adults })}
         </Txt>
         {b.rooms.map((r) => (
           <Txt key={r.lineId} muted>
-            {r.roomNumber ? t("hk.room", { number: r.roomNumber }) : t("desk.noRoom")} · {r.roomTypeName} ·{" "}
-            {t("desk.nights", { n: r.nights })}
+            {r.roomNumber ? t("hk.room", { number: r.roomNumber }) : t("desk.noRoom")} ·{" "}
+            {r.roomTypeName} · {t("desk.nights", { n: r.nights })}
           </Txt>
         ))}
         {b.notes ? <Txt>{b.notes}</Txt> : null}
         {b.guest.phone ? (
-          <Button variant="secondary" label={`${t("desk.call")} ${b.guest.phone}`} onPress={() => void Linking.openURL(`tel:${b.guest.phone}`)} />
+          <Button
+            variant="secondary"
+            label={`${t("desk.call")} ${b.guest.phone}`}
+            onPress={() => void Linking.openURL(`tel:${b.guest.phone}`)}
+          />
         ) : null}
       </Card>
       <Card>
@@ -110,20 +126,47 @@ export default function BookingScreen() {
           <SectionLabel>{t("desk.idKind")}</SectionLabel>
           <RowWrap>
             {ID_KINDS.map((k) => (
-              <Button key={k} variant={k === idKind ? "primary" : "secondary"} label={t(`desk.id.${k}`)} onPress={() => setIdKind(k)} />
+              <Button
+                key={k}
+                variant={k === idKind ? "primary" : "secondary"}
+                label={t(`desk.id.${k}`)}
+                onPress={() => setIdKind(k)}
+              />
             ))}
           </RowWrap>
-          <Field label={t("desk.idNumber")} value={idNumber} onChangeText={setIdNumber} autoCapitalize="characters" />
+          <Field
+            label={t("desk.idNumber")}
+            value={idNumber}
+            onChangeText={setIdNumber}
+            autoCapitalize="characters"
+          />
           <Txt muted size={13}>
             {t("desk.checkInNeedsWeb")}
           </Txt>
           <RowWrap>
-            <Button variant="secondary" label={t("common.cancel")} onPress={() => setCheckingIn(false)} />
-            <Button label={t("desk.checkIn")} onPress={checkIn} loading={busy} disabled={idNumber.trim().length < 4} />
+            <Button
+              variant="secondary"
+              label={t("common.cancel")}
+              onPress={() => setCheckingIn(false)}
+            />
+            <Button
+              label={t("desk.checkIn")}
+              onPress={checkIn}
+              loading={busy}
+              disabled={idNumber.trim().length < 4}
+            />
           </RowWrap>
         </Card>
       ) : null}
-      {canWrite && leaving ? <Button big variant="secondary" label={t("desk.checkOut")} onPress={checkOut} loading={busy} /> : null}
+      {canWrite && leaving ? (
+        <Button
+          big
+          variant="secondary"
+          label={t("desk.checkOut")}
+          onPress={checkOut}
+          loading={busy}
+        />
+      ) : null}
     </Screen>
   );
 }

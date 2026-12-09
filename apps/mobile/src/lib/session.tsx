@@ -173,7 +173,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     me,
     tenantId,
     propertyId: property?.id ?? null,
-    property: property ? { id: property.id, name: property.name, timezone: property.timezone } : null,
+    property: property
+      ? { id: property.id, name: property.name, timezone: property.timezone }
+      : null,
     sections,
     can: (p) => Boolean(current?.permissions.includes("*") || current?.permissions.includes(p)),
     api,

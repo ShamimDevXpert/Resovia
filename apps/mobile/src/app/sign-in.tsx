@@ -47,7 +47,10 @@ export default function SignIn() {
 
   return (
     <SafeAreaView style={styles.page}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.center}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={styles.center}
+      >
         <View style={styles.brand}>
           <View style={styles.mark}>
             <Txt weight="bold" size={26} style={{ color: colors.primaryForeground }}>
@@ -88,7 +91,12 @@ export default function SignIn() {
             onSubmitEditing={submit}
           />
           {error ? <Banner tone="danger">{error}</Banner> : null}
-          <Button label={t("auth.submit")} onPress={submit} loading={busy} disabled={!login || !password} />
+          <Button
+            label={t("auth.submit")}
+            onPress={submit}
+            loading={busy}
+            disabled={!login || !password}
+          />
         </View>
         <Pressable onPress={() => setLocale(locale === "bn" ? "en" : "bn")} style={{ padding: 12 }}>
           <Txt weight="medium" style={{ color: colors.primary }}>

@@ -1,7 +1,19 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { Banner, Card, Chip, Empty, Field, ListRow, Loading, RowWrap, Screen, Tabs, Txt } from "../../../components/ui";
+import {
+  Banner,
+  Card,
+  Chip,
+  Empty,
+  Field,
+  ListRow,
+  Loading,
+  RowWrap,
+  Screen,
+  Tabs,
+  Txt,
+} from "../../../components/ui";
 import { nightsBetween, shortDate, taka } from "../../../lib/format";
 import { useApi } from "../../../lib/hooks";
 import { useI18n } from "../../../lib/i18n";
@@ -11,7 +23,6 @@ import { BOOKING_TONE } from "../../../components/tones";
 
 type Tab = "arrivals" | "departures" | "inHouse" | "guests";
 
-
 /** The front desk's day on a phone: who arrives, who leaves, who is in, and guest lookup. */
 export default function Desk() {
   const { t, locale } = useI18n();
@@ -20,7 +31,9 @@ export default function Desk() {
   const [q, setQ] = useState("");
   const day = useApi<DeskDay>(property ? `/properties/${property.id}/front-desk/today` : null);
   const guests = useApi<GuestHit[]>(
-    property && tab === "guests" && q.trim().length >= 2 ? `/properties/${property.id}/guests` : null,
+    property && tab === "guests" && q.trim().length >= 2
+      ? `/properties/${property.id}/guests`
+      : null,
     { q: q.trim() },
   );
   const rows: DeskRow[] = tab === "guests" ? [] : (day.data?.[tab] ?? []);
@@ -28,7 +41,9 @@ export default function Desk() {
   return (
     <Screen
       title={t("desk.title")}
-      subtitle={[property?.name, day.data ? shortDate(day.data.date, locale) : null].filter(Boolean).join(" · ")}
+      subtitle={[property?.name, day.data ? shortDate(day.data.date, locale) : null]
+        .filter(Boolean)
+        .join(" · ")}
       refreshing={day.loading}
       onRefresh={day.reload}
       savedAt={day.savedAt}
@@ -48,7 +63,13 @@ export default function Desk() {
 
       {tab === "guests" ? (
         <>
-          <Field label={t("common.search")} placeholder={t("desk.searchGuests")} value={q} onChangeText={setQ} autoCorrect={false} />
+          <Field
+            label={t("common.search")}
+            placeholder={t("desk.searchGuests")}
+            value={q}
+            onChangeText={setQ}
+            autoCorrect={false}
+          />
           {guests.data && guests.data.length > 0 ? (
             <Card style={{ paddingVertical: 4 }}>
               {guests.data.map((g, i) => (
@@ -81,13 +102,19 @@ export default function Desk() {
               subtitle={
                 <View style={{ gap: 4 }}>
                   <Txt muted size={13}>
-                    {b.code} · {b.rooms.length ? t("desk.rooms", { rooms: b.rooms.join(", ") }) : t("desk.noRoom")} ·{" "}
-                    {t("desk.nights", { n: nightsBetween(b.checkIn, b.checkOut) })}
+                    {b.code} ·{" "}
+                    {b.rooms.length
+                      ? t("desk.rooms", { rooms: b.rooms.join(", ") })
+                      : t("desk.noRoom")}{" "}
+                    · {t("desk.nights", { n: nightsBetween(b.checkIn, b.checkOut) })}
                   </Txt>
                   <RowWrap>
                     <Chip tone={BOOKING_TONE[b.status]} label={t(`desk.status.${b.status}`)} />
                     {b.balance > 0 ? (
-                      <Chip tone="warning" label={t("desk.balance", { amount: taka(b.balance, locale) })} />
+                      <Chip
+                        tone="warning"
+                        label={t("desk.balance", { amount: taka(b.balance, locale) })}
+                      />
                     ) : (
                       <Chip tone="success" label={t("desk.paid")} />
                     )}

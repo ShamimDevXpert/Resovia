@@ -1,13 +1,17 @@
 import { formatTaka } from "@resovia/core/money";
 import type { Locale } from "./i18n/translate";
 
-export const taka = (paisa: number, locale: Locale) => formatTaka(paisa, { bangla: locale === "bn" });
+export const taka = (paisa: number, locale: Locale) =>
+  formatTaka(paisa, { bangla: locale === "bn" });
 
 /** "HH:MM" in the property's time zone. */
 export const clockIn = (iso: string, timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone }).format(
-    new Date(iso),
-  );
+  new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone,
+  }).format(new Date(iso));
 
 /** "Tue 9 Dec" for an ISO date (YYYY-MM-DD), read as a calendar day. */
 export const shortDate = (date: string, locale: Locale) =>

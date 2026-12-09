@@ -6,7 +6,8 @@ const extra = (Constants.expoConfig?.extra ?? {}) as {
 };
 
 /** The web app's origin (it serves /api/v1 and /api/auth). Set EXPO_PUBLIC_API_URL. */
-export const API_URL: string = process.env.EXPO_PUBLIC_API_URL ?? extra.apiUrl ?? "http://localhost:3000";
+export const API_URL: string =
+  process.env.EXPO_PUBLIC_API_URL ?? extra.apiUrl ?? "http://localhost:3000";
 
 /** EAS project id; Expo push tokens need it. */
 export const EAS_PROJECT_ID: string | undefined =

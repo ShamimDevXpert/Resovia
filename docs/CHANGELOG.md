@@ -2,6 +2,13 @@
 
 All notable changes to Resovia. Newest first.
 
+## Resovia Staff app (2026-12-09)
+
+- App: `apps/mobile` (Expo SDK 58, expo-router). Role-based tabs for Housekeeping (my tasks, checklist, inspection), Waiter (tables, orders), Front desk (arrivals, departures, in house, guests, check-in/out), Attendance (check in/out with location), Manager (approvals, quick mark, rules) and More. Offline write queue in expo-sqlite with idempotency keys and an offline read cache. English and Bangla.
+- Core: `@resovia/core/mobile` (tabs per role and plan, geofence, queued-time rules, push texts in en/bn). Attendance source `self` and remarks "Self check-in" and "Outside area".
+- Database: migration `0014_mobile_app` with `push_devices`, `push_outbox`, self check-in rules on `hr_settings` and check-in/out locations on `attendance_records`.
+- API: Better Auth bearer sessions for native clients; push device registration; self check-in and check-out; self check-in rules; front-desk day; push sender (Inngest every minute or `POST /cron/push`). Housekeeping assignment, failed inspection, leave and correction requests now send push alerts.
+
 ## Inventory, expenses, finance, other services and meals (2026-12-09)
 
 - Core: `@resovia/core/inventory` (quantities in thousandths, weighted average cost, low stock, purchase order states), `expenses` (cash or bank, receipt rules), `services` (price with service charge and VAT), `meals` (which meals count on a date, plan charge) and `finance` (P&L builder and CSV). New permissions `expenses:*`, `services:*`, `meals:*`.

@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { useToast } from "../../components/toast";
-import { Banner, Button, Card, Chip, Gap, ListRow, RowWrap, Screen, SectionLabel, Txt } from "../../components/ui";
+import {
+  Banner,
+  Button,
+  Card,
+  Chip,
+  Gap,
+  ListRow,
+  RowWrap,
+  Screen,
+  SectionLabel,
+  Txt,
+} from "../../components/ui";
 import { APP_VERSION } from "../../lib/config";
 import { useI18n, type Locale } from "../../lib/i18n";
 import { pushState, registerForPush, type PushState } from "../../lib/push";
@@ -20,8 +31,18 @@ const LANGUAGES: { key: Locale; label: string }[] = [
 export default function More() {
   const { t, locale, setLocale } = useI18n();
   const toast = useToast();
-  const { me, tenantId, propertyId, property, api, queue, online, signOut, switchTenant, switchProperty } =
-    useSession();
+  const {
+    me,
+    tenantId,
+    propertyId,
+    property,
+    api,
+    queue,
+    online,
+    signOut,
+    switchTenant,
+    switchProperty,
+  } = useSession();
   const [writes, setWrites] = useState<QueuedWrite[]>([]);
   const [push, setPush] = useState<PushState | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -163,9 +184,17 @@ export default function More() {
               right={
                 <RowWrap gap={6}>
                   {w.status === "failed" ? (
-                    <Button label={t("common.retry")} variant="secondary" onPress={() => void queue.retry(w.id)} />
+                    <Button
+                      label={t("common.retry")}
+                      variant="secondary"
+                      onPress={() => void queue.retry(w.id)}
+                    />
                   ) : null}
-                  <Button label={t("more.discard")} variant="ghost" onPress={() => void queue.discard(w.id)} />
+                  <Button
+                    label={t("more.discard")}
+                    variant="ghost"
+                    onPress={() => void queue.discard(w.id)}
+                  />
                 </RowWrap>
               }
             />

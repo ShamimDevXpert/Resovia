@@ -29,7 +29,12 @@ const ids = () => `id-${++n}`;
 const setup = (script: ((c: Call) => unknown)[], clock = { t: 1_000 }) => {
   const { api, calls } = fakeApi(script);
   const store = memoryStore();
-  const q = new OfflineQueue(store, () => api, ids, () => clock.t);
+  const q = new OfflineQueue(
+    store,
+    () => api,
+    ids,
+    () => clock.t,
+  );
   return { q, calls, store, clock };
 };
 
@@ -103,7 +108,11 @@ describe("offline queue", () => {
     const r = await q.flush();
     expect(r).toMatchObject({ sent: 1, failed: 1 });
     const [failed] = await q.list();
-    expect(failed).toMatchObject({ label: "a", status: "failed", error: "You already checked in at 08:02." });
+    expect(failed).toMatchObject({
+      label: "a",
+      status: "failed",
+      error: "You already checked in at 08:02.",
+    });
     await q.discard(failed!.id);
     expect(await q.list()).toEqual([]);
   });
@@ -211,7 +220,12 @@ describe("api client", () => {
 
   it("builds query strings and skips empty values", async () => {
     const { f, seen } = fake(200, {});
-    const api = createApi({ baseUrl: "https://a", getToken: () => null, getTenantId: () => null, fetch: f });
+    const api = createApi({
+      baseUrl: "https://a",
+      getToken: () => null,
+      getTenantId: () => null,
+      fetch: f,
+    });
     await api.get("/p", { date: "2026-12-09", q: "", x: undefined });
     expect(seen[0]!.url).toBe("https://a/api/v1/p?date=2026-12-09");
   });

@@ -98,8 +98,7 @@ export const createApi = (config: ApiConfig) => {
     const json = parseBody(text);
     if (!res.ok) {
       if (res.status === 401) config.onUnauthorized?.();
-      const e = (json as { error?: { code?: string; message?: string; details?: unknown } })
-        ?.error;
+      const e = (json as { error?: { code?: string; message?: string; details?: unknown } })?.error;
       throw new ApiError(
         res.status,
         e?.code ?? `http_${res.status}`,
@@ -126,10 +125,13 @@ export type Api = ReturnType<typeof createApi>;
 /** Sign in with Better Auth; returns the session token for the bearer header. */
 export const signIn = async (
   baseUrl: string,
-  input: { kind: "email"; email: string; password: string } | { kind: "phone"; phone: string; password: string },
+  input:
+    | { kind: "email"; email: string; password: string }
+    | { kind: "phone"; phone: string; password: string },
   doFetch: typeof fetch = fetch,
 ): Promise<string> => {
-  const path = input.kind === "email" ? "/api/auth/sign-in/email" : "/api/auth/sign-in/phone-number";
+  const path =
+    input.kind === "email" ? "/api/auth/sign-in/email" : "/api/auth/sign-in/phone-number";
   const body =
     input.kind === "email"
       ? { email: input.email.trim(), password: input.password }
@@ -146,7 +148,11 @@ export const signIn = async (
   }
   if (!res.ok) {
     const json = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
-    throw new ApiError(res.status, json?.code ?? "sign_in_failed", json?.message ?? "Sign-in failed");
+    throw new ApiError(
+      res.status,
+      json?.code ?? "sign_in_failed",
+      json?.message ?? "Sign-in failed",
+    );
   }
   const token = res.headers.get("set-auth-token");
   if (!token) throw new ApiError(500, "no_token", "The server did not return a session token.");

@@ -2,7 +2,18 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { HK_TONE } from "../../../components/tones";
-import { Banner, Card, Chip, Empty, ListRow, Loading, RowWrap, Screen, Tabs, Txt } from "../../../components/ui";
+import {
+  Banner,
+  Card,
+  Chip,
+  Empty,
+  ListRow,
+  Loading,
+  RowWrap,
+  Screen,
+  Tabs,
+  Txt,
+} from "../../../components/ui";
 import { clockIn } from "../../../lib/format";
 import { useApi } from "../../../lib/hooks";
 import { useT } from "../../../lib/i18n";
@@ -42,7 +53,9 @@ export default function HousekeepingHome() {
         items={[
           { key: "mine", label: t("hk.mine"), count: lists.mine.length },
           { key: "open", label: t("hk.all"), count: lists.open.length },
-          ...(canInspect ? [{ key: "inspect" as const, label: t("hk.inspect"), count: lists.inspect.length }] : []),
+          ...(canInspect
+            ? [{ key: "inspect" as const, label: t("hk.inspect"), count: lists.inspect.length }]
+            : []),
         ]}
       />
       {board.error && !board.data ? <Banner tone="danger">{board.error}</Banner> : null}
@@ -71,9 +84,16 @@ export default function HousekeepingHome() {
                   <RowWrap>
                     <Chip tone={HK_TONE[task.status]} label={t(`hk.status.${task.status}`)} />
                     {task.checklist.total > 0 ? (
-                      <Chip label={t("hk.progress", { done: task.checklist.done, total: task.checklist.total })} />
+                      <Chip
+                        label={t("hk.progress", {
+                          done: task.checklist.done,
+                          total: task.checklist.total,
+                        })}
+                      />
                     ) : null}
-                    {task.failCount > 0 ? <Chip tone="danger" label={`↺ ${task.failCount}`} /> : null}
+                    {task.failCount > 0 ? (
+                      <Chip tone="danger" label={`↺ ${task.failCount}`} />
+                    ) : null}
                   </RowWrap>
                 </View>
               }

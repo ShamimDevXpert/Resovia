@@ -77,9 +77,15 @@ export const classify = (err: unknown): Outcome => {
 };
 
 /** 5 s, 10 s, 20 s … capped at 10 minutes. */
-export const backoffMs = (attempts: number) => Math.min(5_000 * 2 ** Math.max(0, attempts - 1), 600_000);
+export const backoffMs = (attempts: number) =>
+  Math.min(5_000 * 2 ** Math.max(0, attempts - 1), 600_000);
 
-export type FlushResult = { sent: number; failed: number; remaining: number; blocked: "auth" | "offline" | null };
+export type FlushResult = {
+  sent: number;
+  failed: number;
+  remaining: number;
+  blocked: "auth" | "offline" | null;
+};
 
 export type EnqueueInput = {
   method: QueuedWrite["method"];

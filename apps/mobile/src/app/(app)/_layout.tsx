@@ -9,11 +9,26 @@ import { colors, fonts } from "../../lib/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-const TABS: { name: string; section: StaffAppSection | null; icon: IconName; label: Parameters<ReturnType<typeof useI18n>["t"]>[0] }[] = [
-  { name: "housekeeping", section: "housekeeping", icon: "bed-outline", label: "tabs.housekeeping" },
+const TABS: {
+  name: string;
+  section: StaffAppSection | null;
+  icon: IconName;
+  label: Parameters<ReturnType<typeof useI18n>["t"]>[0];
+}[] = [
+  {
+    name: "housekeeping",
+    section: "housekeeping",
+    icon: "bed-outline",
+    label: "tabs.housekeeping",
+  },
   { name: "waiter", section: "waiter", icon: "restaurant-outline", label: "tabs.waiter" },
   { name: "desk", section: "front_desk", icon: "key-outline", label: "tabs.front_desk" },
-  { name: "attendance", section: "attendance", icon: "finger-print-outline", label: "tabs.attendance" },
+  {
+    name: "attendance",
+    section: "attendance",
+    icon: "finger-print-outline",
+    label: "tabs.attendance",
+  },
   { name: "manager", section: "manager", icon: "people-outline", label: "tabs.manager" },
   { name: "more", section: null, icon: "ellipsis-horizontal", label: "tabs.more" },
 ];
@@ -61,7 +76,9 @@ export default function AppLayout() {
             options={{
               href: visible ? undefined : null,
               title: t(tab.label),
-              tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={String(color)} size={size} />,
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name={tab.icon} color={String(color)} size={size} />
+              ),
               tabBarBadge: tab.name === "more" && pending > 0 ? pending : undefined,
             }}
           />

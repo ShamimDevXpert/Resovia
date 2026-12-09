@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Banner, Button, Card, Chip, ListRow, Loading, RowWrap, Screen, SectionLabel, Txt } from "../../components/ui";
+import {
+  Banner,
+  Button,
+  Card,
+  Chip,
+  ListRow,
+  Loading,
+  RowWrap,
+  Screen,
+  SectionLabel,
+  Txt,
+} from "../../components/ui";
 import { clockIn, shortDate } from "../../lib/format";
 import { useApi, useSubmit } from "../../lib/hooks";
 import { useI18n, type MessageKey } from "../../lib/i18n";
@@ -36,14 +47,19 @@ export default function Attendance() {
   const [pending, setPending] = useState<QueuedWrite[]>([]);
 
   useEffect(() => {
-    const load = () => void queue.list().then((l) => setPending(l.filter((w) => w.scope === "attendance")));
+    const load = () =>
+      void queue.list().then((l) => setPending(l.filter((w) => w.scope === "attendance")));
     load();
     return queue.subscribe(load);
   }, [queue]);
 
   const tz = me.data?.timeZone ?? property?.timezone ?? "Asia/Dhaka";
   const d = me.data;
-  const pendingAction = pending.at(-1)?.path.endsWith("check-in") ? "in" : pending.length ? "out" : null;
+  const pendingAction = pending.at(-1)?.path.endsWith("check-in")
+    ? "in"
+    : pending.length
+      ? "out"
+      : null;
   // What to offer next: after a queued check-in, check-out (and the reverse).
   const checkedIn = pendingAction ? pendingAction === "in" : Boolean(d?.open);
 
@@ -98,7 +114,9 @@ export default function Attendance() {
             {d.day.remarks.map((r) => (
               <Chip
                 key={r.kind}
-                tone={r.kind === "outside_fence" ? "danger" : r.kind === "late" ? "warning" : "neutral"}
+                tone={
+                  r.kind === "outside_fence" ? "danger" : r.kind === "late" ? "warning" : "neutral"
+                }
                 label={t(`att.remark.${r.kind}` as MessageKey, { minutes: r.minutes ?? 0 })}
               />
             ))}
@@ -106,7 +124,11 @@ export default function Attendance() {
         ) : null}
         {d.day?.shift ? (
           <Txt muted>
-            {t("att.shift", { name: d.day.shift.name, start: d.day.shift.startTime, end: d.day.shift.endTime })}
+            {t("att.shift", {
+              name: d.day.shift.name,
+              start: d.day.shift.startTime,
+              end: d.day.shift.endTime,
+            })}
           </Txt>
         ) : null}
         <Txt size={17} weight="medium">
@@ -133,9 +155,13 @@ export default function Attendance() {
       {problem ? <Banner tone="danger">{problem}</Banner> : null}
       {last ? (
         <Banner tone={last.inside === false ? "warning" : "success"}>
-          {last.action === "in" ? t("att.checkedInAt", { time: last.clock }) : t("att.checkedOutAt", { time: last.clock })}
+          {last.action === "in"
+            ? t("att.checkedInAt", { time: last.clock })
+            : t("att.checkedOutAt", { time: last.clock })}
           {last.lateMinutes > 0 ? ` · ${t("att.late", { n: last.lateMinutes })}` : ""}
-          {last.inside === false && last.distanceM !== null ? ` · ${t("att.outside", { m: last.distanceM })}` : ""}
+          {last.inside === false && last.distanceM !== null
+            ? ` · ${t("att.outside", { m: last.distanceM })}`
+            : ""}
           {last.inside === true ? ` · ${t("att.inside")}` : ""}
         </Banner>
       ) : null}
@@ -156,4 +182,3 @@ export default function Attendance() {
     </Screen>
   );
 }
-
