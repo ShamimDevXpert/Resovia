@@ -1547,7 +1547,8 @@
       "cancel": "Cancel"
     },
     "readOnlyBlocked": "Read-only: pay the Resovia bill to make changes.",
-    "ownerOnly": "Only the owner can change the plan or pay."
+    "ownerOnly": "Only the owner can change the plan or pay.",
+    "yourPrice": "Your price"
   },
   "admin": {
     "impersonating": "Support view of {tenant}, read-only. Reason: {reason}",

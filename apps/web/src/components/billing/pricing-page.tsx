@@ -442,7 +442,7 @@ function PlanCard({
   const unitWord = t(`pricing.unitWord.${plan.unit}`);
   const custom = plan.pricePerUnitMonthPaisa === null;
 
-  let features: string[] = [];
+  let features: string[];
   let lead = t("pricing.includes");
   if (plan.code !== "custom") {
     const own = PLAN_FEATURES[plan.code as Exclude<PlanCode, "custom">];

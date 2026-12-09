@@ -9,7 +9,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!me) redirect("/sign-in");
   if (!me.current) redirect("/sign-up");
   const first = me.current.properties[0];
-  if (first && !first.onboardingCompletedAt && ["owner", "manager"].includes(me.current.role)) {
+  if (
+    first &&
+    !first.onboardingCompletedAt &&
+    !me.current.impersonation &&
+    ["owner", "manager"].includes(me.current.role)
+  ) {
     redirect(`/onboarding/${first.onboardingStep === "done" ? "type" : first.onboardingStep}`);
   }
   return <AppShell me={{ ...me, current: me.current }}>{children}</AppShell>;
