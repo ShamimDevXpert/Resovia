@@ -23,7 +23,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Money & pricing  | Cashbox                                                                                          | `/cashbox`       | Starter                   | Shipped     |
 | Money & pricing  | Finance                                                                                          | `/finance`       | Business                  | Placeholder |
 | Money & pricing  | Expenses                                                                                         | `/expenses`      | Business                  | Placeholder |
-| Money & pricing  | Billing & Subscription                                                                           | `/billing`       | Starter                   | Placeholder |
+| Money & pricing  | Billing & Subscription                                                                           | `/billing`       | Starter                   | Shipped     |
 | Restaurant & bar | Restaurant & Bar (Overview, POS, Orders, Kitchen, Menu, Tables & QR, Reports, Cashbox, Settings) | `/restaurant`    | Business (or POS)         | Shipped     |
 | Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Placeholder |
 | Reports & online | Communication Center                                                                             | `/communication` | Business                  | Placeholder |
@@ -31,4 +31,4 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Placeholder |
 | Platform         | Settings                                                                                         | `/settings`      | Starter                   | Placeholder |
 | Platform         | Help & Docs                                                                                      | `/help`          | Starter                   | Placeholder |
-| Platform         | Platform Admin                                                                                   | `/admin`         | Super-admin only          | Placeholder |
+| Platform         | Platform Admin                                                                                   | `/admin`         | Super-admin only          | Shipped     |
