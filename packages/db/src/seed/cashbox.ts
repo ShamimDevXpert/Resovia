@@ -153,10 +153,6 @@ export async function seedCashbox(
     ["14:05", "room_payment", 6200, "BK-0005 balance"],
     ["16:30", "owner_withdrawal", 500, null],
   ]);
-  if (outlet) {
-    await day(outlet.id, today, "07:00", 2000, [
-      ["09:45", "restaurant_sales", 1650, "Breakfast walk-ins"],
-      ["13:30", "restaurant_sales", 2285, "Lunch"],
-    ]);
-  }
+  // Ocean Table opens with a float; its sales come from the POS (seedRestaurant).
+  if (outlet) await day(outlet.id, today, "07:00", 2000, []);
 }

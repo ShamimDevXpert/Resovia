@@ -37,11 +37,12 @@ export type CashCategory = (typeof CASH_CATEGORIES)[number];
 
 /**
  * Categories the system posts itself: payments and refunds come from the
- * Payments module, handovers from the handover action. Staff cannot pick them
- * in the Cash in / Cash out dialogs.
+ * Payments module, restaurant sales from the POS (Restaurant & bar), handovers
+ * from the handover action. Staff cannot pick them in the Cash in / Cash out dialogs.
  */
 export const SYSTEM_CATEGORIES: readonly CashCategory[] = [
   "room_payment",
+  "restaurant_sales",
   "refund",
   "handover_in",
   "handover_out",
@@ -59,9 +60,8 @@ export const manualCategories = (kind: CashboxKind, direction: CashDirection): C
     direction === "in" ? CASH_IN_CATEGORIES : CASH_OUT_CATEGORIES;
   return side.filter((c) => {
     if (SYSTEM_CATEGORIES.includes(c)) return false;
-    // Restaurant drawers take sales; the front desk takes other services.
+    // Other services are sold at the front desk; restaurant sales come from the POS.
     if (kind === "restaurant" && c === "other_services") return false;
-    if (kind === "front_desk" && c === "restaurant_sales") return false;
     return true;
   });
 };

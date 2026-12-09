@@ -3,7 +3,7 @@ import { addDays, todayIn } from "@resovia/core/rates";
 import { and, eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CashboxError } from "../src/cashbox/errors";
-import { openCashboxSession } from "../src/cashbox/writes";
+import { openCashboxSession, reverseCashboxEntry } from "../src/cashbox/writes";
 import { createDb } from "../src/client";
 import {
   acceptOrder,
@@ -399,6 +399,13 @@ describe("dine-in orders", () => {
       sourceId: orderId,
       cashboxId: box!.id,
     });
+    // The sale stays with the paid order: it cannot be reversed in the Cashbox.
+    const reversal = await failure(
+      inTenant((tx) =>
+        reverseCashboxEntry(tx, { propertyId, entryId: entry!.id, note: "oops" }, manager),
+      ),
+    );
+    expect((reversal as CashboxError).code).toBe("not_reversible");
     await expectCode(
       inTenant((tx) => settleOrder(tx, waiter, { propertyId, orderId, method: "card" })),
       "transition_refused",

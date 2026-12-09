@@ -8,6 +8,7 @@ import { withTenant } from "../with-tenant";
 import { DEMO_STAFF, DEMO_TENANT } from "./fixtures";
 import { seedCashbox } from "./cashbox";
 import { DEMO_EXTRA_HOUSEKEEPERS, seedHousekeeping } from "./housekeeping";
+import { seedRestaurant } from "./restaurant";
 import { seedRoomsAndRates } from "./rooms";
 
 /** Password for every demo user. Dev and demo databases only. */
@@ -20,7 +21,8 @@ export const PLATFORM_ADMIN = { name: "Resovia Admin", email: "admin@resovia.tes
  * Seeds the demo tenant "Azure Bay Grand Resort" on Ultra: property, outlet
  * "Ocean Table", 3 room types with 18 rooms and demo rates, one staff user per
  * role (three housekeepers) and a platform admin, cashbox history and an open day (approval
- * PIN 2580), and a housekeeping morning with arrivals and maintenance tickets. Re-running
+ * PIN 2580), a housekeeping morning with arrivals and maintenance tickets, and Ocean Table's
+ * menu, tables and a busy afternoon of orders (paid, live, QR, room service). Re-running
  * replaces the demo tenant and its users.
  */
 export async function seedDemo(db: Db) {
@@ -115,6 +117,14 @@ export async function seedDemo(db: Db) {
         managerUserId: idOf("manager"),
         housekeeperIds: [housekeepers[0]!, housekeepers[1]!, housekeepers[2]!],
         maintenanceUserId: idOf("maintenance"),
+      });
+      await seedRestaurant(tx, {
+        tenantId: DEMO_TENANT_ID,
+        propertyId: property!.id,
+        waiterUserId: idOf("waiter"),
+        managerUserId: idOf("restaurant_manager"),
+        kitchenUserId: idOf("kitchen"),
+        cashierUserId: idOf("cashier"),
       });
       await tx.insert(s.auditLogs).values({
         tenantId: DEMO_TENANT_ID,

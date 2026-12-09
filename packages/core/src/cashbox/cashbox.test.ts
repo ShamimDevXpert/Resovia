@@ -40,8 +40,9 @@ describe("categories", () => {
     }
   });
 
-  it("offers sales to restaurants and other services to the front desk", () => {
-    expect(isManualCategory("restaurant", "in", "restaurant_sales")).toBe(true);
+  it("leaves restaurant sales to the POS and offers other services to the front desk", () => {
+    expect(isManualCategory("restaurant", "in", "restaurant_sales")).toBe(false);
+    expect(isManualCategory("restaurant", "in", "other_in")).toBe(true);
     expect(isManualCategory("restaurant", "in", "other_services")).toBe(false);
     expect(isManualCategory("front_desk", "in", "other_services")).toBe(true);
     expect(isManualCategory("front_desk", "in", "restaurant_sales")).toBe(false);

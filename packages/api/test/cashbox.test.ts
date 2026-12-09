@@ -158,7 +158,7 @@ describe("cashbox API", () => {
     await as(desk, "POST", `/cashbox/${restaurant}/open`, { floatPaisa: tk(1000) });
     await as(desk, "POST", `/cashbox/${restaurant}/entries`, {
       direction: "in",
-      category: "restaurant_sales",
+      category: "other_in",
       amountPaisa: tk(4000),
     });
     const res = await as(desk, "POST", `/cashbox/${restaurant}/handover`, {

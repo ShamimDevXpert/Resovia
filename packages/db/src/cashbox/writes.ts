@@ -228,6 +228,11 @@ export const reverseCashboxEntry = async (
       "not_reversible",
       "This cash came from a payment. Refund the payment instead.",
     );
+  if (entry.sourceType === "pos_order")
+    throw new CashboxError(
+      "not_reversible",
+      "This cash came from a restaurant order. It stays with the paid order.",
+    );
 
   const legs = entry.handoverId
     ? await tx
