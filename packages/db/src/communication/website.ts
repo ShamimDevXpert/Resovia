@@ -56,8 +56,10 @@ export const ensureWebsite = async (tx: Tx, actor: CommsActor, propertyId: strin
   if (found) return found;
   const p = await loadProperty(tx, propertyId);
   const [t] = await tx.select().from(tenants).where(eq(tenants.id, actor.tenantId));
+  // One property (or the tenant's own slug): just the tenant slug. More: tenant-property.
+  const tenantSlug = t?.slug ?? p.name;
   const base = slugifySubdomain(
-    p.slug === "main" || !p.slug ? (t?.slug ?? p.name) : `${t?.slug ?? ""}-${p.slug}`,
+    !p.slug || p.slug === "main" || p.slug === tenantSlug ? tenantSlug : `${tenantSlug}-${p.slug}`,
   );
   let subdomain = base;
   for (let n = 2; await addressTaken(tx, "subdomain", subdomain, null); n += 1) {
