@@ -14,15 +14,15 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Daily operations | Rooms & Accommodation                                                                            | `/rooms`         | Starter                   | Shipped     |
 | Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Shipped     |
 | Daily operations | Guests & Chat                                                                                    | `/guests`        | Starter                   | Placeholder |
-| Daily operations | Meals                                                                                            | `/meals`         | Business                  | Placeholder |
+| Daily operations | Meals                                                                                            | `/meals`         | Business                  | Shipped     |
 | Property & team  | Staff & HRM                                                                                      | `/staff`         | Business (Full HR: Ultra) | Placeholder |
-| Property & team  | Inventory                                                                                        | `/inventory`     | Business                  | Placeholder |
-| Property & team  | Other Services                                                                                   | `/services`      | Business                  | Placeholder |
+| Property & team  | Inventory                                                                                        | `/inventory`     | Business                  | Shipped     |
+| Property & team  | Other Services                                                                                   | `/services`      | Business                  | Shipped     |
 | Money & pricing  | Discounts & Rates                                                                                | `/rates`         | Starter                   | Shipped     |
 | Money & pricing  | Payments                                                                                         | `/payments`      | Starter                   | Shipped     |
 | Money & pricing  | Cashbox                                                                                          | `/cashbox`       | Starter                   | Shipped     |
-| Money & pricing  | Finance                                                                                          | `/finance`       | Business                  | Placeholder |
-| Money & pricing  | Expenses                                                                                         | `/expenses`      | Business                  | Placeholder |
+| Money & pricing  | Finance                                                                                          | `/finance`       | Business                  | Shipped     |
+| Money & pricing  | Expenses                                                                                         | `/expenses`      | Business                  | Shipped     |
 | Money & pricing  | Billing & Subscription                                                                           | `/billing`       | Starter                   | Placeholder |
 | Restaurant & bar | Restaurant & Bar (Overview, POS, Orders, Kitchen, Menu, Tables & QR, Reports, Cashbox, Settings) | `/restaurant`    | Business (or POS)         | Shipped     |
 | Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Shipped     |
