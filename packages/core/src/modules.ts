@@ -57,7 +57,8 @@ export const MODULES: ModuleDef[] = [
     icon: "LayoutDashboard",
     feature: "dashboard",
     label: { en: "Dashboard", bn: "ড্যাশবোর্ড" },
-    description: "Today at a glance: arrivals, departures, rooms to clean, cash in the drawer.",
+    description:
+      "Today at a glance: priorities, arrivals, departures, in-house, occupancy, revenue and the restaurant.",
     tabs: [t("today", "Today", "আজ"), t("week", "This week", "এই সপ্তাহ")],
   },
   {
@@ -276,11 +277,15 @@ export const MODULES: ModuleDef[] = [
     icon: "BarChart3",
     feature: "reports",
     label: { en: "Reports", bn: "রিপোর্ট" },
-    description: "Occupancy, revenue and operations reports with shared filters.",
+    description:
+      "Occupancy, ADR, RevPAR, revenue, payments, cashbox and restaurant reports with CSV and PDF export, plus the night audit.",
     tabs: [
       t("occupancy", "Occupancy", "অকুপেন্সি"),
       t("revenue", "Revenue", "আয়"),
-      t("operations", "Operations", "অপারেশন"),
+      t("payments", "Payments", "পেমেন্ট"),
+      t("cashbox", "Cashbox", "ক্যাশবক্স"),
+      t("restaurant", "Restaurant items", "রেস্টুরেন্ট আইটেম"),
+      t("night-audit", "Night audit", "নাইট অডিট"),
     ],
   },
   {

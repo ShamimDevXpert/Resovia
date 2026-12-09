@@ -2,6 +2,14 @@
 
 All notable changes to Resovia. Newest first.
 
+## Dashboard, night audit & reports (2026-12-09)
+
+- Core: `@resovia/core/night-audit` (business date, audit window, nights to post, no-show rule, one-page daily report in en/bn) and `@resovia/core/reports` (occupancy, ADR, RevPAR, revenue by source, CSV with BOM and formula defusing). New permission `night_audit:run`.
+- Database: migration `0009_night_audit` with `properties.business_date`, `night_audit_time`, `daily_report_email`, `night_audit_runs` (one per property and date), report indexes and `app.night_audit_due()`.
+- Night audit: posts missing room nights only (check-in still posts the stay), marks no-shows, creates stay-over tasks, warns about open cashboxes, rolls the business date, emails the daily report (server log until a provider is set). Inngest scheduler every 15 minutes, catch-up one day at a time.
+- API: dashboard, five reports with CSV, night audit status, run and settings. Inngest served at `/api/inngest`.
+- Web: Dashboard (Today, Week) with greeting and priorities; Reports (Occupancy, Revenue, Payments, Cashbox, Restaurant items, Night audit) with date range, CSV and print-to-PDF. English and Bangla.
+
 ## Restaurant & Bar (2026-12-09)
 
 - Core: `@resovia/core/restaurant`: order types and states, `RB-0001` codes, totals (service charge then VAT), counter rounding, waiter discount and void limits, kitchen bump flow, table state, KDS columns. New permissions `restaurant:settle`, `restaurant:manage`, `restaurant:approve`. `restaurant_sales` becomes a POS-only cash category. Restaurant-only tenants (POS plan) no longer see hotel modules.
