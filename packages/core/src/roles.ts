@@ -66,6 +66,10 @@ export const PERMISSIONS = [
   "finance:write",
   "staff:read",
   "staff:write",
+  /** Approve leave and attendance corrections, switch Easy / Full HR. */
+  "staff:approve",
+  /** See salaries and export payroll. */
+  "staff:payroll",
   "inventory:read",
   "inventory:write",
   "reports:read",
@@ -132,8 +136,10 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "finance:read",
     "finance:write",
     "reports:read",
+    "staff:read",
+    "staff:payroll",
   ],
-  hr: ["staff:read", "staff:write", "members:invite"],
+  hr: ["staff:read", "staff:write", "staff:approve", "staff:payroll", "members:invite"],
 };
 
 export function roleHasPermission(role: RoleKey, permission: Permission): boolean {
