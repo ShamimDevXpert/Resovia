@@ -15,7 +15,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Shipped     |
 | Daily operations | Guests & Chat                                                                                    | `/guests`        | Starter                   | Placeholder |
 | Daily operations | Meals                                                                                            | `/meals`         | Business                  | Shipped     |
-| Property & team  | Staff & HRM                                                                                      | `/staff`         | Business (Full HR: Ultra) | Placeholder |
+| Property & team  | Team & HR (Overview, People, Attendance, Schedule, Leave, Payroll export, Departments, Roles)    | `/staff`         | Business (Full HR: Ultra) | Shipped     |
 | Property & team  | Inventory                                                                                        | `/inventory`     | Business                  | Shipped     |
 | Property & team  | Other Services                                                                                   | `/services`      | Business                  | Shipped     |
 | Money & pricing  | Discounts & Rates                                                                                | `/rates`         | Starter                   | Shipped     |

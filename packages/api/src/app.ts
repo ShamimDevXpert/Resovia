@@ -27,6 +27,7 @@ import { restaurantEvents } from "./routes/restaurant-events";
 import { restaurantPublic } from "./routes/restaurant-public";
 import { rooms } from "./routes/rooms";
 import { signup } from "./routes/signup";
+import { staff } from "./routes/staff";
 import { team } from "./routes/team";
 import type { AppEnv } from "./types";
 
@@ -91,6 +92,7 @@ export function createApp() {
     .route("/", services)
     .route("/", meals)
     .route("/", finance)
+    .route("/", staff)
     .route("/", billing)
     .route("/", billingGateway)
     .route("/", admin)

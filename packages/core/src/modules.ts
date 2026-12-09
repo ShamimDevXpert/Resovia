@@ -140,16 +140,18 @@ export const MODULES: ModuleDef[] = [
     href: "/staff",
     icon: "Users",
     feature: "staff",
-    label: { en: "Staff & HRM", bn: "স্টাফ ও এইচআর" },
+    label: { en: "Team & HR", bn: "টিম ও এইচআর" },
     description:
-      "Staff records, attendance (Easy) or schedule, leave, corrections and payroll (Full HR).",
+      "People, departments and roles, daily attendance with corrections; Full HR adds shifts, a weekly schedule, leave approvals and payroll export.",
     tabs: [
       t("overview", "Overview", "সারসংক্ষেপ"),
       t("people", "People", "লোকজন"),
       t("attendance", "Attendance", "হাজিরা"),
       t("schedule", "Schedule", "সময়সূচি"),
       t("leave", "Leave", "ছুটি"),
-      t("payroll", "Payroll", "বেতন"),
+      t("payroll", "Payroll export", "বেতন এক্সপোর্ট"),
+      t("departments", "Departments", "বিভাগ"),
+      t("roles", "Roles", "রোল"),
     ],
   },
   {
