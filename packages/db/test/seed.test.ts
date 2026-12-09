@@ -6,6 +6,7 @@ import { createDb } from "../src/client";
 import * as s from "../src/schema/index";
 import { getTaskBoard, listTickets } from "../src/housekeeping/index";
 import { getPosBoard } from "../src/restaurant/index";
+import { getAttendanceDay, getLeaveOverview, listCorrections } from "../src/staff/index";
 import { DEMO_EXTRA_HOUSEKEEPERS } from "../src/seed/housekeeping";
 import { DEMO_TENANT_ID, seedDemo } from "../src/seed/index";
 import { withTenant } from "../src/with-tenant";
@@ -120,5 +121,37 @@ describe("demo seed", () => {
     expect(view.board.orders.find((o) => o.type === "room_service")!.room!.number).toBe("108");
     expect(view.board.inHouse.map((r) => r.roomNumber)).toContain("108");
     expect(view.board.menu.length).toBe(4);
+  });
+
+  it("seeds Team & HR: Full HR on, a late arrival today, approved leave and pending approvals", async () => {
+    const view = await withTenant(
+      { tenantId: DEMO_TENANT_ID },
+      async (tx) => {
+        const [p] = await tx.select().from(s.properties);
+        const actor = {
+          tenantId: DEMO_TENANT_ID,
+          userId: null as unknown as string,
+          canApprove: true,
+          canPayroll: true,
+          isOwner: true,
+          fullHrFeature: true,
+        };
+        return {
+          day: await getAttendanceDay(tx, actor, p!.id),
+          corrections: await listCorrections(tx, actor, p!.id, { status: "pending" }),
+          leave: await getLeaveOverview(tx, actor, p!.id),
+        };
+      },
+      app.db,
+    );
+    expect(view.day.mode).toBe("full");
+    const rahim = view.day.rows.find((r) => r.staff.name === "Rahim Uddin")!;
+    expect(rahim.checkIn).toBe("08:12");
+    expect(rahim.remarks).toContainEqual(expect.objectContaining({ kind: "late", minutes: 12 }));
+    expect(view.day.summary.leave).toBeGreaterThanOrEqual(1);
+    expect(view.day.summary.absent).toBeGreaterThanOrEqual(1);
+    expect(view.day.summary.notMarked).toBeGreaterThanOrEqual(1);
+    expect(view.corrections.length).toBe(1);
+    expect(view.leave.counts.pending).toBe(1);
   });
 });
