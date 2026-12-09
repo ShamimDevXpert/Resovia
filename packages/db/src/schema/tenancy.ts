@@ -3,6 +3,7 @@ import {
   bigint,
   bigserial,
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -77,6 +78,11 @@ export const subscriptions = pgTable(
       .notNull()
       .references(() => plans.code),
     status: subscriptionStatus("status").notNull().default("trial"),
+    // 0009: the open business date (null until the first night audit), when
+    // the audit runs (local HH:MM) and whether owners get the daily report.
+    businessDate: date("business_date"),
+    nightAuditTime: text("night_audit_time").notNull().default("02:00"),
+    dailyReportEmail: boolean("daily_report_email").notNull().default(true),
     roomCount: integer("room_count").notNull().default(0),
     customFeatures: text("custom_features")
       .array()
