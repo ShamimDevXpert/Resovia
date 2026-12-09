@@ -1349,7 +1349,8 @@
       "tentative_soon": "{n} tentative booking(s) arrive within two days. Confirm or release them.",
       "urgent_maintenance": "{n} high-priority maintenance ticket(s) are open.",
       "qr_waiting": "{n} QR order(s) are waiting for a waiter to accept.",
-      "dirty_rooms": "{n} room(s) are dirty."
+      "dirty_rooms": "{n} room(s) are dirty.",
+      "low_stock": "{n} stock item(s) are low or out of stock."
     },
     "cards": {
       "arrivals": "Arrivals",

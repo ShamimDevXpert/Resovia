@@ -115,6 +115,7 @@ insights.openapi(
       hotel: features.has("bookings") && can(c, "bookings:read"),
       restaurant: features.has("restaurant") && can(c, "restaurant:read"),
       money: can(c, "payments:read") || can(c, "reports:read") || can(c, "cashbox:read"),
+      inventory: features.has("inventory") && can(c, "inventory:read"),
     };
     const data = await run(() => c.var.tx((tx) => getDashboard(tx, { propertyId, sections })));
     return c.json({ ...data, user: { name: c.get("user")?.name ?? "" } }, 200);
