@@ -106,10 +106,17 @@ export function AskScreen({
   const bottom = React.useRef<HTMLDivElement>(null);
   const num = (n: number) => (locale === "bn" ? toBanglaDigits(String(n)) : String(n));
 
+  // Switch chats when the page shows another one; a refresh of the chat already open keeps
+  // what is on screen (an answer may be streaming).
+  const openId = React.useRef(conversationId);
+  openId.current = conversationId;
+  const shownId = conversation?.id ?? null;
   React.useEffect(() => {
+    if (shownId === openId.current) return;
     setMessages(conversation?.messages ?? []);
-    setConversationId(conversation?.id ?? null);
-  }, [conversation]);
+    setConversationId(shownId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the chat's id only
+  }, [shownId]);
   React.useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
   }, [messages]);

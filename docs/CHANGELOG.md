@@ -2,6 +2,15 @@
 
 All notable changes to Resovia. Newest first.
 
+## Resovia AI (2026-12-09)
+
+- Core: `@resovia/core/ai` (language detection for Bangla, Banglish and English; the tool list filtered by role and plan; draft kinds, checks and who may approve; guest text wrapped as data; guest-reply checks for links, phone numbers and amounts; receipt amounts to paisa without floats; the daily brief; docs search; monthly limit). New permission `ai:use`.
+- Database: migration `0016_ai` with `ai_conversations`, `ai_messages`, `ai_calls` (append-only), `ai_drafts` (a decided draft can't change), `ai_draft_events` (append-only) and `ai_briefs`. FORCE RLS on all.
+- API: Ask (streaming), chats, usage, daily brief, drafts (edit, approve, reject), guest reply draft, receipt to expense or stock-in draft, docs search on every plan, brief schedule (Inngest every 15 minutes or `POST /cron/ai-brief`). Claude through `@anthropic-ai/sdk` with our own tool loop; a scripted driver for development and tests.
+- Web: `/ai` Ask, Daily brief and Drafts; **Draft reply with AI** in Guests & Chat; **Draft from receipt** in Expenses and Purchases; Daily brief on the dashboard; `/help/docs` guides hub with search. English and Bangla.
+- Docs: `/llms-full.txt` and `/docs/modules/<id>.md` now serve the written guides in `docs/modules`, the same text Resovia AI searches.
+- Seed: Azure Bay has today's brief, one maintenance draft waiting, and a guest message that tries to give the assistant orders.
+
 ## Resovia marketplace and Guest app (2026-12-09)
 
 - Core: `@resovia/core/marketplace` (commission per plan on marketplace bookings only, stay total with service charge and VAT, full or partial amount due now, 30-minute holds, search normalising for en/bn places, sorting, spreading a party over rooms). Booking source `marketplace`, payment method `online`.

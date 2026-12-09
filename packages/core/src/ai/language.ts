@@ -7,7 +7,8 @@
 export const AI_LANGUAGES = ["en", "bn", "banglish"] as const;
 export type AiLanguage = (typeof AI_LANGUAGES)[number];
 
-const BANGLA_CHAR = /[ঀ-৿]/g;
+// Bangla letters, signs and digits; not the taka sign (৳), which English text uses too.
+const BANGLA_CHAR = /[\u0980-\u09EF]/g;
 const LATIN_CHAR = /[A-Za-z]/g;
 
 /** Common Bangla words as people type them in Latin letters. */
@@ -80,7 +81,6 @@ export const BANGLISH_WORDS: ReadonlySet<string> = new Set([
   "kom",
   "beshi",
   "plz",
-  "please",
   "bhai",
   "apni",
   "tumi",

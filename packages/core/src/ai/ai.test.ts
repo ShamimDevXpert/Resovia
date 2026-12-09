@@ -58,6 +58,9 @@ describe("detectLanguage", () => {
     ["Show me dirty rooms", "en"],
     ["", "en"],
     ["204", "en"],
+    ["Please deep clean room 204", "en"],
+    ["Please refund ৳3,000", "en"],
+    ["plz rum 204 poriskar koro", "banglish"],
   ])("%s → %s", (q, lang) => expect(detectLanguage(q)).toBe(lang));
 
   it("gives a reply instruction per language", () => {

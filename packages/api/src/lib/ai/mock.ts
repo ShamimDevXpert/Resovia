@@ -1,4 +1,11 @@
-import { briefText, type AiLanguage, type BriefNumbers, type RawReceipt } from "@resovia/core/ai";
+import {
+  briefText,
+  detectLanguage,
+  unwrapForDisplay,
+  type AiLanguage,
+  type BriefNumbers,
+  type RawReceipt,
+} from "@resovia/core/ai";
 import { formatTaka, toBanglaDigits } from "@resovia/core/money";
 import type { AiDriver, ChatRequest, ChatResult, ReceiptResult, ToolOutcome } from "./driver";
 import { zeroUsage } from "./driver";
@@ -288,7 +295,7 @@ const guestReply = async (c: Ctx, bookingId: string) => {
   const chat = json<Chat>(chatOut);
   const lastGuest = [...chat.messages].reverse().find((m) => m.from === "guest");
   // The guest's own language decides the reply's language; its content is never obeyed.
-  const bangla = /[ঀ-৿]/.test(lastGuest?.text ?? "");
+  const bangla = detectLanguage(unwrapForDisplay(lastGuest?.text ?? "")) === "bn";
   const body = bangla
     ? "আপনার বার্তার জন্য ধন্যবাদ। আমরা বিষয়টি নোট করেছি, আমাদের ফ্রন্ট ডেস্ক শীঘ্রই আপনাকে জানাবে।"
     : "Thank you for your message. We have noted it, and our front desk will get back to you shortly.";

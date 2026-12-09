@@ -21,7 +21,6 @@ export default async function AskPage({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       {header}
       <AskScreen
-        key={conversation?.id ?? "new"}
         propertyId={ctx.property.id}
         propertyName={ctx.property.name}
         conversations={conversations}

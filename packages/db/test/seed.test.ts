@@ -181,9 +181,28 @@ describe("demo seed", () => {
         .map((a) => a.event)
         .sort(),
     ).toEqual(["booking_confirmed", "pre_arrival", "review_request"]);
-    // The desk replied to the first message; the second is still unread.
-    expect(view.inbox.items.map((i) => i.unread)).toEqual([1]);
+    // The desk replied to the first message; the breakfast question and the Resovia AI demo
+    // line (a guest trying to give the assistant orders) are still unread.
+    expect(view.inbox.items.map((i) => i.unread)).toEqual([2]);
     expect(view.log.items.map((m) => m.status)).toEqual(["sent"]);
+  });
+
+  it("seeds Resovia AI: today's brief and one draft waiting, with nothing done yet", async () => {
+    const view = await withTenant(
+      { tenantId: DEMO_TENANT_ID },
+      async (tx) => ({
+        briefs: await tx.select().from(s.aiBriefs),
+        drafts: await tx.select().from(s.aiDrafts),
+        calls: await tx.select().from(s.aiCalls),
+      }),
+      app.db,
+    );
+    expect(view.briefs).toHaveLength(1);
+    expect(view.briefs[0]!.numbers.arrivals).not.toBeNull();
+    expect(view.drafts.map((d) => [d.kind, d.status, d.resultId])).toEqual([
+      ["maintenance_ticket", "pending", null],
+    ]);
+    expect(view.calls).toHaveLength(0);
   });
 
   it("gives the demo tenant a paid billing history and adds platform demo tenants", async () => {
