@@ -175,6 +175,8 @@ export const bookings = pgTable(
     checkOut: date("check_out").notNull(),
     adults: smallint("adults").notNull().default(1),
     children: smallint("children").notNull().default(0),
+    /** Meal plan (0012). Null = no plan chosen (room only). */
+    mealPlanId: uuid("meal_plan_id"),
     discountId: uuid("discount_id"),
     promoCodeId: uuid("promo_code_id"),
     discountPaisa: bigint("discount_paisa", { mode: "number" }).notNull().default(0),
