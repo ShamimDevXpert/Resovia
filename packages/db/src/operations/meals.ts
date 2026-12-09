@@ -5,7 +5,7 @@ import {
   mealCounts,
   mealPlanCharge,
   mealPlanLineDescription,
-  MEALS,
+  type MEALS,
   type MealStay,
 } from "@resovia/core/meals";
 import { and, asc, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
