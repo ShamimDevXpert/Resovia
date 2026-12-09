@@ -317,6 +317,7 @@ export const MODULES: ModuleDef[] = [
       t("sections", "Homepage", "হোমপেজ"),
       t("rooms", "Rooms & offers", "রুম ও অফার"),
       t("domain", "Domain", "ডোমেইন"),
+      t("marketplace", "Marketplace", "মার্কেটপ্লেস"),
     ],
   },
   // Platform

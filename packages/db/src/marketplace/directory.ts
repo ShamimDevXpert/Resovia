@@ -140,7 +140,12 @@ export const listingPage = async (tx: Tx, ref: ListingRef, q: StayQuery | null) 
   const availability = q ? await searchStay(tx, ref.propertyId, q) : null;
   return {
     today: site.today,
-    property: { ...site.property, area: listing.area, timezone: p.timezone },
+    property: {
+      ...site.property,
+      area: listing.area,
+      timezone: p.timezone,
+      roundingUnit: p.invoiceRoundingPaisa,
+    },
     content: {
       tagline: site.content.tagline,
       heroImageUrl: site.content.heroImageUrl,
