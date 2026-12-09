@@ -20,6 +20,7 @@ import { meals } from "./routes/meals";
 import { services } from "./routes/services";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
+import { mobile, pushCron } from "./routes/mobile";
 import { onboarding } from "./routes/onboarding";
 import { rates } from "./routes/rates";
 import { restaurant } from "./routes/restaurant";
@@ -93,6 +94,8 @@ export function createApp() {
     .route("/", meals)
     .route("/", finance)
     .route("/", staff)
+    .route("/", mobile)
+    .route("/", pushCron)
     .route("/", billing)
     .route("/", billingGateway)
     .route("/", admin)

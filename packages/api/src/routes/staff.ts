@@ -23,6 +23,9 @@ import {
   createShift,
   decideCorrection,
   decideLeave,
+  enqueuePush,
+  membersWithPermission,
+  staffDisplayName,
   getAttendanceDay,
   getLeaveOverview,
   getPerson,
@@ -52,6 +55,7 @@ import {
 import type { Context } from "hono";
 import { ApiError } from "../lib/errors";
 import { moduleGuard } from "../lib/module-guard";
+import { deliverPushSoon } from "../lib/push";
 import type { AppEnv } from "../types";
 import { errorResponses } from "./schemas";
 
@@ -120,6 +124,13 @@ const STATUS_FOR: Record<StaffError["code"], 402 | 403 | 404 | 409 | 422> = {
   insufficient_balance: 422,
   role_refused: 403,
   duplicate: 409,
+  self_check_in_off: 403,
+  no_profile: 404,
+  location_required: 422,
+  outside_fence: 403,
+  already_checked_in: 409,
+  not_checked_in: 409,
+  day_marked: 409,
 };
 
 const run = async <T>(fn: () => Promise<T>): Promise<T> => {
@@ -662,9 +673,29 @@ staff.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json") as z.infer<typeof CorrectionBody>;
+    const actor = actorOf(c);
     const row = await run(() =>
-      c.var.tx((tx) => requestCorrection(tx, actorOf(c), propertyId, input)),
+      c.var.tx(async (tx) => {
+        const created = await requestCorrection(tx, actor, propertyId, input);
+        const approvers = await membersWithPermission(tx, propertyId, "staff:approve", {
+          except: actor.userId,
+        });
+        const name = await staffDisplayName(tx, input.staffId);
+        await enqueuePush(
+          tx,
+          actor.tenantId,
+          approvers.map((userId) => ({
+            userId,
+            propertyId,
+            kind: "staff_correction_requested",
+            params: { name, date: input.date },
+            data: { screen: "approvals", id: created.id },
+          })),
+        );
+        return created;
+      }),
     );
+    deliverPushSoon(actor.tenantId);
     c.set("audit", {
       action: "staff.correction_request",
       entity: "attendance_correction",
@@ -878,7 +909,32 @@ staff.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json") as z.infer<typeof LeaveBody>;
-    const row = await run(() => c.var.tx((tx) => requestLeave(tx, actorOf(c), propertyId, input)));
+    const actor = actorOf(c);
+    const row = await run(() =>
+      c.var.tx(async (tx) => {
+        const created = await requestLeave(tx, actor, propertyId, input);
+        const approvers = await membersWithPermission(tx, propertyId, "staff:approve", {
+          except: actor.userId,
+        });
+        const name = await staffDisplayName(tx, input.staffId);
+        const type = (await listLeaveTypes(tx, actor.tenantId)).find(
+          (t) => t.id === input.leaveTypeId,
+        );
+        await enqueuePush(
+          tx,
+          actor.tenantId,
+          approvers.map((userId) => ({
+            userId,
+            propertyId,
+            kind: "staff_leave_requested",
+            params: { name, days: created.days, type: type?.name ?? "" },
+            data: { screen: "approvals", id: created.id },
+          })),
+        );
+        return created;
+      }),
+    );
+    deliverPushSoon(actor.tenantId);
     c.set("audit", {
       action: "staff.leave_request",
       entity: "leave_request",

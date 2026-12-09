@@ -375,3 +375,75 @@ export const searchGuests = (tx: Tx, q: string, limit = 10) => {
     .orderBy(asc(guests.fullName))
     .limit(limit);
 };
+
+export type DeskRow = {
+  id: string;
+  code: string;
+  status: (typeof bookings.$inferSelect)["status"];
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  children: number;
+  guestName: string;
+  guestPhone: string | null;
+  rooms: string[];
+  total: number;
+  paid: number;
+  balance: number;
+  version: number;
+};
+
+/**
+ * The front desk's day for the Staff app: who arrives, who leaves and who is
+ * in house on `date`. Arrivals include those already checked in (shown done);
+ * departures include those already checked out.
+ */
+export const listDeskDay = async (tx: Tx, propertyId: string, date: string) => {
+  const rows = await tx
+    .select({
+      id: bookings.id,
+      code: bookings.code,
+      status: bookings.status,
+      checkIn: bookings.checkIn,
+      checkOut: bookings.checkOut,
+      adults: bookings.adults,
+      children: bookings.children,
+      total: bookings.totalPaisa,
+      paid: paidSql,
+      version: bookings.version,
+      guestName: guests.fullName,
+      guestPhone: guests.phone,
+      rooms: sql<
+        string[]
+      >`coalesce((select array_agg(coalesce(r.number, '—') order by br.check_in) from booking_rooms br left join rooms r on r.id = br.room_id where br.booking_id = ${bookings.id}), '{}')`,
+    })
+    .from(bookings)
+    .innerJoin(guests, eq(guests.id, bookings.guestId))
+    .where(
+      and(
+        eq(bookings.propertyId, propertyId),
+        or(
+          and(
+            eq(bookings.checkIn, date),
+            inArray(bookings.status, ["tentative", "confirmed", "checked_in", "no_show"]),
+          ),
+          and(eq(bookings.checkOut, date), inArray(bookings.status, ["checked_in", "checked_out"])),
+          eq(bookings.status, "checked_in"),
+        ),
+      ),
+    )
+    .orderBy(asc(guests.fullName))
+    .limit(500);
+  const items: DeskRow[] = rows.map(({ paid, total, ...r }) => ({
+    ...r,
+    total: Number(total),
+    paid: Number(paid),
+    balance: Number(total) - Number(paid),
+  }));
+  return {
+    date,
+    arrivals: items.filter((b) => b.checkIn === date && b.status !== "checked_out"),
+    departures: items.filter((b) => b.checkOut === date),
+    inHouse: items.filter((b) => b.status === "checked_in"),
+  };
+};

@@ -19,7 +19,14 @@ export type StaffErrorCode =
   | "leave_overlap"
   | "insufficient_balance"
   | "role_refused"
-  | "duplicate";
+  | "duplicate"
+  | "self_check_in_off"
+  | "no_profile"
+  | "location_required"
+  | "outside_fence"
+  | "already_checked_in"
+  | "not_checked_in"
+  | "day_marked";
 
 export class StaffError extends Error {
   readonly code: StaffErrorCode;

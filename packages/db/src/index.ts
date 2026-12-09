@@ -15,3 +15,4 @@ export * from "./dashboard/index";
 export * from "./operations/index";
 export * from "./staff/index";
 export * from "./billing/index";
+export * from "./mobile/index";

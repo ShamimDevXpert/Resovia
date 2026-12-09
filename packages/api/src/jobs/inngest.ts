@@ -1,5 +1,6 @@
 import { findDueAudits, getAuditStatus, getDb, NightAuditError, withTenant } from "@resovia/db";
 import { Inngest, NonRetriableError } from "inngest";
+import { deliverAllPendingPush } from "../lib/push";
 import { emailDailyReport, performNightAudit } from "./night-audit";
 
 /*
@@ -87,4 +88,13 @@ export const nightAudit = inngest.createFunction(
   },
 );
 
-export const functions = [nightAuditScheduler, nightAudit];
+/**
+ * Every minute: deliver push notifications the request that queued them did
+ * not get out (provider down, function cut short), up to 5 attempts each.
+ */
+export const pushSender = inngest.createFunction(
+  { id: "push-sender", name: "Push notifications", triggers: [{ cron: "* * * * *" }] },
+  async ({ step }) => step.run("deliver-pending", () => deliverAllPendingPush()),
+);
+
+export const functions = [nightAuditScheduler, nightAudit, pushSender];

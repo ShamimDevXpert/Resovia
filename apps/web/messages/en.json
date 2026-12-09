@@ -2125,7 +2125,9 @@
       "day_off": "Weekly off",
       "half_day": "Half day",
       "corrected": "Corrected",
-      "correction_pending": "Correction pending"
+      "correction_pending": "Correction pending",
+      "self_check_in": "Self check-in",
+      "outside_fence": "Outside property"
     },
     "summary": {
       "active": "{n} active",

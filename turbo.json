@@ -12,19 +12,32 @@
     "R2_PRIVATE_BUCKET",
     "INNGEST_DEV",
     "INNGEST_EVENT_KEY",
-    "INNGEST_SIGNING_KEY"
+    "INNGEST_SIGNING_KEY",
+    "PUSH_PROVIDER",
+    "EXPO_ACCESS_TOKEN",
+    "PUSH_CRON_SECRET",
+    "EXPO_PUBLIC_API_URL",
+    "EAS_PROJECT_ID"
   ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
     },
     "dev": {
       "cache": false,
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": [
+        "^typecheck"
+      ]
     },
     "lint": {},
     "test": {
@@ -32,7 +45,10 @@
     },
     "e2e": {
       "cache": false,
-      "passThroughEnv": ["PW_CHROMIUM_PATH", "CI"]
+      "passThroughEnv": [
+        "PW_CHROMIUM_PATH",
+        "CI"
+      ]
     }
   }
 }

@@ -1,7 +1,7 @@
 import { getDb, schema } from "@resovia/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { phoneNumber } from "better-auth/plugins";
+import { bearer, phoneNumber } from "better-auth/plugins";
 import { sendSms } from "./lib/sms";
 
 const BD_PHONE = /^\+8801[3-9]\d{8}$/;
@@ -46,6 +46,9 @@ function createAuth() {
     },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     plugins: [
+      // The Resovia Staff app has no cookies: sign-in returns the session token
+      // in the set-auth-token header and the app sends Authorization: Bearer.
+      bearer(),
       phoneNumber({
         sendOTP: async ({ phoneNumber: to, code }) => {
           await sendSms({ to, text: `Your Resovia code is ${code}. It expires in 5 minutes.` });

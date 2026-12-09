@@ -86,6 +86,9 @@ const rowOf = (p: RosterPerson, d: ResolvedDay, today: IsoDate): AttendanceRow =
     approvedLeave: d.leave !== null,
     corrected: d.record?.corrected ?? false,
     correctionPending: d.correctionPending,
+    selfCheckIn: d.record?.checkInLocation != null,
+    outsideFence:
+      d.record?.checkInLocation?.inside === false || d.record?.checkOutLocation?.inside === false,
   }),
   leaveType: d.leave?.typeName ?? null,
   note: d.record?.note ?? null,
