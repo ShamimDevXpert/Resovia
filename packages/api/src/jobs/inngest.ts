@@ -1,5 +1,6 @@
 import { findDueAudits, getAuditStatus, getDb, NightAuditError, withTenant } from "@resovia/db";
 import { Inngest, NonRetriableError } from "inngest";
+import { deliverAll } from "./messages";
 import { emailDailyReport, performNightAudit } from "./night-audit";
 
 /*
@@ -87,4 +88,13 @@ export const nightAudit = inngest.createFunction(
   },
 );
 
-export const functions = [nightAuditScheduler, nightAudit];
+/**
+ * Every 5 minutes: queue guest messages that are due (confirmation, pre-arrival,
+ * thank-you, review request) and send everything queued through the drivers.
+ */
+export const guestMessages = inngest.createFunction(
+  { id: "guest-messages", name: "Guest messages", triggers: [{ cron: "*/5 * * * *" }] },
+  async ({ step }) => step.run("deliver", () => deliverAll()),
+);
+
+export const functions = [nightAuditScheduler, nightAudit, guestMessages];
