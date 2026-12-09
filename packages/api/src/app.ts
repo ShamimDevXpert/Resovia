@@ -8,6 +8,11 @@ import { bookingEvents } from "./routes/booking-events";
 import { bookings } from "./routes/bookings";
 import { frontDesk } from "./routes/front-desk";
 import { cashbox } from "./routes/cashbox";
+import { communication } from "./routes/communication";
+import { guestsChat } from "./routes/guests-chat";
+import { publicSiteRoutes } from "./routes/public-site";
+import { website } from "./routes/website";
+import { messagesCron } from "./routes/messages-cron";
 import { guestDocuments } from "./routes/guest-documents";
 import { health } from "./routes/health";
 import { housekeeping } from "./routes/housekeeping";
@@ -93,6 +98,11 @@ export function createApp() {
     .route("/", meals)
     .route("/", finance)
     .route("/", staff)
+    .route("/", communication)
+    .route("/", guestsChat)
+    .route("/", website)
+    .route("/", publicSiteRoutes)
+    .route("/", messagesCron)
     .route("/", billing)
     .route("/", billingGateway)
     .route("/", admin)

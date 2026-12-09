@@ -24,7 +24,9 @@
     "./services": "./src/services/index.ts",
     "./meals": "./src/meals/index.ts",
     "./finance": "./src/finance/index.ts",
-    "./staff": "./src/staff/index.ts"
+    "./staff": "./src/staff/index.ts",
+    "./messaging": "./src/messaging/index.ts",
+    "./website": "./src/website/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

@@ -10,3 +10,4 @@ export * from "./night-audit";
 export * from "./operations";
 export * from "./staff";
 export * from "./billing";
+export * from "./communication";
