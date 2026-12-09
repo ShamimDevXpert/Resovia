@@ -8,6 +8,7 @@ import { withTenant } from "../with-tenant";
 import { DEMO_STAFF, DEMO_TENANT } from "./fixtures";
 import { seedDemoBilling, seedPlatformDemo } from "./billing";
 import { seedCashbox } from "./cashbox";
+import { seedCommunication } from "./communication";
 import { DEMO_EXTRA_HOUSEKEEPERS, seedHousekeeping } from "./housekeeping";
 import { seedOperations } from "./operations";
 import { seedRestaurant } from "./restaurant";
@@ -147,6 +148,12 @@ export async function seedDemo(db: Db) {
         propertyId: property!.id,
         hrUserId: idOf("hr"),
         managerUserId: idOf("manager"),
+      });
+      await seedCommunication(tx, {
+        tenantId: DEMO_TENANT_ID,
+        propertyId: property!.id,
+        ownerUserId: ownerId,
+        frontDeskUserId: idOf("front_desk"),
       });
       await tx.insert(s.auditLogs).values({
         tenantId: DEMO_TENANT_ID,

@@ -114,7 +114,7 @@ export const MODULES: ModuleDef[] = [
     icon: "MessagesSquare",
     feature: "guests",
     label: { en: "Guests & Chat", bn: "অতিথি ও চ্যাট" },
-    description: "Guest profiles, IDs on file, stay history, reviews and chat.",
+    description: "Guest profiles with stay history, live chat per booking, and reviews.",
     tabs: [
       t("guests", "Guests", "অতিথি"),
       t("chat", "Chat", "চ্যাট"),
@@ -294,9 +294,10 @@ export const MODULES: ModuleDef[] = [
     icon: "Send",
     feature: "communication",
     label: { en: "Communication Center", bn: "যোগাযোগ কেন্দ্র" },
-    description: "Automatic SMS and email to guests, and templates.",
+    description:
+      "Automatic SMS, WhatsApp and email to guests at each step of the stay, editable templates in English and Bangla, and a delivery log.",
     tabs: [
-      t("messages", "Messages", "বার্তা"),
+      t("messages", "Delivery log", "ডেলিভারি লগ"),
       t("templates", "Templates", "টেমপ্লেট"),
       t("automations", "Automations", "অটোমেশন"),
     ],
@@ -309,8 +310,14 @@ export const MODULES: ModuleDef[] = [
     icon: "Globe",
     feature: "website",
     label: { en: "Website Management", bn: "ওয়েবসাইট" },
-    description: "Your hotel website and booking engine on a subdomain or your own domain.",
-    tabs: [t("site", "Site", "সাইট"), t("pages", "Pages", "পেজ"), t("domain", "Domain", "ডোমেইন")],
+    description:
+      "Your hotel website with a booking engine that respects availability and closed dates, on a resovia.app subdomain or your own domain.",
+    tabs: [
+      t("site", "Design", "ডিজাইন"),
+      t("sections", "Homepage", "হোমপেজ"),
+      t("rooms", "Rooms & offers", "রুম ও অফার"),
+      t("domain", "Domain", "ডোমেইন"),
+    ],
   },
   // Platform
   {
