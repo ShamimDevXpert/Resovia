@@ -11,3 +11,4 @@ export * from "./housekeeping/index";
 export * from "./restaurant/index";
 export * from "./reports/index";
 export * from "./night-audit/index";
+export * from "./dashboard/index";
