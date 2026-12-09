@@ -2,12 +2,22 @@
 
 All notable changes to Resovia. Newest first.
 
+## Resovia marketplace and Guest app (2026-12-09)
+
+- Core: `@resovia/core/marketplace` (commission per plan on marketplace bookings only, stay total with service charge and VAT, full or partial amount due now, 30-minute holds, search normalising for en/bn places, sorting, spreading a party over rooms). Booking source `marketplace`, payment method `online`.
+- Database: migration `0015_marketplace` with `marketplace_listings` (opt-in per property, area, partial share, allow partial), `guest_accounts`, `marketplace_bookings` (account link, payment state, hold), `online_payments` (gateway attempts) and the append-only `booking_commissions` ledger (accrual, reversal on cancel). FORCE RLS; `SECURITY DEFINER` lookups for the directory, a listing, my bookings, gateway references and due holds.
+- API: public search and property pages; guest sign-up, account, bookings (held, then paid online), pay again; guest SSLCommerz IPN and returns with a mock page until a store is connected; hold release (Inngest every 5 minutes or `POST /cron/marketplace`); staff listing settings and monthly commission. Cancelling a marketplace booking reverses its commission; confirming it by hand records it.
+- Web: `/stays` marketplace (search, property and rooms, booking with full or partial payment, sign-in and sign-up, My bookings with chat and review links, test payment page) and Website → Marketplace for staff. English and Bangla.
+- App: `apps/guest` (Expo SDK 58): explore, property and booking, payment in the in-app browser, My bookings, chat with the property, reviews, account and language.
+- Seed: Azure Bay is listed (Kolatoli, Cox's Bazar, 30% partial share).
+
 ## Resovia Staff app (2026-12-09)
 
 - App: `apps/mobile` (Expo SDK 58, expo-router). Role-based tabs for Housekeeping (my tasks, checklist, inspection), Waiter (tables, orders), Front desk (arrivals, departures, in house, guests, check-in/out), Attendance (check in/out with location), Manager (approvals, quick mark, rules) and More. Offline write queue in expo-sqlite with idempotency keys and an offline read cache. English and Bangla.
 - Core: `@resovia/core/mobile` (tabs per role and plan, geofence, queued-time rules, push texts in en/bn). Attendance source `self` and remarks "Self check-in" and "Outside area".
 - Database: migration `0014_mobile_app` with `push_devices`, `push_outbox`, self check-in rules on `hr_settings` and check-in/out locations on `attendance_records`.
 - API: Better Auth bearer sessions for native clients; push device registration; self check-in and check-out; self check-in rules; front-desk day; push sender (Inngest every minute or `POST /cron/push`). Housekeeping assignment, failed inspection, leave and correction requests now send push alerts.
+
 ## Communication center, Guests & Chat, Website (2026-12-09)
 
 - Core: `@resovia/core/messaging` (events, channels, en/bn default templates, placeholders, SMS part counting, timing, phone normalising, review summary) and `@resovia/core/website` (themes, sections, content normalising, subdomain and domain checks, host routing). New permissions `communication:read/write`, `website:read/write`.
