@@ -137,22 +137,7 @@ export const getStaffOverview = async (
   }
   upcoming.sort((a, b) => a.startDate.localeCompare(b.startDate));
 
-  const [corrections] = await tx
-    .select({ n: count() })
-    .from(attendanceCorrections)
-    .where(
-      and(
-        eq(attendanceCorrections.propertyId, propertyId),
-        eq(attendanceCorrections.status, "pending"),
-      ),
-    );
-  const [leave] =
-    ctx.effectiveMode === "full"
-      ? await tx
-          .select({ n: count() })
-          .from(leaveRequests)
-          .where(and(eq(leaveRequests.propertyId, propertyId), eq(leaveRequests.status, "pending")))
-      : [{ n: 0 }];
+  const pending = await pendingApprovals(tx, propertyId, ctx.effectiveMode === "full");
 
   return {
     today: ctx.today,
@@ -182,6 +167,26 @@ export const getStaffOverview = async (
         type: x.d.leave?.typeName ?? null,
       })),
     upcomingLeave: upcoming.slice(0, 10),
-    pending: { corrections: corrections?.n ?? 0, leave: leave?.n ?? 0 },
+    pending,
   };
+};
+
+/** Open corrections and (in Full HR) leave requests waiting for an approver. */
+export const pendingApprovals = async (tx: Tx, propertyId: string, full: boolean) => {
+  const [corrections] = await tx
+    .select({ n: count() })
+    .from(attendanceCorrections)
+    .where(
+      and(
+        eq(attendanceCorrections.propertyId, propertyId),
+        eq(attendanceCorrections.status, "pending"),
+      ),
+    );
+  const [leave] = full
+    ? await tx
+        .select({ n: count() })
+        .from(leaveRequests)
+        .where(and(eq(leaveRequests.propertyId, propertyId), eq(leaveRequests.status, "pending")))
+    : [{ n: 0 }];
+  return { corrections: corrections?.n ?? 0, leave: leave?.n ?? 0 };
 };

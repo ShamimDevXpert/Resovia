@@ -38,6 +38,7 @@ import {
   markAllNotMarked,
   markAttendance,
   payrollMonth,
+  pendingApprovals,
   requestCorrection,
   requestLeave,
   setHrMode,
@@ -250,6 +251,34 @@ staff.openapi(
       },
       200,
     );
+  },
+);
+
+staff.openapi(
+  get(
+    "/mode",
+    "Easy or Full HR, whether the plan has Full HR, today, and pending approvals (for the header)",
+    { params: PropertyParams },
+    "HrModeState",
+  ),
+  async (c) => {
+    const { propertyId } = c.req.valid("param");
+    const actor = actorOf(c);
+    const data = await run(() =>
+      c.var.tx(async (tx) => {
+        const ctx = await hrContext(tx, actor, propertyId);
+        return {
+          mode: ctx.effectiveMode,
+          storedMode: ctx.mode,
+          today: ctx.today,
+          timeZone: ctx.timeZone,
+          fullHrInPlan: actor.fullHrFeature,
+          fullHrPlan: cheapestPlanFor("hr_full"),
+          pending: await pendingApprovals(tx, propertyId, ctx.effectiveMode === "full"),
+        };
+      }),
+    );
+    return c.json(data, 200);
   },
 );
 
