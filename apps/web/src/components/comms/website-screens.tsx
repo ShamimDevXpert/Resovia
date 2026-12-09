@@ -141,11 +141,11 @@ function PublishBar({
         <span className="text-muted-foreground">
           {dirty
             ? t("website.unsaved")
-            : site.hasUnpublishedChanges
-              ? t("website.unpublishedChanges")
-              : site.publishedAt
-                ? t("website.publishedAt", { when: f.dateTime(site.publishedAt) })
-                : t("website.neverPublished")}
+            : !site.publishedAt
+              ? t("website.neverPublished")
+              : site.hasUnpublishedChanges
+                ? t("website.unpublishedChanges")
+                : t("website.publishedAt", { when: f.dateTime(site.publishedAt) })}
         </span>
       </div>
       <div className="flex flex-wrap gap-2">

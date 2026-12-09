@@ -30,7 +30,6 @@ import { availabilityLoader } from "../rooms/availability-loader";
 import { guests } from "../schema/bookings";
 import { websites } from "../schema/communication";
 import { promoCodes, roomTypes } from "../schema/rooms";
-import { tenants } from "../schema/tenancy";
 import { ensurePortalToken } from "./chat";
 import { CommsError, loadProperty, newPublicToken, type CommsActor } from "./common";
 import { publishedReviews } from "./reviews";
@@ -55,12 +54,8 @@ export const ensureWebsite = async (tx: Tx, actor: CommsActor, propertyId: strin
   const [found] = await tx.select().from(websites).where(eq(websites.propertyId, propertyId));
   if (found) return found;
   const p = await loadProperty(tx, propertyId);
-  const [t] = await tx.select().from(tenants).where(eq(tenants.id, actor.tenantId));
-  // One property (or the tenant's own slug): just the tenant slug. More: tenant-property.
-  const tenantSlug = t?.slug ?? p.name;
-  const base = slugifySubdomain(
-    !p.slug || p.slug === "main" || p.slug === tenantSlug ? tenantSlug : `${tenantSlug}-${p.slug}`,
-  );
+  // The property's own name reads best ("azure-bay-grand-resort"); a number is added on a clash.
+  const base = slugifySubdomain(p.name);
   let subdomain = base;
   for (let n = 2; await addressTaken(tx, "subdomain", subdomain, null); n += 1) {
     subdomain = `${base.slice(0, 36)}-${n}`;

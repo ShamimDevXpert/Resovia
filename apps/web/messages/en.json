@@ -2507,7 +2507,7 @@
     "needRooms": "Your group needs {n} of these",
     "fewer": "One fewer",
     "more": "One more",
-    "roomsN": "{n} rooms",
+    "roomsN": "Rooms: {n}",
     "minStay": "Minimum stay {n} nights",
     "closed": "Not available on these dates",
     "soldOut": "Sold out",

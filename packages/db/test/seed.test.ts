@@ -172,7 +172,7 @@ describe("demo seed", () => {
       },
       app.db,
     );
-    expect(view.site).toMatchObject({ subdomain: "azure-bay", isLive: true });
+    expect(view.site).toMatchObject({ subdomain: "azure-bay-grand-resort", isLive: true });
     expect(view.pub.content.offers.map((o) => o.promoCode)).toEqual(["WELCOME1000"]);
     expect(view.pub.reviews.items).toHaveLength(1);
     expect(
