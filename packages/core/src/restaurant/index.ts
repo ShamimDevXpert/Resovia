@@ -121,10 +121,7 @@ export const lineTotal = (
 export type TaxRatesBps = { serviceChargeBps: number; vatBps: number };
 
 export type PosDiscountInput =
-  | { kind: "percent"; bps: number }
-  | { kind: "amount"; paisa: number }
-  | null
-  | undefined;
+  { kind: "percent"; bps: number } | { kind: "amount"; paisa: number } | null | undefined;
 
 /** The discount in paisa for a subtotal, never more than the subtotal. */
 export const resolveDiscount = (discount: PosDiscountInput, subtotal: number): number => {

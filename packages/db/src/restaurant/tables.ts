@@ -24,7 +24,10 @@ const check = (input: TableInput) => {
     if (n.length < 1 || n.length > 20)
       throw new RestaurantError("invalid_request", "Give the table a short name, like T1.");
   }
-  if (input.seats !== undefined && (!Number.isInteger(input.seats) || input.seats < 1 || input.seats > 50))
+  if (
+    input.seats !== undefined &&
+    (!Number.isInteger(input.seats) || input.seats < 1 || input.seats > 50)
+  )
     throw new RestaurantError("invalid_request", "Seats must be 1 to 50.");
 };
 

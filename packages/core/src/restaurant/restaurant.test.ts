@@ -163,7 +163,11 @@ describe("table and order state", () => {
   });
   it("counts items waiting at the pass", () => {
     expect(
-      orderKitchenState(open, [{ kdsStatus: "ready" }, { kdsStatus: "served" }, { kdsStatus: "ready" }]),
+      orderKitchenState(open, [
+        { kdsStatus: "ready" },
+        { kdsStatus: "served" },
+        { kdsStatus: "ready" },
+      ]),
     ).toEqual({ state: "preparing", readyCount: 2 });
   });
   it("treats an open order with every item voided as queued", () => {

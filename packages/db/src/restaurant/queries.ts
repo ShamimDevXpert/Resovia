@@ -12,7 +12,20 @@ import {
   type Station,
   type TableState,
 } from "@resovia/core/restaurant";
-import { and, asc, desc, eq, gte, ilike, inArray, isNotNull, lt, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  isNotNull,
+  lt,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import type { Tx } from "../client";
 import { businessDate } from "../bookings/context";
 import { user } from "../schema/auth";
@@ -123,9 +136,7 @@ export const toOrderViews = async (
   const tableIds = [...new Set(rows.map((r) => r.tableId).filter((x): x is string => !!x))];
   const roomIds = [...new Set(rows.map((r) => r.roomId).filter((x): x is string => !!x))];
   const userIds = [
-    ...new Set(
-      rows.flatMap((r) => [r.openedBy, r.settledBy]).filter((x): x is string => !!x),
-    ),
+    ...new Set(rows.flatMap((r) => [r.openedBy, r.settledBy]).filter((x): x is string => !!x)),
   ];
   const [tables, roomRows, people] = await Promise.all([
     tableIds.length
@@ -135,7 +146,10 @@ export const toOrderViews = async (
           .where(inArray(restaurantTables.id, tableIds))
       : [],
     roomIds.length
-      ? tx.select({ id: rooms.id, number: rooms.number }).from(rooms).where(inArray(rooms.id, roomIds))
+      ? tx
+          .select({ id: rooms.id, number: rooms.number })
+          .from(rooms)
+          .where(inArray(rooms.id, roomIds))
       : [],
     userIds.length
       ? tx.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, userIds))
@@ -295,9 +309,7 @@ export const getKds = async (
     now,
   );
   const items = orders.flatMap((o) =>
-    o.items
-      .filter((i) => i.sentAt && !i.awaitingApproval)
-      .map((i) => ({ ...i, orderId: o.id })),
+    o.items.filter((i) => i.sentAt && !i.awaitingApproval).map((i) => ({ ...i, orderId: o.id })),
   );
   const cols = kdsColumns(items, input.station);
   const ticket = (t: (typeof cols)["queued"][number]) => {

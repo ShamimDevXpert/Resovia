@@ -31,7 +31,9 @@ const liveOrderOf = async (tx: Tx, tableId: string) => {
   const [order] = await tx
     .select()
     .from(posOrders)
-    .where(and(eq(posOrders.tableId, tableId), inArray(posOrders.status, ["open", "needs_approval"])));
+    .where(
+      and(eq(posOrders.tableId, tableId), inArray(posOrders.status, ["open", "needs_approval"])),
+    );
   return order ?? null;
 };
 
@@ -81,7 +83,10 @@ export const placeQrOrder = async (
 ) => {
   const { outlet } = await loadOutlet(tx, found.propertyId, found.outletId);
   if (!outlet.isActive || !outlet.qrOrdering)
-    throw new RestaurantError("qr_disabled", "Ordering from the table is off. Please ask a waiter.");
+    throw new RestaurantError(
+      "qr_disabled",
+      "Ordering from the table is off. Please ask a waiter.",
+    );
   const [table] = await tx
     .select({ status: restaurantTables.status })
     .from(restaurantTables)

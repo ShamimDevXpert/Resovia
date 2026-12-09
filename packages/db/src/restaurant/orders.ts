@@ -55,8 +55,7 @@ const MAX_ITEMS_PER_SEND = 50;
 
 /** Prices and snapshots requested items from the outlet's menu. */
 const resolveItems = async (tx: Tx, outletId: string, requests: ItemRequest[]) => {
-  if (requests.length === 0)
-    throw new RestaurantError("invalid_request", "Add at least one item.");
+  if (requests.length === 0) throw new RestaurantError("invalid_request", "Add at least one item.");
   if (requests.length > MAX_ITEMS_PER_SEND)
     throw new RestaurantError("invalid_request", `At most ${MAX_ITEMS_PER_SEND} lines at once.`);
   const ids = [...new Set(requests.map((r) => r.menuItemId))];
@@ -80,7 +79,11 @@ const resolveItems = async (tx: Tx, outletId: string, requests: ItemRequest[]) =
     const item = byId.get(r.menuItemId)!;
     const picks: ModifierPick[] = [...new Set(r.modifierIds ?? [])].map((id) => {
       const m = mods.find((x) => x.id === id && x.menuItemId === item.id);
-      if (!m) throw new RestaurantError("invalid_request", `That add-on is not offered with ${item.name}.`);
+      if (!m)
+        throw new RestaurantError(
+          "invalid_request",
+          `That add-on is not offered with ${item.name}.`,
+        );
       return { id: m.id, name: m.name, priceDelta: m.priceDeltaPaisa };
     });
     let total: number;
@@ -246,9 +249,7 @@ export const createOrder = async (tx: Tx, actor: PosActor, input: NewOrderInput)
     const [table] = await tx
       .select()
       .from(restaurantTables)
-      .where(
-        and(eq(restaurantTables.id, input.tableId), eq(restaurantTables.outletId, outlet.id)),
-      );
+      .where(and(eq(restaurantTables.id, input.tableId), eq(restaurantTables.outletId, outlet.id)));
     if (!table) throw new RestaurantError("not_found", "Table not found.");
     if (table.status === "closed")
       throw new RestaurantError("table_closed", "This table is closed.");
@@ -289,30 +290,34 @@ export const createOrder = async (tx: Tx, actor: PosActor, input: NewOrderInput)
   let order: Order;
   try {
     // Savepoint: a lost race on the table leaves the outer transaction usable.
-    [order] = (await tx.transaction((sp) => sp
-      .insert(posOrders)
-      .values({
-        tenantId: actor.tenantId,
-        propertyId: input.propertyId,
-        outletId: outlet.id,
-        code: orderCode(number),
-        type: input.type,
-        source,
-        status: source === "qr" ? "needs_approval" : "open",
-        tableId: input.type === "dine_in" ? input.tableId! : null,
-        bookingId: input.type === "room_service" ? input.bookingId! : null,
-        roomId: input.type === "room_service" ? input.roomId! : null,
-        guestName,
-        covers: input.covers ?? null,
-        note: input.note?.trim() || null,
-        serviceChargeBps: rates.serviceChargeBps,
-        vatBps: rates.vatBps,
-        openedBy: actor.userId,
-      })
-      .returning())) as [Order];
+    [order] = (await tx.transaction((sp) =>
+      sp
+        .insert(posOrders)
+        .values({
+          tenantId: actor.tenantId,
+          propertyId: input.propertyId,
+          outletId: outlet.id,
+          code: orderCode(number),
+          type: input.type,
+          source,
+          status: source === "qr" ? "needs_approval" : "open",
+          tableId: input.type === "dine_in" ? input.tableId! : null,
+          bookingId: input.type === "room_service" ? input.bookingId! : null,
+          roomId: input.type === "room_service" ? input.roomId! : null,
+          guestName,
+          covers: input.covers ?? null,
+          note: input.note?.trim() || null,
+          serviceChargeBps: rates.serviceChargeBps,
+          vatBps: rates.vatBps,
+          openedBy: actor.userId,
+        })
+        .returning(),
+    )) as [Order];
   } catch (err) {
     if (pgError(err)?.constraint === "pos_orders_one_live_per_table_uq") {
-      throw (await busy()) ?? new RestaurantError("table_busy", "This table already has an open order.");
+      throw (
+        (await busy()) ?? new RestaurantError("table_busy", "This table already has an open order.")
+      );
     }
     throw err;
   }
@@ -536,9 +541,7 @@ export const voidItem = async (
       voidedAt: sql`now()`,
       voidedBy: actor.userId,
       voidReason: reason,
-      voidApprovedBy: voidNeedsApproval(item)
-        ? (input.approvedBy ?? actor.userId)
-        : null,
+      voidApprovedBy: voidNeedsApproval(item) ? (input.approvedBy ?? actor.userId) : null,
       version: sql`${posOrderItems.version} + 1`,
       updatedAt: sql`now()`,
     })
@@ -611,7 +614,8 @@ export const voidOrder = async (
   if (!reason) throw new RestaurantError("invalid_request", "Give a reason for the void.");
   const items = await tx.select().from(posOrderItems).where(eq(posOrderItems.orderId, order.id));
   const seen = items.some(voidNeedsApproval);
-  if (seen) needApproval(actor, input.approvedBy, "Voiding an order the kitchen has seen needs a manager.");
+  if (seen)
+    needApproval(actor, input.approvedBy, "Voiding an order the kitchen has seen needs a manager.");
   await tx
     .update(posOrderItems)
     .set({
@@ -648,7 +652,9 @@ const outletCashbox = async (tx: Tx, actor: PosActor & { userId: string }, order
     tx
       .select({ id: cashboxes.id })
       .from(cashboxes)
-      .where(and(eq(cashboxes.outletId, order.outletId), eq(cashboxes.propertyId, order.propertyId)));
+      .where(
+        and(eq(cashboxes.outletId, order.outletId), eq(cashboxes.propertyId, order.propertyId)),
+      );
   let [box] = await find();
   if (!box) {
     await setupCashboxes(tx, order.propertyId, actor);

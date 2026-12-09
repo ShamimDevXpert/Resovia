@@ -156,10 +156,14 @@ describe("outlets, menu and tables", () => {
       "Kacchi biryani",
       "Mint lemonade",
     ]);
-    extraCheese = pos.flatMap((c) => c.items).find((i) => i.name === "Beef burger")!.modifiers[0]!.id;
+    extraCheese = pos.flatMap((c) => c.items).find((i) => i.name === "Beef burger")!.modifiers[0]!
+      .id;
     const all = await inTenant((tx) => getMenu(tx, propertyId, outletId, { all: true }));
     expect(all.flatMap((c) => c.items)).toHaveLength(4);
-    await expectCode(inTenant((tx) => deleteCategory(tx, { propertyId, categoryId })), "in_use");
+    await expectCode(
+      inTenant((tx) => deleteCategory(tx, { propertyId, categoryId })),
+      "in_use",
+    );
   });
 
   it("creates tables with unique QR tokens and refuses duplicate names", async () => {
@@ -175,7 +179,13 @@ describe("outlets, menu and tables", () => {
       "invalid_request",
     );
     const closed = await inTenant((tx) =>
-      createTable(tx, manager, { propertyId, outletId, name: "T8", status: "closed", area: "Beach" }),
+      createTable(tx, manager, {
+        propertyId,
+        outletId,
+        name: "T8",
+        status: "closed",
+        area: "Beach",
+      }),
     );
     table.T8 = closed.id;
   });
@@ -270,7 +280,9 @@ describe("dine-in orders", () => {
       "Kacchi biryani",
     ]);
     const bar = await inTenant((tx) => getKds(tx, { propertyId, outletId, station: "bar" }));
-    expect(bar.columns.queued[0]!.items).toMatchObject([{ name: "Mint lemonade", note: "less ice" }]);
+    expect(bar.columns.queued[0]!.items).toMatchObject([
+      { name: "Mint lemonade", note: "less ice" },
+    ]);
 
     const biryani = kds.columns.queued[0]!.items.find((i) => i.name === "Kacchi biryani")!;
     await inTenant((tx) => bumpItem(tx, manager, { propertyId, itemId: biryani.id }));
@@ -284,7 +296,9 @@ describe("dine-in orders", () => {
     );
     // preparing → ready → back to preparing → ready
     await inTenant((tx) => bumpItem(tx, manager, { propertyId, itemId: biryani.id }));
-    await inTenant((tx) => bumpItem(tx, manager, { propertyId, itemId: biryani.id, direction: "back" }));
+    await inTenant((tx) =>
+      bumpItem(tx, manager, { propertyId, itemId: biryani.id, direction: "back" }),
+    );
     await inTenant((tx) => bumpItem(tx, manager, { propertyId, itemId: biryani.id }));
     const view = await inTenant((tx) => getOrder(tx, propertyId, orderId));
     expect(view).toMatchObject({ state: "preparing", readyCount: 1 });
@@ -325,7 +339,11 @@ describe("dine-in orders", () => {
     );
     await expectCode(
       inTenant((tx) =>
-        setOrderDiscount(tx, waiter, { propertyId, orderId, discount: { kind: "percent", bps: 500 } }),
+        setOrderDiscount(tx, waiter, {
+          propertyId,
+          orderId,
+          discount: { kind: "percent", bps: 500 },
+        }),
       ),
       "invalid_request",
     );
@@ -412,13 +430,12 @@ describe("dine-in orders", () => {
   it("refuses a room settlement for dine-in at the database too", async () => {
     const err = await failure(
       inTenant((tx) =>
-        tx
-          .update(s.posOrders)
-          .set({ settleMethod: "room" })
-          .where(eq(s.posOrders.id, orderId)),
+        tx.update(s.posOrders).set({ settleMethod: "room" }).where(eq(s.posOrders.id, orderId)),
       ),
     );
-    expect(String((err as Error)?.cause ?? err)).toMatch(/pos_orders_(room_settle|settled|cash)_ck/);
+    expect(String((err as Error)?.cause ?? err)).toMatch(
+      /pos_orders_(room_settle|settled|cash)_ck/,
+    );
   });
 });
 
@@ -496,7 +513,11 @@ describe("room service", () => {
     const paid = await inTenant((tx) =>
       settleOrder(tx, waiter, { propertyId, orderId: order.id, method: "room" }),
     );
-    expect(paid).toMatchObject({ settleMethod: "room", paidPaisa: order.totalPaisa, roundingPaisa: 0 });
+    expect(paid).toMatchObject({
+      settleMethod: "room",
+      paidPaisa: order.totalPaisa,
+      roundingPaisa: 0,
+    });
     const [line] = await inTenant((tx) =>
       tx.select().from(s.folioLines).where(eq(s.folioLines.id, paid.folioLineId!)),
     );
@@ -562,14 +583,18 @@ describe("QR ordering", () => {
     expect(order.totalPaisa).toBe(0);
     let kds = await inTenant((tx) => getKds(tx, { propertyId, outletId, station: "bar" }));
     expect(kds.columns.queued.find((t) => t.orderId === order.id)).toBeUndefined();
-    const board = await inTenant((tx) => getPosBoard(tx, { propertyId, outletId, hasRooms: false }));
+    const board = await inTenant((tx) =>
+      getPosBoard(tx, { propertyId, outletId, hasRooms: false }),
+    );
     expect(board.tables.find((t) => t.name === "T3")!.state).toBe("needs_approval");
     await expectCode(
       inTenant((tx) => settleOrder(tx, waiter, { propertyId, orderId: order.id, method: "card" })),
       "awaiting_approval",
     );
 
-    const accepted = await inTenant((tx) => acceptOrder(tx, waiter, { propertyId, orderId: order.id }));
+    const accepted = await inTenant((tx) =>
+      acceptOrder(tx, waiter, { propertyId, orderId: order.id }),
+    );
     expect(accepted.order).toMatchObject({ status: "open", acceptedBy: WAITER });
     expect(accepted.order.subtotalPaisa).toBe(30_000);
     kds = await inTenant((tx) => getKds(tx, { propertyId, outletId, station: "bar" }));
@@ -621,7 +646,9 @@ describe("QR ordering", () => {
 describe("lists, reports and isolation", () => {
   it("lists orders by status and search", async () => {
     const live = await inTenant((tx) => listOrders(tx, { propertyId, outletId, status: "live" }));
-    expect(live.items.every((o) => o.status === "open" || o.status === "needs_approval")).toBe(true);
+    expect(live.items.every((o) => o.status === "open" || o.status === "needs_approval")).toBe(
+      true,
+    );
     const paid = await inTenant((tx) =>
       listOrders(tx, { propertyId, outletId, status: "settled", date: TODAY }),
     );
@@ -656,7 +683,11 @@ describe("lists, reports and isolation", () => {
       app.db,
     );
     expect(theirs).toEqual([]);
-    const menu = await withTenant({ tenantId: OTHER }, (tx) => tx.select().from(s.menuItems), app.db);
+    const menu = await withTenant(
+      { tenantId: OTHER },
+      (tx) => tx.select().from(s.menuItems),
+      app.db,
+    );
     expect(menu).toEqual([]);
     await expectCode(
       withTenant({ tenantId: OTHER }, (tx) => getMenu(tx, propertyId, outletId), app.db),
@@ -665,7 +696,10 @@ describe("lists, reports and isolation", () => {
   });
 
   it("refuses to delete a table with orders but deletes an unused one", async () => {
-    await expectCode(inTenant((tx) => deleteTable(tx, { propertyId, tableId: table.T1! })), "in_use");
+    await expectCode(
+      inTenant((tx) => deleteTable(tx, { propertyId, tableId: table.T1! })),
+      "in_use",
+    );
     const spare = await inTenant((tx) =>
       createTable(tx, manager, { propertyId, outletId, name: "T9" }),
     );

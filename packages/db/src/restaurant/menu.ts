@@ -120,7 +120,13 @@ const loadCategory = async (tx: Tx, propertyId: string, categoryId: string) => {
 export const createCategory = async (
   tx: Tx,
   actor: PosActor,
-  input: { propertyId: string; outletId: string; name: string; nameBn?: string | null; sort?: number },
+  input: {
+    propertyId: string;
+    outletId: string;
+    name: string;
+    nameBn?: string | null;
+    sort?: number;
+  },
 ) => {
   await loadOutlet(tx, input.propertyId, input.outletId);
   const [row] = await tx
@@ -207,7 +213,8 @@ const replaceModifiers = async (
   item: { id: string; propertyId: string },
   list: ModifierInput[],
 ) => {
-  if (list.length > 20) throw new RestaurantError("invalid_request", "At most 20 add-ons per item.");
+  if (list.length > 20)
+    throw new RestaurantError("invalid_request", "At most 20 add-ons per item.");
   await tx.delete(modifiers).where(eq(modifiers.menuItemId, item.id));
   if (list.length === 0) return;
   await tx.insert(modifiers).values(
