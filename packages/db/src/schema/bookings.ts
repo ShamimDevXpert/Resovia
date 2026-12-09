@@ -58,6 +58,8 @@ export const bookingSource = pgEnum("booking_source", [
   "ota",
   "agent",
   "corporate",
+  // 0015: booked on the Resovia marketplace (web or Guest app).
+  "marketplace",
 ]);
 export const priceMode = pgEnum("price_mode", ["quoted", "deal"]);
 export const guestDocumentKind = pgEnum("guest_document_kind", [
@@ -75,6 +77,8 @@ export const paymentMethod = pgEnum("payment_method", [
   "rocket",
   "bank",
   "other",
+  // 0015: paid online through the marketplace gateway.
+  "online",
 ]);
 
 export type GuestPreferences = {

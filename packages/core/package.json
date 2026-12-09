@@ -27,7 +27,8 @@
     "./staff": "./src/staff/index.ts",
     "./mobile": "./src/mobile/index.ts",
     "./messaging": "./src/messaging/index.ts",
-    "./website": "./src/website/index.ts"
+    "./website": "./src/website/index.ts",
+    "./marketplace": "./src/marketplace/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
