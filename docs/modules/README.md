@@ -24,7 +24,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Money & pricing  | Finance                                                                                          | `/finance`       | Business                  | Placeholder |
 | Money & pricing  | Expenses                                                                                         | `/expenses`      | Business                  | Placeholder |
 | Money & pricing  | Billing & Subscription                                                                           | `/billing`       | Starter                   | Placeholder |
-| Restaurant & bar | Restaurant & Bar (Overview, POS, Orders, Kitchen, Menu, Tables & QR, Reports, Cashbox, Settings) | `/restaurant`    | Business                  | Placeholder |
+| Restaurant & bar | Restaurant & Bar (Overview, POS, Orders, Kitchen, Menu, Tables & QR, Reports, Cashbox, Settings) | `/restaurant`    | Business (or POS)         | Shipped     |
 | Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Placeholder |
 | Reports & online | Communication Center                                                                             | `/communication` | Business                  | Placeholder |
 | Reports & online | Website Management                                                                               | `/website`       | Starter                   | Placeholder |

@@ -19,6 +19,8 @@ export type ModuleDef = {
   tabs: ModuleTab[];
   /** Only platform super-admins see it. */
   platformOnly?: boolean;
+  /** Hotel modules: hidden (not shown locked) for restaurant-only tenants. */
+  hotelOnly?: boolean;
   /** Children shown under the parent when the sidebar is in expandable mode. */
   children?: ModuleDef[];
 };
@@ -60,6 +62,7 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "bookings",
+    hotelOnly: true,
     group: "daily",
     href: "/bookings",
     icon: "CalendarDays",
@@ -74,6 +77,7 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "rooms",
+    hotelOnly: true,
     group: "daily",
     href: "/rooms",
     icon: "BedDouble",
@@ -88,6 +92,7 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "housekeeping",
+    hotelOnly: true,
     group: "daily",
     href: "/housekeeping",
     icon: "Sparkles",
@@ -102,6 +107,7 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "guests",
+    hotelOnly: true,
     group: "daily",
     href: "/guests",
     icon: "MessagesSquare",
@@ -116,6 +122,7 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "meals",
+    hotelOnly: true,
     group: "daily",
     href: "/meals",
     icon: "UtensilsCrossed",
@@ -159,6 +166,7 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "services",
+    hotelOnly: true,
     group: "property",
     href: "/services",
     icon: "ConciergeBell",
@@ -291,6 +299,7 @@ export const MODULES: ModuleDef[] = [
   },
   {
     id: "website",
+    hotelOnly: true,
     group: "online",
     href: "/website",
     icon: "Globe",
@@ -364,3 +373,19 @@ export function findModule(id: string): ModuleDef | undefined {
 export function findModuleByPath(pathname: string): ModuleDef | undefined {
   return MODULES.find((m) => pathname === m.href || pathname.startsWith(`${m.href}/`));
 }
+
+/**
+ * A restaurant-only tenant (a plan without the hotel modules, i.e. without
+ * Bookings) does not see hotel modules at all, not even as locked upsells.
+ */
+export const isRestaurantOnly = (features: ReadonlySet<string> | readonly string[]): boolean => {
+  const has = (f: string) =>
+    Array.isArray(features) ? features.includes(f) : (features as ReadonlySet<string>).has(f);
+  return has("restaurant") && !has("bookings");
+};
+
+/** Whether the sidebar lists a module for these features. */
+export const showsModule = (
+  m: Pick<ModuleDef, "hotelOnly">,
+  features: ReadonlySet<string> | readonly string[],
+): boolean => !(m.hotelOnly && isRestaurantOnly(features));

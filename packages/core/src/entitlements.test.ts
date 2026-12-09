@@ -84,3 +84,28 @@ describe("entitlements", () => {
     }
   });
 });
+
+describe("restaurant-only tenants", () => {
+  it("hide hotel modules for the POS plan and keep them for hotel plans", async () => {
+    const { MODULES, isRestaurantOnly, showsModule } = await import("./modules");
+    const pos = PLAN_FEATURES.pos;
+    expect(isRestaurantOnly(pos)).toBe(true);
+    const visible = MODULES.filter((m) => showsModule(m, pos)).map((m) => m.id);
+    expect(visible).toContain("restaurant");
+    expect(visible).toContain("cashbox");
+    for (const id of [
+      "bookings",
+      "rooms",
+      "housekeeping",
+      "guests",
+      "meals",
+      "services",
+      "website",
+    ])
+      expect(visible).not.toContain(id);
+    for (const plan of ["starter", "business", "ultra"] as const)
+      expect(MODULES.filter((m) => showsModule(m, PLAN_FEATURES[plan])).length).toBe(
+        MODULES.length,
+      );
+  });
+});

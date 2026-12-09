@@ -368,7 +368,7 @@ describe("handover", () => {
           propertyId,
           cashboxId: restaurantId,
           direction: "in",
-          category: "restaurant_sales",
+          category: "other_in",
           amountPaisa: tk(9000),
         },
         actor,

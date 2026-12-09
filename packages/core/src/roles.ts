@@ -46,6 +46,12 @@ export const PERMISSIONS = [
   "guests:write",
   "restaurant:read",
   "restaurant:write",
+  /** Take payment for an order or post room service to the guest's folio. */
+  "restaurant:settle",
+  /** Menu, tables, outlets and outlet settings. */
+  "restaurant:manage",
+  /** Approve voids and discounts above the waiter limit, with a PIN. */
+  "restaurant:approve",
   "kitchen:write",
   "payments:read",
   "payments:write",
@@ -92,6 +98,9 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "dashboard:read",
     "restaurant:read",
     "restaurant:write",
+    "restaurant:settle",
+    "restaurant:manage",
+    "restaurant:approve",
     "kitchen:write",
     "cashbox:read",
     "cashbox:write",
@@ -102,7 +111,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "reports:read",
     "staff:read",
   ],
-  waiter: ["restaurant:read", "restaurant:write"],
+  waiter: ["restaurant:read", "restaurant:write", "restaurant:settle"],
   kitchen: ["restaurant:read", "kitchen:write"],
   cashier: [
     "payments:read",
@@ -111,6 +120,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "cashbox:write",
     "cashbox:close",
     "restaurant:read",
+    "restaurant:settle",
   ],
   accountant: [
     "dashboard:read",

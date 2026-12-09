@@ -2,6 +2,15 @@
 
 All notable changes to Resovia. Newest first.
 
+## Restaurant & Bar (2026-12-09)
+
+- Core: `@resovia/core/restaurant`: order types and states, `RB-0001` codes, totals (service charge then VAT), counter rounding, waiter discount and void limits, kitchen bump flow, table state, KDS columns. New permissions `restaurant:settle`, `restaurant:manage`, `restaurant:approve`. `restaurant_sales` becomes a POS-only cash category. Restaurant-only tenants (POS plan) no longer see hotel modules.
+- Database: migration `0008_restaurant` with `restaurant_tables` (QR tokens), `menu_categories`, `menu_items`, `modifiers`, `pos_orders`, `pos_order_items`; outlet tax, waiter limit, QR and chime settings; FORCE RLS on all; one live order per table.
+- API: outlets, POS board, kitchen display, orders (create, add items, accept/reject QR items, serve, discount, void, settle), menu, tables, reports, overview; manager PIN approvals; Server-Sent Events; public QR menu and ordering.
+- Money: cash sales go into the outlet's cashbox, room service onto the guest's folio, card and mobile money on the order.
+- Web: Overview, POS, Orders, Kitchen (station filter, item bump, chime), Menu, Tables & QR (printable QR codes), Reports, Cashbox and Settings tabs, and the public `/qr/<token>` menu. English and Bangla.
+- Seed: Ocean Table menu in English and Bangla, eight tables, paid orders, live orders in every state, a QR order waiting for approval, room service for room 108.
+
 ## Housekeeping & maintenance (2026-12-08)
 
 - Core: `@resovia/core/housekeeping`: task flow, inspection rules, priority order, "guest arriving, room not ready" banner, team now, due times, stay-over rule, default checklists (en/bn), maintenance ticket flow. 33 tests.

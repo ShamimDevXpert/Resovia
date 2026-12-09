@@ -14,6 +14,9 @@ import { invites } from "./routes/invites";
 import { me } from "./routes/me";
 import { onboarding } from "./routes/onboarding";
 import { rates } from "./routes/rates";
+import { restaurant } from "./routes/restaurant";
+import { restaurantEvents } from "./routes/restaurant-events";
+import { restaurantPublic } from "./routes/restaurant-public";
 import { rooms } from "./routes/rooms";
 import { signup } from "./routes/signup";
 import { team } from "./routes/team";
@@ -70,7 +73,10 @@ export function createApp() {
     .route("/", bookingEvents)
     .route("/", cashbox)
     .route("/", housekeeping)
-    .route("/", housekeepingEvents);
+    .route("/", housekeepingEvents)
+    .route("/", restaurant)
+    .route("/", restaurantEvents)
+    .route("/", restaurantPublic);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",

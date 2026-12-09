@@ -7,6 +7,7 @@ import {
   type CashDirection,
   type CategoryTotal,
   type DenominationCount,
+  type Permission,
 } from "@resovia/core";
 import type { IsoDate } from "@resovia/core/rates";
 import { alias } from "drizzle-orm/pg-core";
@@ -358,7 +359,11 @@ export const listClosedDays = async (
 };
 
 /** People who can approve a cash difference on this property, and whether they have a PIN. */
-export const listCashApprovers = async (tx: Tx, propertyId: string) => {
+export const listCashApprovers = async (
+  tx: Tx,
+  propertyId: string,
+  permission: Permission = "cashbox:approve",
+) => {
   const rows = await tx
     .select({
       userId: memberships.userId,
@@ -377,7 +382,7 @@ export const listCashApprovers = async (tx: Tx, propertyId: string) => {
     .filter(
       (r) =>
         isRoleKey(r.roleKey) &&
-        roleHasPermission(r.roleKey, "cashbox:approve") &&
+        roleHasPermission(r.roleKey, permission) &&
         (!r.propertyIds || r.propertyIds.includes(propertyId)),
     )
     .map((r) => ({ userId: r.userId, name: r.name, role: r.roleKey, hasPin: r.hasPin }));

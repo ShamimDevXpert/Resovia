@@ -5,6 +5,7 @@ import { getCashboxToday, listClosedDays } from "../src/cashbox/index";
 import { createDb } from "../src/client";
 import * as s from "../src/schema/index";
 import { getTaskBoard, listTickets } from "../src/housekeeping/index";
+import { getPosBoard } from "../src/restaurant/index";
 import { DEMO_EXTRA_HOUSEKEEPERS } from "../src/seed/housekeeping";
 import { DEMO_TENANT_ID, seedDemo } from "../src/seed/index";
 import { withTenant } from "../src/with-tenant";
@@ -60,8 +61,8 @@ describe("demo seed", () => {
       expectedPaisa: 2_435_000,
     });
     const ocean = view.today.cashboxes.find((b) => b.kind === "restaurant");
-    expect(ocean).toMatchObject({ name: "Ocean Table", session: { expectedPaisa: 593_500 } });
-    expect(view.today.cashOnPropertyPaisa).toBe(3_028_500);
+    expect(ocean).toMatchObject({ name: "Ocean Table", session: { expectedPaisa: 585_800 } });
+    expect(view.today.cashOnPropertyPaisa).toBe(3_020_800);
     expect(view.closed.items.map((d) => d.variancePaisa)).toEqual([-70_000, 0]);
     expect(view.closed.items[0]!.approvedBy).toBe("Nusrat Karim");
   });
@@ -85,5 +86,39 @@ describe("demo seed", () => {
     ]);
     expect(view.tickets.tickets.map((t) => t.number)).toEqual(["MT-0001", "MT-0002"]);
     expect(view.tickets.counts.blockingRooms).toBe(1);
+  });
+
+  it("seeds Ocean Table: every table state, room service for 108 and today's POS sales in the drawer", async () => {
+    const view = await withTenant(
+      { tenantId: DEMO_TENANT_ID },
+      async (tx) => {
+        const [p] = await tx.select().from(s.properties);
+        const [o] = await tx.select().from(s.outlets);
+        return {
+          board: await getPosBoard(tx, { propertyId: p!.id, outletId: o!.id, hasRooms: true }),
+        };
+      },
+      app.db,
+    );
+    const states = Object.fromEntries(view.board.tables.map((t) => [t.name, t.state]));
+    expect(states).toMatchObject({
+      T1: "queued",
+      T2: "free",
+      T3: "served",
+      T6: "preparing",
+      T7: "needs_approval",
+      T8: "closed",
+    });
+    expect(view.board.orders.map((o) => o.type).sort()).toEqual([
+      "dine_in",
+      "dine_in",
+      "dine_in",
+      "dine_in",
+      "room_service",
+      "takeaway",
+    ]);
+    expect(view.board.orders.find((o) => o.type === "room_service")!.room!.number).toBe("108");
+    expect(view.board.inHouse.map((r) => r.roomNumber)).toContain("108");
+    expect(view.board.menu.length).toBe(4);
   });
 });
