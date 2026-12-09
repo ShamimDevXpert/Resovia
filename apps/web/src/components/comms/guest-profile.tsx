@@ -122,7 +122,9 @@ export function GuestProfileScreen({
                     </td>
                     <td className="px-4 py-2">{s.rooms.join(", ")}</td>
                     <td className="px-4 py-2">{t(`bookings.source.${s.source}` as MessageKey)}</td>
-                    <td className="tabular px-4 py-2 text-right">{formatTaka(s.total, { bangla })}</td>
+                    <td className="tabular px-4 py-2 text-right">
+                      {formatTaka(s.total, { bangla })}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -201,16 +203,21 @@ export function GuestProfileScreen({
         onOpenChange={setEditing}
         title={t("guestsChat.editTitle")}
         onSubmit={async (form) => {
-          const res = await send("PATCH", `/guest-profiles/${g.id}`, {
-            fullName: String(form.get("fullName") ?? ""),
-            phone: String(form.get("phone") ?? "") || null,
-            email: String(form.get("email") ?? ""),
-            nationality: String(form.get("nationality") ?? "").toUpperCase() || null,
-            address: String(form.get("address") ?? "") || null,
-            isVip: form.get("isVip") === "on",
-            language: (String(form.get("language") ?? "") || null) as "en" | "bn" | null,
-            notes: String(form.get("notes") ?? "") || null,
-          }, { success: t("guestsChat.saved") });
+          const res = await send(
+            "PATCH",
+            `/guest-profiles/${g.id}`,
+            {
+              fullName: String(form.get("fullName") ?? ""),
+              phone: String(form.get("phone") ?? "") || null,
+              email: String(form.get("email") ?? ""),
+              nationality: String(form.get("nationality") ?? "").toUpperCase() || null,
+              address: String(form.get("address") ?? "") || null,
+              isVip: form.get("isVip") === "on",
+              language: (String(form.get("language") ?? "") || null) as "en" | "bn" | null,
+              notes: String(form.get("notes") ?? "") || null,
+            },
+            { success: t("guestsChat.saved") },
+          );
           return res.ok ? null : res.message;
         }}
       >

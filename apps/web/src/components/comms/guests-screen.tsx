@@ -93,7 +93,9 @@ export function GuestsScreen({
                 </td>
                 <td className="tabular px-4 py-2.5 text-right">{g.stays}</td>
                 <td className="tabular px-4 py-2.5 text-right">{g.nights}</td>
-                <td className="tabular px-4 py-2.5 text-right">{formatTaka(g.spent, { bangla })}</td>
+                <td className="tabular px-4 py-2.5 text-right">
+                  {formatTaka(g.spent, { bangla })}
+                </td>
                 <td className="px-4 py-2.5 whitespace-nowrap">
                   {g.upcoming ? (
                     <span className="text-info">

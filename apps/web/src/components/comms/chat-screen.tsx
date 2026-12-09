@@ -130,9 +130,14 @@ export function ChatScreen({
         </span>
       </div>
       <div className="grid min-h-[560px] overflow-hidden rounded-xl border bg-card md:grid-cols-[320px_1fr]">
-        <ul className="max-h-[640px] overflow-y-auto border-b md:border-r md:border-b-0" aria-label={t("guestsChat.tabs.chat")}>
+        <ul
+          className="max-h-[640px] overflow-y-auto border-b md:border-r md:border-b-0"
+          aria-label={t("guestsChat.tabs.chat")}
+        >
           {inbox.items.length === 0 && (
-            <li className="p-6 text-center text-sm text-muted-foreground">{t("guestsChat.noChats")}</li>
+            <li className="p-6 text-center text-sm text-muted-foreground">
+              {t("guestsChat.noChats")}
+            </li>
           )}
           {inbox.items.map((c) => (
             <li key={c.bookingId}>

@@ -103,7 +103,13 @@ export type ChatLine = {
 };
 export type ChatThreadData = {
   booking: { id: string; code: string; status: string; checkIn: string; checkOut: string };
-  guest: { id: string; fullName: string; phone: string | null; email: string | null; isVip: boolean };
+  guest: {
+    id: string;
+    fullName: string;
+    phone: string | null;
+    email: string | null;
+    isVip: boolean;
+  };
   portalToken: string;
   portalUrl: string;
   messages: ChatLine[];
@@ -139,7 +145,12 @@ export type Automation = {
   enabledAt: string | null;
   limits: { min: number; max: number };
 };
-export type Provider = { channel: "sms" | "whatsapp" | "email"; driver: string; live: boolean; envVar: string };
+export type Provider = {
+  channel: "sms" | "whatsapp" | "email";
+  driver: string;
+  live: boolean;
+  envVar: string;
+};
 export type CommsOverview = {
   providers: Provider[];
   automations: Automation[];
@@ -175,7 +186,13 @@ export type SiteInfo = {
 export type WebsiteAdmin = {
   site: SiteInfo;
   draft: SiteContent;
-  property: { name: string; phone: string | null; email: string | null; address: string | null; city: string | null };
+  property: {
+    name: string;
+    phone: string | null;
+    email: string | null;
+    address: string | null;
+    city: string | null;
+  };
   roomTypes: {
     id: string;
     name: string;
@@ -223,7 +240,14 @@ export type PublicSiteData = {
   rooms: PublicRoom[];
   reviews: {
     summary: ReviewSummary | null;
-    items: { id: string; author: string; rating: number; comment: string | null; reply: string | null; submittedAt: string }[];
+    items: {
+      id: string;
+      author: string;
+      rating: number;
+      comment: string | null;
+      reply: string | null;
+      submittedAt: string;
+    }[];
   };
   isLive: boolean;
   bookingEnabled?: boolean;
