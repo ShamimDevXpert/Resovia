@@ -27,6 +27,7 @@ import {
   type Ctx,
 } from "./context";
 import { recordFolioPayment, type NewPayment } from "./payments";
+import { mealChargePending, mealPlanChargeFor, recordMealCharge } from "../operations/meals";
 
 type FeeChoice = {
   /** Charge the fee the policy computes (default true when it applies). */
@@ -234,7 +235,24 @@ export const checkIn = async (tx: Tx, input: CheckInInput, ctx: Ctx) => {
       });
     }
   }
-  await postCharges(tx, ctx, folio, charges, settings.rates);
+  // Meal plan (0012): the whole stay, unless it is included in the room rate.
+  const meal = (await mealChargePending(tx, booking.id))
+    ? await mealPlanChargeFor(tx, booking)
+    : null;
+  if (meal) charges.push(meal.charge);
+  const posted = await postCharges(tx, ctx, folio, charges, settings.rates);
+  if (meal) {
+    const line = posted.find(
+      (l) => l.kind === "extra" && l.description === meal.charge.description,
+    );
+    if (line)
+      await recordMealCharge(tx, ctx, {
+        propertyId: input.propertyId,
+        bookingId: booking.id,
+        mealPlanId: meal.planId,
+        folioLineId: line.id,
+      });
+  }
 
   // 4. Status flip and room state (Bookings' rules: arrival day, every line has a room).
   const flipped = await changeBookingStatus(

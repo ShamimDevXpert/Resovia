@@ -64,6 +64,15 @@ export const PERMISSIONS = [
   "cashbox:approve",
   "finance:read",
   "finance:write",
+  /** Record expenses (cash from a drawer or paid by bank) and void them. */
+  "expenses:read",
+  "expenses:write",
+  /** Sell laundry, transport, tours and spa to the folio or for cash. */
+  "services:read",
+  "services:write",
+  /** Meal plans, a booking's plan and the kitchen's daily count. */
+  "meals:read",
+  "meals:write",
   "staff:read",
   "staff:write",
   /** Approve leave and attendance corrections, switch Easy / Full HR. */
@@ -100,8 +109,12 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "cashbox:write",
     "cashbox:close",
     "housekeeping:read",
+    "services:read",
+    "services:write",
+    "meals:read",
+    "meals:write",
   ],
-  housekeeping: ["housekeeping:read", "housekeeping:write", "rooms:read"],
+  housekeeping: ["housekeeping:read", "housekeeping:write", "rooms:read", "inventory:read"],
   maintenance: ["housekeeping:read", "housekeeping:write", "rooms:read", "inventory:read"],
   restaurant_manager: [
     "dashboard:read",
@@ -119,9 +132,11 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "inventory:write",
     "reports:read",
     "staff:read",
+    "meals:read",
+    "expenses:read",
   ],
   waiter: ["restaurant:read", "restaurant:write", "restaurant:settle"],
-  kitchen: ["restaurant:read", "kitchen:write"],
+  kitchen: ["restaurant:read", "kitchen:write", "meals:read", "inventory:read"],
   cashier: [
     "payments:read",
     "payments:write",
@@ -130,6 +145,9 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "cashbox:close",
     "restaurant:read",
     "restaurant:settle",
+    "expenses:read",
+    "expenses:write",
+    "services:read",
   ],
   accountant: [
     "dashboard:read",
@@ -138,6 +156,10 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "rates:read",
     "finance:read",
     "finance:write",
+    "expenses:read",
+    "expenses:write",
+    "inventory:read",
+    "services:read",
     "reports:read",
     "staff:read",
     "staff:payroll",

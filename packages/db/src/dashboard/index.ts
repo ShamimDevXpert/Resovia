@@ -3,6 +3,7 @@ import { addDays } from "@resovia/core/rates";
 import { datesInclusive, occupancyByDay } from "@resovia/core/reports";
 import { sql } from "drizzle-orm";
 import type { Tx } from "../client";
+import { lowStockCount } from "../operations/inventory";
 import { loadAvailability, loadSoldNights, ReportError } from "../reports/index";
 
 /*
@@ -13,7 +14,13 @@ import { loadAvailability, loadSoldNights, ReportError } from "../reports/index"
 const rows = <T>(r: unknown): T[] => (r as { rows: T[] }).rows;
 const n = (v: unknown) => Number(v ?? 0);
 
-export type DashboardSections = { hotel: boolean; restaurant: boolean; money: boolean };
+export type DashboardSections = {
+  hotel: boolean;
+  restaurant: boolean;
+  money: boolean;
+  /** Inventory is on the plan and the member can read it: low-stock alerts. */
+  inventory?: boolean;
+};
 
 export type Priority = {
   kind:
@@ -27,7 +34,8 @@ export type Priority = {
     | "tentative_soon"
     | "urgent_maintenance"
     | "qr_waiting"
-    | "dirty_rooms";
+    | "dirty_rooms"
+    | "low_stock";
   tone: "danger" | "warning" | "info";
   count: number;
   href: string;
@@ -327,6 +335,10 @@ export const getDashboard = async (
     );
     push("stale_cashbox", "danger", n(stale[0]?.count), "/cashbox/today");
     money = { paymentsTodayPaisa: n(pay?.total) };
+  }
+
+  if (input.sections.inventory) {
+    push("low_stock", "warning", await lowStockCount(tx, pid), "/inventory/items?show=low");
   }
 
   const order: Record<Priority["tone"], number> = { danger: 0, warning: 1, info: 2 };
