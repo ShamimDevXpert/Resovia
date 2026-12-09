@@ -25,9 +25,19 @@ export type ModuleContext = {
  * plan lock, read-only notice, and a loader bound to the current property.
  */
 export async function moduleContext(
-  moduleId: "rooms" | "rates" | "payments" | "cashbox" | "housekeeping" | "restaurant",
+  moduleId:
+    | "rooms"
+    | "rates"
+    | "payments"
+    | "cashbox"
+    | "housekeeping"
+    | "restaurant"
+    | "dashboard"
+    | "reports",
   tab: string,
   writePermission: Permission,
+  /** Replaces the module name and property line in the header (the dashboard greets the user). */
+  heading?: { title?: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode },
 ): Promise<
   | { kind: "ready"; ctx: ModuleContext; header: React.ReactNode }
   | { kind: "blocked"; page: React.ReactNode }
@@ -40,8 +50,9 @@ export async function moduleContext(
   const locked = mod.feature !== null && !me.current.features.includes(mod.feature);
   const header = (
     <PageHeader
-      title={mod.label[locale]}
-      subtitle={property?.name ?? me.current.tenantName}
+      title={heading?.title ?? mod.label[locale]}
+      subtitle={heading?.subtitle ?? property?.name ?? me.current.tenantName}
+      actions={heading?.actions}
       linkComponent={Link}
       tabs={
         locked
