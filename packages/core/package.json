@@ -17,7 +17,12 @@
     "./housekeeping": "./src/housekeeping/index.ts",
     "./restaurant": "./src/restaurant/index.ts",
     "./night-audit": "./src/night-audit/index.ts",
-    "./reports": "./src/reports/index.ts"
+    "./reports": "./src/reports/index.ts",
+    "./inventory": "./src/inventory/index.ts",
+    "./expenses": "./src/expenses/index.ts",
+    "./services": "./src/services/index.ts",
+    "./meals": "./src/meals/index.ts",
+    "./finance": "./src/finance/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
