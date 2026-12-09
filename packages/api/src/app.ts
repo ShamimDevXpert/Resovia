@@ -8,6 +8,8 @@ import { frontDesk } from "./routes/front-desk";
 import { cashbox } from "./routes/cashbox";
 import { guestDocuments } from "./routes/guest-documents";
 import { health } from "./routes/health";
+import { housekeeping } from "./routes/housekeeping";
+import { housekeepingEvents } from "./routes/housekeeping-events";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
 import { onboarding } from "./routes/onboarding";
@@ -66,7 +68,9 @@ export function createApp() {
     .route("/", frontDesk)
     .route("/", guestDocuments)
     .route("/", bookingEvents)
-    .route("/", cashbox);
+    .route("/", cashbox)
+    .route("/", housekeeping)
+    .route("/", housekeepingEvents);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",

@@ -195,6 +195,17 @@ describe("front desk API", () => {
     expect(smsOutbox().length).toBe(before + 1);
     expect(emailOutbox().at(-1)?.subject).toContain(out.json.invoiceNumber);
 
+    // Check-out leaves room 103 dirty with a checkout cleaning task waiting.
+    const hk = await as("GET", "/housekeeping/tasks?q=103");
+    expect(hk.json.tasks).toEqual([
+      expect.objectContaining({
+        roomNumber: "103",
+        type: "checkout",
+        status: "pending",
+        source: "checkout",
+      }),
+    ]);
+
     const invoice = await as("GET", `/bookings/${b.id}/invoice`);
     expect(invoice.json).toMatchObject({
       issued: true,

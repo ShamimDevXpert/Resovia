@@ -4,6 +4,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { getCashboxToday, listClosedDays } from "../src/cashbox/index";
 import { createDb } from "../src/client";
 import * as s from "../src/schema/index";
+import { getTaskBoard, listTickets } from "../src/housekeeping/index";
+import { DEMO_EXTRA_HOUSEKEEPERS } from "../src/seed/housekeeping";
 import { DEMO_TENANT_ID, seedDemo } from "../src/seed/index";
 import { withTenant } from "../src/with-tenant";
 import { TEST_APP_URL, TEST_OWNER_URL } from "./env";
@@ -36,7 +38,7 @@ describe("demo seed", () => {
     expect(data.sub[0]?.planCode).toBe("ultra");
     expect(data.outlets.map((o) => o.name)).toEqual(["Ocean Table"]);
     expect(new Set(data.roles.map((r) => r.key))).toEqual(new Set(ROLE_KEYS));
-    expect(result.users).toBe(ROLE_KEYS.length + 1);
+    expect(result.users).toBe(ROLE_KEYS.length + 1 + DEMO_EXTRA_HOUSEKEEPERS.length);
   });
 
   it("opens today's drawers with the reference figures and two closed days", async () => {
@@ -62,5 +64,26 @@ describe("demo seed", () => {
     expect(view.today.cashOnPropertyPaisa).toBe(3_028_500);
     expect(view.closed.items.map((d) => d.variancePaisa)).toEqual([-70_000, 0]);
     expect(view.closed.items[0]!.approvedBy).toBe("Nusrat Karim");
+  });
+
+  it("seeds a housekeeping morning: arrivals into dirty rooms first, a team at work, a blocked room", async () => {
+    const view = await withTenant(
+      { tenantId: DEMO_TENANT_ID },
+      async (tx) => {
+        const [p] = await tx.select().from(s.properties);
+        return { board: await getTaskBoard(tx, p!.id), tickets: await listTickets(tx, p!.id) };
+      },
+      app.db,
+    );
+    expect(view.board.arrivingNotReady).toEqual(["101", "104"]);
+    expect(view.board.tasks.slice(0, 2).map((t) => t.roomNumber)).toEqual(["101", "104"]);
+    expect(view.board.summary).toMatchObject({ pending: 3, cleaning: 1, awaitingInspection: 1 });
+    expect(view.board.team.map((m) => m.state.kind).sort()).toEqual([
+      "cleaning",
+      "next",
+      "waiting_inspection",
+    ]);
+    expect(view.tickets.tickets.map((t) => t.number)).toEqual(["MT-0001", "MT-0002"]);
+    expect(view.tickets.counts.blockingRooms).toBe(1);
   });
 });
