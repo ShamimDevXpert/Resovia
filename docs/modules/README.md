@@ -5,6 +5,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 
 - Public index for AI assistants: `/llms.txt` (and `/llms-full.txt` with every module inline)
 - One Markdown page per module: `/docs/modules/<id>.md`
+- The phone app for staff is documented in [staff-app.md](staff-app.md).
 - When a module ships, add a hand-written guide here as `docs/modules/<id>.md` and a line to `docs/CHANGELOG.md`.
 
 | Group            | Module                                                                                           | Route            | Cheapest plan             | Status      |

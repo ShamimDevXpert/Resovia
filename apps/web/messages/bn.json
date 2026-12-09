@@ -2125,7 +2125,9 @@
       "day_off": "সাপ্তাহিক ছুটি",
       "half_day": "অর্ধদিবস",
       "corrected": "সংশোধিত",
-      "correction_pending": "সংশোধন অপেক্ষমাণ"
+      "correction_pending": "সংশোধন অপেক্ষমাণ",
+      "self_check_in": "নিজে চেক-ইন",
+      "outside_fence": "প্রপার্টির বাইরে"
     },
     "summary": {
       "active": "{n} জন সক্রিয়",

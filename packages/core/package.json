@@ -25,6 +25,7 @@
     "./meals": "./src/meals/index.ts",
     "./finance": "./src/finance/index.ts",
     "./staff": "./src/staff/index.ts",
+    "./mobile": "./src/mobile/index.ts",
     "./messaging": "./src/messaging/index.ts",
     "./website": "./src/website/index.ts"
   },

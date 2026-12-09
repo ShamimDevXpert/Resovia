@@ -31,7 +31,7 @@ export type LeaveStatus = (typeof LEAVE_STATUSES)[number];
 export const CORRECTION_STATUSES = ["pending", "approved", "rejected"] as const;
 export type CorrectionStatus = (typeof CORRECTION_STATUSES)[number];
 
-export const ATTENDANCE_SOURCES = ["manual", "bulk", "correction", "leave"] as const;
+export const ATTENDANCE_SOURCES = ["manual", "bulk", "correction", "leave", "self"] as const;
 export type AttendanceSource = (typeof ATTENDANCE_SOURCES)[number];
 
 /** Default grace before a check-in counts as late. */
@@ -205,7 +205,11 @@ export type Remark =
   | { kind: "day_off" }
   | { kind: "half_day" }
   | { kind: "corrected" }
-  | { kind: "correction_pending" };
+  | { kind: "correction_pending" }
+  /** Checked in from the Resovia Staff app. */
+  | { kind: "self_check_in" }
+  /** The phone was outside the property fence at check-in or check-out. */
+  | { kind: "outside_fence" };
 
 /** Remark chips for one row, in display order. */
 export const remarksFor = (input: {
@@ -216,6 +220,8 @@ export const remarksFor = (input: {
   approvedLeave: boolean;
   corrected: boolean;
   correctionPending: boolean;
+  selfCheckIn?: boolean;
+  outsideFence?: boolean;
 }): Remark[] => {
   const out: Remark[] = [];
   const working = input.state === "present" || input.state === "half_day";
@@ -229,6 +235,8 @@ export const remarksFor = (input: {
   if (input.state === "off") out.push({ kind: "day_off" });
   if (input.corrected) out.push({ kind: "corrected" });
   if (input.correctionPending) out.push({ kind: "correction_pending" });
+  if (input.selfCheckIn) out.push({ kind: "self_check_in" });
+  if (input.outsideFence) out.push({ kind: "outside_fence" });
   return out;
 };
 
