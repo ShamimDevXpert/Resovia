@@ -16,6 +16,8 @@ export type ModuleContext = {
   /** True when the member's role grants `permission` (owners hold "*"). */
   can: (permission: Permission) => boolean;
   locale: "en" | "bn";
+  /** The plan's modules for this business. */
+  features: readonly string[];
   /** GET a path under /properties/:propertyId. Throws on a non-200. */
   load: <T>(path: string) => Promise<T>;
 };
@@ -41,7 +43,9 @@ export async function moduleContext(
     | "expenses"
     | "services"
     | "meals"
-    | "finance",
+    | "finance"
+    | "ai"
+    | "help",
   tab: string,
   writePermission: Permission,
   /** Replaces the module name and property line in the header (the dashboard greets the user). */
@@ -107,6 +111,7 @@ export async function moduleContext(
       property,
       userId: me.user.id,
       locale,
+      features: me.current.features,
       canWrite: perms.includes("*") || perms.includes(writePermission),
       can: (permission) => perms.includes("*") || perms.includes(permission),
       load: async <T,>(path: string) => {

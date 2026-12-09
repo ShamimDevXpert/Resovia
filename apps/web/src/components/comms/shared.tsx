@@ -11,9 +11,11 @@ type T = ReturnType<typeof useT>;
 
 /** A failed write in the reader's language when we have the code, else the server's sentence. */
 export const commsError = (t: T, res: Extract<ApiResult<unknown>, { ok: false }>) => {
-  const key = `comms.errors.${res.code}` as MessageKey;
-  const translated = t(key);
-  return translated === key ? res.message : translated;
+  for (const key of [`comms.errors.${res.code}`, `ai.errors.${res.code}`] as MessageKey[]) {
+    const translated = t(key);
+    if (translated !== key) return translated;
+  }
+  return res.message;
 };
 
 /** Send a write under /properties/:id, toast errors, refresh the page on success. */

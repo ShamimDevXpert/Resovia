@@ -1,13 +1,20 @@
 import { isIsoDate } from "@resovia/core/rates";
 import { ExpensesScreen, type ExpenseQuery } from "@/components/expenses/expenses-screen";
 import type { ExpenseForm, Expenses } from "@/components/ops/types";
+import { receiptAction } from "@/components/ai/receipt-action";
 import { moduleContext } from "@/components/rooms-rates/module-frame";
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function ExpensesPage({ searchParams }: Props) {
-  const frame = await moduleContext("expenses", "expenses", "expenses:write");
+  const receipt = await receiptAction("expense");
+  const frame = await moduleContext(
+    "expenses",
+    "expenses",
+    "expenses:write",
+    receipt ? { actions: receipt } : undefined,
+  );
   if (frame.kind === "blocked") return frame.page;
   const { ctx, header } = frame;
   const sp = await searchParams;

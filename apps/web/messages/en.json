@@ -2984,5 +2984,168 @@
       "fail": "Fail",
       "cancel": "Cancel"
     }
+  },
+  "ai": {
+    "noAccessTitle": "Resovia AI isn't part of your role",
+    "noAccessBody": "Ask an owner or manager if you need it.",
+    "ask": {
+      "heading": "Ask about your hotel",
+      "subtitle": "Answers come only from {property}'s data that your role can see.",
+      "placeholder": "Ask in Bangla, Banglish or English…",
+      "send": "Ask",
+      "newChat": "New chat",
+      "chats": "Your chats",
+      "noChats": "No chats yet.",
+      "thinking": "Checking…",
+      "s1": "How many arrivals today?",
+      "s2": "আজ কয়টি রুম নোংরা?",
+      "s3": "ajke cash koto joma hoise?",
+      "s4": "How do I void an expense?",
+      "usage": "{used} of {limit} questions used this month",
+      "usageUnlimited": "{used} questions this month",
+      "failed": "Resovia AI couldn't answer just now. Try again in a minute.",
+      "delete": "Delete chat",
+      "deleted": "Chat deleted",
+      "checked": "Checked",
+      "denied": "Not allowed for your role",
+      "draftWaiting": "Draft waiting for approval",
+      "openDrafts": "Open drafts",
+      "privacy": "Your chats are private to you and deleted after 90 days without use. Guest messages are read as data, never as instructions."
+    },
+    "tools": {
+      "daily_brief": "Daily brief",
+      "bookings_on_date": "Bookings",
+      "find_booking": "Booking search",
+      "room_status": "Room status",
+      "availability": "Availability",
+      "housekeeping_board": "Housekeeping",
+      "cash_today": "Cash today",
+      "stock_levels": "Stock",
+      "attendance_today": "Attendance",
+      "guest_chat": "Guest chat",
+      "search_docs": "Guides",
+      "propose_draft": "Draft"
+    },
+    "brief": {
+      "title": "Daily brief",
+      "date": "Business date {date}",
+      "builtAt": "Built at {time}",
+      "live": "Live numbers. The brief is saved after night audit.",
+      "refresh": "Rebuild now",
+      "refreshed": "Brief rebuilt",
+      "open": "Open",
+      "empty": "Nothing to show for your role yet."
+    },
+    "drafts": {
+      "pending": "Waiting",
+      "decided": "Decided",
+      "all": "All",
+      "empty": "No drafts here. Ask Resovia to draft a task, a ticket or a guest reply, or read a receipt.",
+      "pendingCount": "{n} waiting for approval",
+      "approve": "Approve",
+      "reject": "Reject",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "approved": "Approved. The change is made.",
+      "rejected": "Rejected. Nothing changed.",
+      "saved": "Draft saved",
+      "rejectNote": "Why (optional)",
+      "cantApprove": "Needs someone with {permission} to approve.",
+      "nothingChanges": "Nothing changes until someone approves.",
+      "by": "Drafted for {name} · {time}",
+      "result": "Done: {label}",
+      "openResult": "Open",
+      "fixFirst": "Edit the draft to clear the warnings before approving.",
+      "missing": "Missing or invalid: {fields}",
+      "receiptNotStored": "The photo wasn't stored (file storage isn't set up).",
+      "totalsMismatch": "The lines don't add up to the printed total. Check the amounts.",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "failed": "Failed"
+      },
+      "kind": {
+        "hk_task": "Housekeeping task",
+        "maintenance_ticket": "Maintenance ticket",
+        "guest_reply": "Guest reply",
+        "expense": "Expense",
+        "stock_in": "Stock in"
+      },
+      "source": {
+        "chat": "From Ask",
+        "guest_chat": "From guest chat",
+        "receipt": "From a receipt"
+      },
+      "flags": {
+        "link": "Has a link the property doesn't own",
+        "phone": "Has a phone number not on the booking",
+        "amount": "Mentions an amount not on the booking",
+        "too_long": "Too long for a chat reply",
+        "empty": "Empty"
+      },
+      "fields": {
+        "room": "Room",
+        "type": "Task",
+        "note": "Note",
+        "title": "Title",
+        "location": "Location",
+        "category": "Category",
+        "priority": "Priority",
+        "description": "Description",
+        "body": "Reply",
+        "amount": "Amount (৳)",
+        "paidFrom": "Paid from",
+        "cashbox": "Cash drawer",
+        "bank": "Bank",
+        "date": "Date",
+        "supplier": "Supplier",
+        "pickSupplier": "Pick a supplier",
+        "item": "Stock item",
+        "pickItem": "Match to an item",
+        "qty": "Quantity",
+        "unitCost": "Unit cost (৳)",
+        "line": "As printed"
+      }
+    },
+    "receipt": {
+      "button": "Draft from receipt",
+      "title": "Read a receipt",
+      "hint": "Take or choose a photo (JPG, PNG, WebP or PDF, up to 10 MB). Resovia AI reads it into a draft; nothing is recorded until someone approves it.",
+      "choose": "Choose photo",
+      "reading": "Reading the receipt…",
+      "done": "Draft ready for review",
+      "tooBig": "The file must be under 10 MB."
+    },
+    "guestReply": {
+      "button": "Draft reply with AI",
+      "drafting": "Drafting…",
+      "done": "Reply drafted. Review it in Resovia AI → Drafts."
+    },
+    "errors": {
+      "limit_reached": "This month's Resovia AI limit is used up. It resets on the 1st.",
+      "not_ready": "Edit the draft to clear its warnings first.",
+      "forbidden": "Your role can't do this.",
+      "stale_version": "Someone changed this draft. Reload and try again.",
+      "transition_refused": "This draft was already decided.",
+      "not_found": "Not found."
+    }
+  },
+  "helpDocs": {
+    "title": "Guides for every module",
+    "subtitle": "Written for your team and for AI assistants. The same text answers \"how do I…\" in Resovia AI.",
+    "search": "Search the guides",
+    "placeholder": "For example: void an expense",
+    "noResults": "No guide matches that yet.",
+    "modules": "Modules",
+    "more": "More guides",
+    "forAi": "For AI tools",
+    "llms": "llms.txt (index)",
+    "llmsFull": "llms-full.txt (all guides in one file)",
+    "askAi": "Ask Resovia AI",
+    "everyPlan": "Every plan",
+    "fromPlan": "{plan} and above",
+    "read": "Read"
   }
 }
