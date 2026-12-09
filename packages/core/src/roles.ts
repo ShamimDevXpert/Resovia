@@ -96,6 +96,8 @@ export const PERMISSIONS = [
   /** Change plan, pay invoices. */
   "billing:manage",
   "members:invite",
+  /** Ask Resovia AI, read the daily brief, see and propose drafts. */
+  "ai:use",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -103,6 +105,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   owner: ["*"],
   manager: PERMISSIONS.filter((p) => p !== "*" && p !== "billing:manage"),
   front_desk: [
+    "ai:use",
     "dashboard:read",
     "bookings:read",
     "bookings:write",
@@ -123,9 +126,16 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "meals:read",
     "meals:write",
   ],
-  housekeeping: ["housekeeping:read", "housekeeping:write", "rooms:read", "inventory:read"],
+  housekeeping: [
+    "housekeeping:read",
+    "housekeeping:write",
+    "rooms:read",
+    "inventory:read",
+    "ai:use",
+  ],
   maintenance: ["housekeeping:read", "housekeeping:write", "rooms:read", "inventory:read"],
   restaurant_manager: [
+    "ai:use",
     "dashboard:read",
     "restaurant:read",
     "restaurant:write",
@@ -159,6 +169,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "services:read",
   ],
   accountant: [
+    "ai:use",
     "dashboard:read",
     "payments:read",
     "cashbox:read",
