@@ -1,7 +1,7 @@
 import type { BriefNumbers } from "@resovia/core/ai";
 import { stockLevel } from "@resovia/core/inventory";
 import { and, eq, sql } from "drizzle-orm";
-import type { Tx } from "../client";
+import type { Db, Tx } from "../client";
 import { listCashboxes } from "../cashbox/queries";
 import { totalsForSessions } from "../cashbox/totals";
 import { getDashboard } from "../dashboard/index";
@@ -153,7 +153,7 @@ export const getBrief = async (tx: Tx, propertyId: string, businessDate: string)
 };
 
 /** Properties whose brief for the open business date is missing (all tenants). */
-export const briefsDue = async (tx: Tx) =>
+export const briefsDue = async (tx: Tx | Db) =>
   rows<{ tenant_id: string; property_id: string }>(
     await tx.execute(sql`select tenant_id, property_id from app.ai_briefs_due()`),
   ).map((r) => ({ tenantId: r.tenant_id, propertyId: r.property_id }));

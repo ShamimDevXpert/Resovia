@@ -38,6 +38,7 @@ import {
   listSuppliers,
   logAiCall,
   propertyFacts,
+  pruneConversations,
   runReadTool,
   startConversation,
   type AiActor,
@@ -93,19 +94,28 @@ const scopeOf = (env: RunnerEnv, guestData = false): ToolScope => ({
 
 const monthlyLimit = () => parseLimit(process.env.AI_MONTHLY_CALL_LIMIT);
 
-/** Refuse (and log the refusal) when the tenant has used its calls for the month. */
-const checkLimit = async (tx: Tx, env: RunnerEnv, facts: PropertyFacts, kind: AiCallKind) => {
-  const used = await callsThisMonth(tx, env.tenant.tenantId, facts.timeZone);
-  if (!overLimit(used, monthlyLimit())) return;
-  await logAiCall(tx, {
-    tenantId: env.tenant.tenantId,
-    propertyId: facts.id,
-    userId: env.tenant.userId,
-    kind,
-    provider: getAiDriver().provider,
-    model: getAiDriver().model,
-    outcome: "limit",
+/**
+ * Load the property and refuse when the tenant has used its calls for the
+ * month. The refusal is logged in its own transaction so it survives the error.
+ */
+const factsWithinLimit = async (env: RunnerEnv, propertyId: string, kind: AiCallKind) => {
+  const { facts, over } = await env.tx(async (tx) => {
+    const f = await propertyFacts(tx, propertyId);
+    const used = await callsThisMonth(tx, env.tenant.tenantId, f.timeZone);
+    return { facts: f, over: overLimit(used, monthlyLimit()) };
   });
+  if (!over) return facts;
+  await env.tx((tx) =>
+    logAiCall(tx, {
+      tenantId: env.tenant.tenantId,
+      propertyId: facts.id,
+      userId: env.tenant.userId,
+      kind,
+      provider: getAiDriver().provider,
+      model: getAiDriver().model,
+      outcome: "limit",
+    }),
+  );
   throw new AiError(
     "limit_reached",
     "This month's Resovia AI limit is used up. It resets on the 1st.",
@@ -332,9 +342,10 @@ export const askResovia = async (env: RunnerEnv, input: AskInput) => {
   const language = detectLanguage(question);
   const actor = actorOf(env);
 
-  const { facts, conversationId, history } = await env.tx(async (tx) => {
-    const f = await propertyFacts(tx, input.propertyId);
-    await checkLimit(tx, env, f, "ask");
+  const facts = await factsWithinLimit(env, input.propertyId, "ask");
+  const { conversationId, history } = await env.tx(async (tx) => {
+    // Retention: this business's chats unused for 90 days go (the call log stays).
+    await pruneConversations(tx);
     let id = input.conversationId ?? null;
     let turns: ChatTurn[] = [];
     if (id) {
@@ -353,7 +364,7 @@ export const askResovia = async (env: RunnerEnv, input: AskInput) => {
       ).id;
     }
     await appendMessage(tx, actor, { conversationId: id, role: "user", content: question });
-    return { facts: f, conversationId: id, history: turns };
+    return { conversationId: id, history: turns };
   });
 
   const r = await runLoop(env, {
@@ -403,11 +414,7 @@ export const draftGuestReply = async (
 ) => {
   if (!hasPermission(env.tenant.permissions, DRAFT_RULES.guest_reply.permission))
     throw new AiError("forbidden", "You can't reply to guests.");
-  const facts = await env.tx(async (tx) => {
-    const f = await propertyFacts(tx, input.propertyId);
-    await checkLimit(tx, env, f, "guest_reply");
-    return f;
-  });
+  const facts = await factsWithinLimit(env, input.propertyId, "guest_reply");
   const r = await runLoop(env, {
     propertyId: input.propertyId,
     facts,
@@ -449,13 +456,12 @@ export const draftFromReceipt = async (env: RunnerEnv, input: ReceiptInput) => {
     throw new AiError("forbidden", "Your plan doesn't include this module.");
   const actor = actorOf(env);
 
-  const { facts, items, suppliers } = await env.tx(async (tx) => {
-    const f = await propertyFacts(tx, input.propertyId);
-    await checkLimit(tx, env, f, "receipt");
+  const facts = await factsWithinLimit(env, input.propertyId, "receipt");
+  const { items, suppliers } = await env.tx(async (tx) => {
     const stock =
       input.target === "stock_in" ? (await listStockItems(tx, input.propertyId)).items : [];
     const sup = await listSuppliers(tx, input.propertyId);
-    return { facts: f, items: stock, suppliers: sup.filter((s) => s.isActive) };
+    return { items: stock, suppliers: sup.filter((s) => s.isActive) };
   });
 
   const driver = getAiDriver();
@@ -477,8 +483,8 @@ export const draftFromReceipt = async (env: RunnerEnv, input: ReceiptInput) => {
 
   // Keep the photo with the draft when storage is set up; the draft works without it.
   let receiptKey: string | null = null;
-  const store = getObjectStorage();
-  if (result?.receipt && storageConfigured() && store.put) {
+  const store = result?.receipt && storageConfigured() ? getObjectStorage() : null;
+  if (store?.put) {
     receiptKey = `${receiptKeyPrefix(env.tenant.tenantId, input.propertyId)}${randomUUID()}`;
     await store.put(receiptKey, input.data, input.contentType);
   }
