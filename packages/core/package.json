@@ -19,6 +19,11 @@
     "./billing": "./src/billing/index.ts",
     "./night-audit": "./src/night-audit/index.ts",
     "./reports": "./src/reports/index.ts",
+    "./inventory": "./src/inventory/index.ts",
+    "./expenses": "./src/expenses/index.ts",
+    "./services": "./src/services/index.ts",
+    "./meals": "./src/meals/index.ts",
+    "./finance": "./src/finance/index.ts",
     "./staff": "./src/staff/index.ts",
     "./messaging": "./src/messaging/index.ts",
     "./website": "./src/website/index.ts"

@@ -10,6 +10,14 @@ All notable changes to Resovia. Newest first.
 - Web: Guests & Chat (Guests, profiles, Chat, Reviews), Communication Center (Delivery log, Templates, Automations), Website Management (Design, Homepage, Rooms & offers, Domain, Preview); public site with three themes, booking engine (pay at property), guest stay page and review page; host routing in `proxy.ts`. English and Bangla.
 - Seed: Azure Bay's site live at `azure-bay-grand-resort`, three automations on, a chat with room 108, a published review and a sent SMS.
 
+## Inventory, expenses, finance, other services and meals (2026-12-09)
+
+- Core: `@resovia/core/inventory` (quantities in thousandths, weighted average cost, low stock, purchase order states), `expenses` (cash or bank, receipt rules), `services` (price with service charge and VAT), `meals` (which meals count on a date, plan charge) and `finance` (P&L builder and CSV). New permissions `expenses:*`, `services:*`, `meals:*`.
+- Database: migration `0012_operations` with suppliers, stock items, append-only stock moves, purchase orders and lines, expense categories, expenses, service items and orders, meal plans, booking meal charges and `bookings.meal_plan_id`. FORCE RLS on all.
+- Money seams: cash expenses and cash service sales post through the Cashbox (and can only be reversed by voiding them); service and meal charges post folio extras with reversal lines; check-in posts a priced meal plan.
+- API: inventory (items, adjust, issues, moves, reverse, suppliers, purchase orders with place, receive and cancel), expenses (receipt upload to private storage), services, meals (plans, kitchen count, booking plan) and the P&L with CSV. Dashboard gains a low-stock priority.
+- Web: Inventory, Expenses, Other Services, Meals and Finance screens, a meal plan card on the booking page and a printable P&L. English and Bangla. Demo seed adds a stocked store, an order, expenses, the price list and meal plans.
+
 ## Team & HR (2026-12-09)
 
 - Core: `@resovia/core/staff`: attendance states and remarks (Late from shift start plus grace, Checkout pending, Approved leave, Half day, Corrected), day summary, overnight shifts in the property time zone, Saturday-to-Friday weeks, leave days and balances (BD defaults: casual 10, sick 14, earned 16, unpaid), payroll lines and CSV in en/bn. New permissions `staff:approve` and `staff:payroll`.

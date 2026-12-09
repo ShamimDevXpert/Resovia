@@ -210,7 +210,13 @@ const flip = (d: CashDirection): CashDirection => (d === "in" ? "out" : "in");
  */
 export const reverseCashboxEntry = async (
   tx: Tx,
-  input: { propertyId: string; entryId: string; note: string },
+  input: {
+    propertyId: string;
+    entryId: string;
+    note: string;
+    /** Set by Expenses and Other services when they void their own entry. */
+    fromSource?: "expense" | "service_order";
+  },
   actor: CashActor,
 ) => {
   const note = input.note.trim();
@@ -227,6 +233,16 @@ export const reverseCashboxEntry = async (
     throw new CashboxError(
       "not_reversible",
       "This cash came from a payment. Refund the payment instead.",
+    );
+  if (
+    (entry.sourceType === "expense" || entry.sourceType === "service_order") &&
+    input.fromSource !== entry.sourceType
+  )
+    throw new CashboxError(
+      "not_reversible",
+      entry.sourceType === "expense"
+        ? "This cash paid an expense. Void the expense in Expenses instead."
+        : "This cash came from a service sale. Void the sale in Other services instead.",
     );
   if (entry.sourceType === "pos_order")
     throw new CashboxError(

@@ -36,7 +36,12 @@ export async function moduleContext(
     | "reports"
     | "guests"
     | "communication"
-    | "website",
+    | "website"
+    | "inventory"
+    | "expenses"
+    | "services"
+    | "meals"
+    | "finance",
   tab: string,
   writePermission: Permission,
   /** Replaces the module name and property line in the header (the dashboard greets the user). */

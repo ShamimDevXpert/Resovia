@@ -129,8 +129,9 @@ export const MODULES: ModuleDef[] = [
     icon: "UtensilsCrossed",
     feature: "meals",
     label: { en: "Meals", bn: "খাবার" },
-    description: "Meal plans and in-stay meals posted to the guest folio.",
-    tabs: [t("today", "Today", "আজ"), t("plans", "Meal plans", "মিল প্ল্যান")],
+    description:
+      "Meal plans on bookings (charged to the folio or included in the rate) and the kitchen's daily meal count.",
+    tabs: [t("today", "Kitchen count", "কিচেন হিসাব"), t("plans", "Meal plans", "মিল প্ল্যান")],
   },
   // Property & team
   {
@@ -160,11 +161,13 @@ export const MODULES: ModuleDef[] = [
     icon: "Boxes",
     feature: "inventory",
     label: { en: "Inventory", bn: "ইনভেন্টরি" },
-    description: "Stock in and out, purchases and low-stock alerts.",
+    description:
+      "Stock items, suppliers, purchase orders, issues to the kitchen and housekeeping, and low-stock alerts.",
     tabs: [
       t("items", "Items", "আইটেম"),
       t("movements", "Movements", "চলাচল"),
-      t("purchases", "Purchases", "ক্রয়"),
+      t("purchases", "Purchase orders", "ক্রয় আদেশ"),
+      t("suppliers", "Suppliers", "সরবরাহকারী"),
     ],
   },
   {
@@ -175,8 +178,9 @@ export const MODULES: ModuleDef[] = [
     icon: "ConciergeBell",
     feature: "services",
     label: { en: "Other Services", bn: "অন্যান্য সেবা" },
-    description: "Extra services you sell: laundry, transport, tours, spa.",
-    tabs: [t("services", "Services", "সেবা"), t("orders", "Orders", "অর্ডার")],
+    description:
+      "Extra services you sell (laundry, transport, tours, spa), posted to the guest's folio or paid in cash.",
+    tabs: [t("orders", "Sales", "বিক্রি"), t("services", "Price list", "মূল্য তালিকা")],
   },
   // Money & pricing
   {
@@ -229,12 +233,9 @@ export const MODULES: ModuleDef[] = [
     icon: "Landmark",
     feature: "finance",
     label: { en: "Finance", bn: "ফাইন্যান্স" },
-    description: "Accounts, income and outflow, VAT and service charge summaries.",
-    tabs: [
-      t("overview", "Overview", "সারসংক্ষেপ"),
-      t("accounts", "Accounts", "অ্যাকাউন্ট"),
-      t("vat", "VAT", "ভ্যাট"),
-    ],
+    description:
+      "Profit and loss by month: income by source, expenses by category, VAT and service charge collected.",
+    tabs: [t("pnl", "Profit & loss", "লাভ-ক্ষতি")],
   },
   {
     id: "expenses",
@@ -243,12 +244,8 @@ export const MODULES: ModuleDef[] = [
     icon: "Receipt",
     feature: "expenses",
     label: { en: "Expenses", bn: "খরচ" },
-    description: "Expenses, payees and categories.",
-    tabs: [
-      t("expenses", "Expenses", "খরচ"),
-      t("payees", "Payees", "প্রাপক"),
-      t("categories", "Categories", "ক্যাটাগরি"),
-    ],
+    description: "Expenses with a receipt photo and a category, paid from a cashbox or the bank.",
+    tabs: [t("expenses", "Expenses", "খরচ"), t("categories", "Categories", "ক্যাটাগরি")],
   },
   {
     id: "billing",

@@ -17,7 +17,12 @@ import { guestDocuments } from "./routes/guest-documents";
 import { health } from "./routes/health";
 import { housekeeping } from "./routes/housekeeping";
 import { housekeepingEvents } from "./routes/housekeeping-events";
+import { expensesRoutes } from "./routes/expenses";
+import { finance } from "./routes/finance";
 import { insights } from "./routes/insights";
+import { inventory } from "./routes/inventory";
+import { meals } from "./routes/meals";
+import { services } from "./routes/services";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
 import { onboarding } from "./routes/onboarding";
@@ -87,6 +92,11 @@ export function createApp() {
     .route("/", restaurantEvents)
     .route("/", restaurantPublic)
     .route("/", insights)
+    .route("/", inventory)
+    .route("/", expensesRoutes)
+    .route("/", services)
+    .route("/", meals)
+    .route("/", finance)
     .route("/", staff)
     .route("/", communication)
     .route("/", guestsChat)

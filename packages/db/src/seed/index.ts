@@ -10,6 +10,7 @@ import { seedDemoBilling, seedPlatformDemo } from "./billing";
 import { seedCashbox } from "./cashbox";
 import { seedCommunication } from "./communication";
 import { DEMO_EXTRA_HOUSEKEEPERS, seedHousekeeping } from "./housekeeping";
+import { seedOperations } from "./operations";
 import { seedRestaurant } from "./restaurant";
 import { seedRoomsAndRates } from "./rooms";
 import { seedStaff } from "./staff";
@@ -136,6 +137,11 @@ export async function seedDemo(db: Db) {
         managerUserId: idOf("restaurant_manager"),
         kitchenUserId: idOf("kitchen"),
         cashierUserId: idOf("cashier"),
+      });
+      await seedOperations(tx, {
+        tenantId: DEMO_TENANT_ID,
+        propertyId: property!.id,
+        managerUserId: idOf("manager"),
       });
       await seedStaff(tx, {
         tenantId: DEMO_TENANT_ID,
