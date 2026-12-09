@@ -14,3 +14,4 @@ export * from "./night-audit/index";
 export * from "./dashboard/index";
 export * from "./staff/index";
 export * from "./billing/index";
+export * from "./communication/index";
