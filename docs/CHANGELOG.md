@@ -2,6 +2,14 @@
 
 All notable changes to Resovia. Newest first.
 
+## SaaS billing & platform admin (2026-12-09)
+
+- Core: `@resovia/core/billing`: placeholder plan prices (launch prices, activation, booking commission, unit limits), quotes with 6-month −10% and 12-month −25%, proration, grace-then-read-only status, MRR summary, feature comparison from entitlements. New permission `billing:read`.
+- Database: migration `0010_billing`: plan price columns, subscription term/units/locked price/pending change, `billing_invoices`, append-only `billing_payments`, `platform_audit_logs`, `impersonation_sessions`, platform-admin `SECURITY DEFINER` functions. Prices are seeded only where still ৳0.
+- API: public `/pricing/plans`; Billing (plan, invoices, change preview, upgrade now with proration, downgrade at renewal, pay); SSLCommerz gateway with server-side validation and a test gateway; 7-day grace then read-only (`402`) for everything but Billing; Platform Admin (MRR, businesses, plan override, mark paid, void, prices, audit, 30-minute read-only support view); daily renewal run.
+- Web: public `/pricing` page (term toggle, room slider, property-type picker, plan cards, total cost, comparison, FAQ), Billing & Subscription tabs, grace/read-only and support-view banners, Platform Admin screens. English and Bangla.
+- Seed: two paid Ultra invoices for Azure Bay; four demo businesses (active, trial, grace, read-only) for the admin screens.
+
 ## Dashboard, night audit & reports (2026-12-09)
 
 - Core: `@resovia/core/night-audit` (business date, audit window, nights to post, no-show rule, one-page daily report in en/bn) and `@resovia/core/reports` (occupancy, ADR, RevPAR, revenue by source, CSV with BOM and formula defusing). New permission `night_audit:run`.

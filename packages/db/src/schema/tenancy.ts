@@ -10,6 +10,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -50,6 +51,17 @@ export const plans = pgTable("plans", {
   pricePerRoomMonthPaisa: integer("price_per_room_month_paisa").notNull().default(0),
   activationFeePaisa: integer("activation_fee_paisa").notNull().default(0),
   bookingCommissionBps: integer("booking_commission_bps").notNull().default(0),
+  // 0010 billing.
+  unit: text("unit").$type<"room" | "outlet">().notNull().default("room"),
+  launchPricePerRoomMonthPaisa: integer("launch_price_per_room_month_paisa"),
+  launchEndsOn: date("launch_ends_on", { mode: "string" }),
+  launchActivationFeePaisa: integer("launch_activation_fee_paisa"),
+  minUnits: integer("min_units").notNull().default(1),
+  maxUnits: integer("max_units"),
+  discount6mBps: integer("discount_6m_bps").notNull().default(1000),
+  discount12mBps: integer("discount_12m_bps").notNull().default(2500),
+  isQuoteOnly: boolean("is_quote_only").notNull().default(false),
+  isPublic: boolean("is_public").notNull().default(true),
   modules: text("modules")
     .array()
     .notNull()
@@ -86,6 +98,17 @@ export const subscriptions = pgTable(
     currentPeriodStart: timestamp("current_period_start", { withTimezone: true }),
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
     trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+    // 0010 billing.
+    termMonths: smallint("term_months").notNull().default(1),
+    billedUnits: integer("billed_units").notNull().default(1),
+    unitPricePaisa: integer("unit_price_paisa"),
+    recurringPaisa: bigint("recurring_paisa", { mode: "number" }).notNull().default(0),
+    activationPaidAt: timestamp("activation_paid_at", { withTimezone: true }),
+    pendingPlanCode: planCode("pending_plan_code").references(() => plans.code),
+    pendingUnits: integer("pending_units"),
+    pendingTermMonths: smallint("pending_term_months"),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    version: integer("version").notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

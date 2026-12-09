@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { featuresFor, type PlanCode } from "@resovia/core";
 import {
+  loadBillingStatus,
   getQrMenu,
   lookupQrTable,
   placeQrOrder,
@@ -31,12 +32,20 @@ const notFound = () =>
   new ApiError(404, "not_found", "This QR code is not valid. Please ask a waiter.");
 
 /** The table behind a token, if its business still has Restaurant & bar on its plan. */
-const resolve = async (token: string): Promise<QrTable> => {
+const resolve = async (token: string, forWrite = false): Promise<QrTable> => {
   const found = await lookupQrTable(token);
   if (!found) throw notFound();
-  const [sub] = await withTenant({ tenantId: found.tenantId }, (tx) =>
-    tx.select().from(schema.subscriptions).limit(1),
+  const { sub, status } = await withTenant({ tenantId: found.tenantId }, (tx) =>
+    loadBillingStatus(tx),
   );
+  // A read-only business (unpaid Resovia bill) takes no new guest orders.
+  if (forWrite && status?.readOnly) {
+    throw new ApiError(
+      423,
+      "ordering_paused",
+      "Ordering from the table is paused right now. Please ask a waiter.",
+    );
+  }
   const features = featuresFor({
     planCode: (sub?.planCode ?? "starter") as PlanCode,
     status: sub?.status ?? "trial",
@@ -128,7 +137,7 @@ restaurantPublic.openapi(
   async (c) => {
     const { token } = c.req.valid("param");
     const input = c.req.valid("json");
-    const found = await resolve(token);
+    const found = await resolve(token, true);
     const order = await run(() =>
       withTenant({ tenantId: found.tenantId }, async (tx) => {
         const placed = await placeQrOrder(tx, found, input);

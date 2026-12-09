@@ -25,6 +25,7 @@ export default defineConfig({
     url: `${baseURL}/api/v1/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { BETTER_AUTH_URL: baseURL, NEXT_PUBLIC_APP_URL: baseURL },
+    // The production build refuses payments without SSLCommerz keys; e2e opts in to the test gateway.
+    env: { BETTER_AUTH_URL: baseURL, NEXT_PUBLIC_APP_URL: baseURL, BILLING_ALLOW_MOCK: "true" },
   },
 });
