@@ -10,7 +10,7 @@ import {
   type CloseCheck,
   type DenominationCount,
 } from "@resovia/core/cashbox";
-import { roleHasPermission, isRoleKey } from "@resovia/core/roles";
+import { roleHasPermission, isRoleKey, type Permission } from "@resovia/core/roles";
 import { randomUUID } from "node:crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Tx } from "../client";
@@ -305,8 +305,16 @@ export const reverseCashboxEntry = async (
 const MAX_PIN_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 
-/** True when the user's role in this tenant may approve a cash variance. */
-export const canApproveCash = async (tx: Tx, userId: string, propertyId: string) => {
+/**
+ * True when the user's role in this tenant may approve: a cash variance by
+ * default, or another sign-off (restaurant voids and discounts) by permission.
+ */
+export const canApproveCash = async (
+  tx: Tx,
+  userId: string,
+  propertyId: string,
+  permission: Permission = "cashbox:approve",
+) => {
   const [m] = await tx
     .select({ roleKey: roles.key, propertyIds: memberships.propertyIds })
     .from(memberships)
@@ -314,7 +322,7 @@ export const canApproveCash = async (tx: Tx, userId: string, propertyId: string)
     .where(and(eq(memberships.userId, userId), eq(memberships.status, "active")));
   if (!m || !isRoleKey(m.roleKey)) return false;
   if (m.propertyIds && !m.propertyIds.includes(propertyId)) return false;
-  return roleHasPermission(m.roleKey, "cashbox:approve");
+  return roleHasPermission(m.roleKey, permission);
 };
 
 export const setApprovalPin = async (tx: Tx, pin: string, actor: CashActor) => {
@@ -336,10 +344,15 @@ export const setApprovalPin = async (tx: Tx, pin: string, actor: CashActor) => {
  */
 export const verifyApprovalPin = async (
   tx: Tx,
-  input: { propertyId: string; approverUserId: string; pin: string },
+  input: { propertyId: string; approverUserId: string; pin: string; permission?: Permission },
 ): Promise<CashboxError | null> => {
-  if (!(await canApproveCash(tx, input.approverUserId, input.propertyId)))
-    return new CashboxError("not_approver", "That person cannot approve cash differences.");
+  if (!(await canApproveCash(tx, input.approverUserId, input.propertyId, input.permission)))
+    return new CashboxError(
+      "not_approver",
+      input.permission && input.permission !== "cashbox:approve"
+        ? "That person cannot approve this."
+        : "That person cannot approve cash differences.",
+    );
   const [row] = await tx
     .select()
     .from(approvalPins)

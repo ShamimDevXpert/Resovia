@@ -152,6 +152,13 @@ export const outlets = pgTable(
     name: text("name").notNull(),
     kind: outletKind("kind").notNull().default("restaurant"),
     isActive: boolean("is_active").notNull().default(true),
+    // 0008 Restaurant & bar: NULL tax rates follow the property.
+    serviceChargeBps: integer("service_charge_bps"),
+    vatBps: integer("vat_bps"),
+    waiterDiscountLimitBps: integer("waiter_discount_limit_bps").notNull().default(1000),
+    qrOrdering: boolean("qr_ordering").notNull().default(true),
+    kdsSound: boolean("kds_sound").notNull().default(true),
+    version: integer("version").notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

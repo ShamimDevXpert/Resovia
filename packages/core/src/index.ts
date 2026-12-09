@@ -7,3 +7,4 @@ export * from "./rates";
 export * from "./bookings";
 export * from "./cashbox";
 export * from "./housekeeping";
+export * from "./restaurant";
