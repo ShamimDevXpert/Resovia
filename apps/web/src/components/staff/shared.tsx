@@ -46,6 +46,8 @@ const REMARK_TONE: Record<Remark["kind"], StatusTone> = {
   half_day: "warning",
   corrected: "info",
   correction_pending: "accent",
+  self_check_in: "info",
+  outside_fence: "danger",
 };
 
 export function RemarkChips({ remarks }: { remarks: Remark[] }) {

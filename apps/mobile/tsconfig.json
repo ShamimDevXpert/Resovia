@@ -1,0 +1,9 @@
+{
+  "extends": "@resovia/tsconfig/react-library.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts", "app.config.ts", "expo-env.d.ts"]
+}

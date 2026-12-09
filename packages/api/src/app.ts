@@ -24,7 +24,9 @@ import { inventory } from "./routes/inventory";
 import { meals } from "./routes/meals";
 import { services } from "./routes/services";
 import { invites } from "./routes/invites";
+import { marketplace, marketplaceCron, marketplaceGateway } from "./routes/marketplace";
 import { me } from "./routes/me";
+import { mobile, pushCron } from "./routes/mobile";
 import { onboarding } from "./routes/onboarding";
 import { rates } from "./routes/rates";
 import { restaurant } from "./routes/restaurant";
@@ -98,11 +100,16 @@ export function createApp() {
     .route("/", meals)
     .route("/", finance)
     .route("/", staff)
+    .route("/", mobile)
+    .route("/", pushCron)
     .route("/", communication)
     .route("/", guestsChat)
     .route("/", website)
     .route("/", publicSiteRoutes)
     .route("/", messagesCron)
+    .route("/", marketplace)
+    .route("/", marketplaceGateway)
+    .route("/", marketplaceCron)
     .route("/", billing)
     .route("/", billingGateway)
     .route("/", admin)

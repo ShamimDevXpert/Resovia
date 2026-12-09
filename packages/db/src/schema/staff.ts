@@ -8,10 +8,12 @@ import type {
   SalaryBasis,
   StaffStatus,
 } from "@resovia/core/staff";
+import type { OutsideFenceRule } from "@resovia/core/mobile";
 import {
   bigint,
   boolean,
   date,
+  doublePrecision,
   integer,
   jsonb,
   pgTable,
@@ -28,6 +30,21 @@ import { properties, tenants } from "./tenancy";
  * Team & HR (migration 0011). The SQL file adds the CHECKs, the leave overlap
  * exclusion, composite FKs, RLS and grants.
  */
+
+/** Where the phone was at a self check-in or check-out. */
+export type AttendanceLocation = {
+  lat: number;
+  lng: number;
+  accuracyM: number | null;
+  /** Metres from the property fence centre; null without a fence. */
+  distanceM: number | null;
+  /** null: no fence set. */
+  inside: boolean | null;
+  /** The phone's clock when the button was pressed. */
+  deviceAt: string;
+  /** Sent later from the offline queue. */
+  queued: boolean;
+} | null;
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
@@ -47,6 +64,13 @@ export const hrSettings = pgTable(
     tenantId: tenantId(),
     propertyId: propertyId(),
     mode: text("mode").$type<HrMode>().notNull().default("easy"),
+    /** Staff may check themselves in from the Resovia Staff app (0014). */
+    selfCheckIn: boolean("self_check_in").notNull().default(true),
+    fenceLat: doublePrecision("fence_lat"),
+    fenceLng: doublePrecision("fence_lng"),
+    fenceRadiusM: integer("fence_radius_m").notNull().default(200),
+    outsideFence: text("outside_fence").$type<OutsideFenceRule>().notNull().default("flag"),
+    requireLocation: boolean("require_location").notNull().default(true),
     updatedBy: text("updated_by"),
     updatedAt: updatedAt(),
   },
@@ -152,6 +176,9 @@ export const attendanceRecords = pgTable(
     note: text("note"),
     corrected: boolean("corrected").notNull().default(false),
     markedBy: text("marked_by"),
+    /** Self check-in from the app (0014): where the phone was. */
+    checkInLocation: jsonb("check_in_location").$type<AttendanceLocation>(),
+    checkOutLocation: jsonb("check_out_location").$type<AttendanceLocation>(),
     version: integer("version").notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

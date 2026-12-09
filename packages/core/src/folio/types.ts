@@ -25,7 +25,16 @@ export const ROOM_BILL_KINDS: ReadonlySet<FolioLineKind> = new Set([
   "discount",
 ]);
 
-export type PaymentMethod = "cash" | "card" | "bkash" | "nagad" | "rocket" | "bank" | "other";
+export type PaymentMethod =
+  | "cash"
+  | "card"
+  | "bkash"
+  | "nagad"
+  | "rocket"
+  | "bank"
+  | "other"
+  /** Paid by the guest through the marketplace gateway (0015). */
+  | "online";
 
 /** Methods offered at the desk. `rocket` and `other` stay valid for older rows. */
 export const DESK_PAYMENT_METHODS: readonly PaymentMethod[] = [

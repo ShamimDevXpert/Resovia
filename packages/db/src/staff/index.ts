@@ -6,3 +6,4 @@ export * from "./attendance";
 export * from "./schedule";
 export * from "./leave";
 export * from "./payroll";
+export * from "./self";

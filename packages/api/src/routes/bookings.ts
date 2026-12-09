@@ -42,8 +42,19 @@ const BOOKING_SOURCES = [
   "ota",
   "agent",
   "corporate",
+  // 0015: made by guests on the marketplace; staff cannot create these by hand.
+  "marketplace",
 ] as const;
-const PAYMENT_METHODS = ["cash", "card", "bkash", "nagad", "rocket", "bank", "other"] as const;
+const PAYMENT_METHODS = [
+  "cash",
+  "card",
+  "bkash",
+  "nagad",
+  "rocket",
+  "bank",
+  "other",
+  "online",
+] as const;
 const CHIP_TONES = [
   "booked",
   "in_house",
@@ -181,7 +192,7 @@ const GuestInput = z.object({
 const CreateBooking = z
   .object({
     guest: z.union([z.object({ id: z.uuid() }), GuestInput]),
-    source: Source,
+    source: Source.exclude(["marketplace"]),
     status: z.enum(["tentative", "confirmed", "checked_in"]).optional(),
     adults: z.number().int().min(1).max(50).optional(),
     children: z.number().int().min(0).max(50).optional(),
@@ -203,7 +214,11 @@ const CreateBooking = z
     promoCode: z.string().trim().max(32).nullish(),
     depositDue: Paisa.min(0).optional(),
     deposit: z
-      .object({ amount: Paisa.min(1), method: Method, reference: z.string().max(100).nullish() })
+      .object({
+        amount: Paisa.min(1),
+        method: Method.exclude(["online"]),
+        reference: z.string().max(100).nullish(),
+      })
       .nullish(),
   })
   .openapi("CreateBooking");
@@ -633,7 +648,7 @@ bookings.openapi(
         z
           .object({
             amount: Paisa.refine((v) => v > 0, "Enter an amount. Refund from the payment instead."),
-            method: Method,
+            method: Method.exclude(["online"]),
             reference: z.string().max(100).nullish(),
             isDeposit: z.boolean().optional(),
           })

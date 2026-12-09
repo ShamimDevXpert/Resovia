@@ -1,5 +1,7 @@
 import { findDueAudits, getAuditStatus, getDb, NightAuditError, withTenant } from "@resovia/db";
 import { Inngest, NonRetriableError } from "inngest";
+import { deliverAllPendingPush } from "../lib/push";
+import { releaseExpiredHolds } from "../routes/marketplace";
 import { deliverAll } from "./messages";
 import { emailDailyReport, performNightAudit } from "./night-audit";
 
@@ -89,6 +91,15 @@ export const nightAudit = inngest.createFunction(
 );
 
 /**
+ * Every minute: deliver push notifications the request that queued them did
+ * not get out (provider down, function cut short), up to 5 attempts each.
+ */
+export const pushSender = inngest.createFunction(
+  { id: "push-sender", name: "Push notifications", triggers: [{ cron: "* * * * *" }] },
+  async ({ step }) => step.run("deliver-pending", () => deliverAllPendingPush()),
+);
+
+/**
  * Every 5 minutes: queue guest messages that are due (confirmation, pre-arrival,
  * thank-you, review request) and send everything queued through the drivers.
  */
@@ -97,4 +108,20 @@ export const guestMessages = inngest.createFunction(
   async ({ step }) => step.run("deliver", () => deliverAll()),
 );
 
-export const functions = [nightAuditScheduler, nightAudit, guestMessages];
+/** Every 5 minutes: release marketplace bookings whose 30-minute payment hold ran out. */
+export const marketplaceHolds = inngest.createFunction(
+  {
+    id: "marketplace-holds",
+    name: "Marketplace payment holds",
+    triggers: [{ cron: "*/5 * * * *" }],
+  },
+  async ({ step }) => step.run("release", () => releaseExpiredHolds()),
+);
+
+export const functions = [
+  nightAuditScheduler,
+  nightAudit,
+  pushSender,
+  guestMessages,
+  marketplaceHolds,
+];

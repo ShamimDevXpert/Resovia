@@ -495,6 +495,12 @@ export const createOnlineBooking = async (
   ref: { tenantId: string; propertyId: string },
   input: OnlineBookingInput,
   now = new Date(),
+  /** The marketplace books as source "marketplace", tentative until paid. */
+  opts: {
+    source?: "website" | "marketplace";
+    status?: "confirmed" | "tentative";
+    actorId?: string;
+  } = {},
 ) => {
   const site = await publicSite(tx, ref.propertyId);
   const p = await loadProperty(tx, ref.propertyId);
@@ -547,8 +553,8 @@ export const createOnlineBooking = async (
                 ? { language: input.guest.language }
                 : {}) as never,
             },
-        source: "website",
-        status: "confirmed",
+        source: opts.source ?? "website",
+        status: opts.status ?? "confirmed",
         notes: input.notes?.trim().slice(0, 500) || null,
         promoCode: input.promoCode?.trim() || null,
         rooms: input.rooms.map((r) => ({
@@ -560,7 +566,7 @@ export const createOnlineBooking = async (
           children: r.children,
         })),
       },
-      { tenantId: ref.tenantId, userId: WEBSITE_ACTOR, now },
+      { tenantId: ref.tenantId, userId: opts.actorId ?? WEBSITE_ACTOR, now },
     );
     const portalToken = await ensurePortalToken(tx, ref.tenantId, ref.propertyId, created.id);
     return { ...created, portalToken, payAtProperty: true };

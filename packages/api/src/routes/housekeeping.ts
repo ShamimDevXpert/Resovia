@@ -31,11 +31,15 @@ import {
   setTaskItem,
   startTask,
   updateChecklistTemplate,
+  enqueuePush,
+  hkTaskPushTargets,
   type HkActor,
+  type Tx,
 } from "@resovia/db";
 import type { Context } from "hono";
 import { ApiError } from "../lib/errors";
 import { moduleGuard } from "../lib/module-guard";
+import { deliverPushSoon } from "../lib/push";
 import type { AppEnv } from "../types";
 import { errorResponses } from "./schemas";
 
@@ -292,6 +296,14 @@ const actorOf = (c: Context<AppEnv>): HkActor => {
   };
 };
 
+/** Queue push notifications for the housekeeper, in the change's transaction. */
+const notify = async (
+  tx: Tx,
+  actor: HkActor,
+  before: Parameters<typeof hkTaskPushTargets>[2],
+  after: Parameters<typeof hkTaskPushTargets>[3],
+) => enqueuePush(tx, actor.tenantId, await hkTaskPushTargets(tx, actor.userId, before, after));
+
 const transition = (r: {
   after: { id: string; status: (typeof HK_TASK_STATUSES)[number]; version: number };
 }) => ({
@@ -397,17 +409,20 @@ housekeeping.openapi(
       );
     }
     const task = await run(() =>
-      c.var.tx((tx) =>
-        createTask(tx, actor, {
+      c.var.tx(async (tx) => {
+        const created = await createTask(tx, actor, {
           propertyId,
           roomId: input.roomId,
           type: input.type,
           source: "manual",
           assignedTo: input.assignedTo ?? null,
           note: input.note ?? null,
-        }),
-      ),
+        });
+        await notify(tx, actor, null, created);
+        return created;
+      }),
     );
+    deliverPushSoon(actor.tenantId);
     c.set("audit", {
       action: "housekeeping.task_create",
       entity: "hk_task",
@@ -453,9 +468,15 @@ housekeeping.openapi(
   async (c) => {
     const { propertyId, taskId } = c.req.valid("param");
     const input = c.req.valid("json") as z.infer<typeof AssignBody>;
+    const actor = actorOf(c);
     const res = await run(() =>
-      c.var.tx((tx) => assignTask(tx, actorOf(c), { propertyId, taskId, ...input })),
+      c.var.tx(async (tx) => {
+        const r = await assignTask(tx, actor, { propertyId, taskId, ...input });
+        await notify(tx, actor, r.before, r.after);
+        return r;
+      }),
     );
+    deliverPushSoon(actor.tenantId);
     c.set("audit", {
       action: "housekeeping.task_assign",
       entity: "hk_task",
@@ -531,9 +552,15 @@ housekeeping.openapi(
   async (c) => {
     const { propertyId, taskId } = c.req.valid("param");
     const input = c.req.valid("json") as z.infer<typeof InspectBody>;
+    const actor = actorOf(c);
     const res = await run(() =>
-      c.var.tx((tx) => inspectTask(tx, actorOf(c), { propertyId, taskId, ...input })),
+      c.var.tx(async (tx) => {
+        const r = await inspectTask(tx, actor, { propertyId, taskId, ...input });
+        await notify(tx, actor, r.before, r.after);
+        return r;
+      }),
     );
+    deliverPushSoon(actor.tenantId);
     c.set("audit", {
       action: `housekeeping.inspection_${input.result}`,
       entity: "hk_task",
