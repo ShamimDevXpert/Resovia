@@ -11,6 +11,8 @@ export type ObjectStorage = {
   presignGet: (key: string, expiresIn: number) => Promise<string>;
   /** Size in bytes and content type, or null when the object is missing. */
   head: (key: string) => Promise<{ size: number; contentType: string | null } | null>;
+  /** Server-side upload (Resovia AI stores the receipt photo it read). */
+  put?: (key: string, body: Uint8Array, contentType: string) => Promise<void>;
 };
 
 export const UPLOAD_URL_TTL_SECONDS = 300;
@@ -49,6 +51,14 @@ const createR2Storage = (env: {
   return {
     presignPut: (key, contentType, expiresIn) => presign("PUT", key, expiresIn, contentType),
     presignGet: (key, expiresIn) => presign("GET", key, expiresIn),
+    put: async (key, body, contentType) => {
+      const res = await client.fetch(urlFor(key), {
+        method: "PUT",
+        headers: { "content-type": contentType },
+        body: Buffer.from(body),
+      });
+      if (!res.ok) throw new Error(`R2 PUT failed with ${res.status}`);
+    },
     head: async (key) => {
       const res = await client.fetch(urlFor(key), { method: "HEAD" });
       if (res.status === 404) return null;
@@ -67,6 +77,16 @@ let override: ObjectStorage | null = null;
 export const setObjectStorage = (storage: ObjectStorage | null) => {
   override = storage;
 };
+
+/** True when R2 keys are set (or a test store is in place). */
+export const storageConfigured = () =>
+  Boolean(
+    override ||
+    (process.env.R2_ACCOUNT_ID &&
+      process.env.R2_ACCESS_KEY_ID &&
+      process.env.R2_SECRET_ACCESS_KEY &&
+      process.env.R2_PRIVATE_BUCKET),
+  );
 
 export const getObjectStorage = (): ObjectStorage => {
   if (override) return override;
