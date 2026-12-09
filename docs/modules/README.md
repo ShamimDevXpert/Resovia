@@ -30,7 +30,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Shipped     |
 | Reports & online | Communication Center (Delivery log, Templates, Automations)                                      | `/communication` | Business                  | Shipped     |
 | Reports & online | Website Management (Design, Homepage, Rooms & offers, Domain, Marketplace)                       | `/website`       | Starter                   | Shipped     |
-| Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Placeholder |
+| Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Shipped     |
 | Platform         | Settings                                                                                         | `/settings`      | Starter                   | Placeholder |
-| Platform         | Help & Docs                                                                                      | `/help`          | Starter                   | Placeholder |
+| Platform         | Help & Docs                                                                                      | `/help`          | Starter                   | Shipped     |
 | Platform         | Platform Admin                                                                                   | `/admin`         | Super-admin only          | Shipped     |

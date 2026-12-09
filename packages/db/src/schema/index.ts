@@ -13,3 +13,4 @@ export * from "./billing";
 export * from "./mobile";
 export * from "./communication";
 export * from "./marketplace";
+export * from "./ai";
