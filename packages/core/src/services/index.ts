@@ -74,9 +74,34 @@ export const DEFAULT_SERVICES: readonly {
   unit: ServiceUnit;
   pricePaisa: number;
 }[] = [
-  { kind: "laundry", name: { en: "Wash & iron (per piece)", bn: "ধোয়া ও ইস্ত্রি (প্রতি পিস)" }, unit: "item", pricePaisa: 8_000 },
-  { kind: "laundry", name: { en: "Dry cleaning (per piece)", bn: "ড্রাই ক্লিনিং (প্রতি পিস)" }, unit: "item", pricePaisa: 25_000 },
-  { kind: "transport", name: { en: "Airport pick-up", bn: "এয়ারপোর্ট পিক-আপ" }, unit: "trip", pricePaisa: 250_000 },
-  { kind: "tour", name: { en: "City tour (half day)", bn: "শহর ভ্রমণ (আধা দিন)" }, unit: "person", pricePaisa: 150_000 },
-  { kind: "spa", name: { en: "Full body massage (60 min)", bn: "ফুল বডি ম্যাসাজ (৬০ মিনিট)" }, unit: "session", pricePaisa: 350_000 },
+  {
+    kind: "laundry",
+    name: { en: "Wash & iron (per piece)", bn: "ধোয়া ও ইস্ত্রি (প্রতি পিস)" },
+    unit: "item",
+    pricePaisa: 8_000,
+  },
+  {
+    kind: "laundry",
+    name: { en: "Dry cleaning (per piece)", bn: "ড্রাই ক্লিনিং (প্রতি পিস)" },
+    unit: "item",
+    pricePaisa: 25_000,
+  },
+  {
+    kind: "transport",
+    name: { en: "Airport pick-up", bn: "এয়ারপোর্ট পিক-আপ" },
+    unit: "trip",
+    pricePaisa: 250_000,
+  },
+  {
+    kind: "tour",
+    name: { en: "City tour (half day)", bn: "শহর ভ্রমণ (আধা দিন)" },
+    unit: "person",
+    pricePaisa: 150_000,
+  },
+  {
+    kind: "spa",
+    name: { en: "Full body massage (60 min)", bn: "ফুল বডি ম্যাসাজ (৬০ মিনিট)" },
+    unit: "session",
+    pricePaisa: 350_000,
+  },
 ];

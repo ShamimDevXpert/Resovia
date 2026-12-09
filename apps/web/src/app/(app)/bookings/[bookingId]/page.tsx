@@ -53,15 +53,15 @@ export default async function BookingDetailPage({
         <>
           {mealCard}
           {folio.status === 200 ? (
-          <FrontDeskPanel
-            propertyId={property.id}
-            detail={data}
-            folio={folio.data}
-            rooms={rooms.status === 200 ? rooms.data : []}
-            canWrite={canWrite}
-            timeZone={property.timezone}
-            walkIn={walkIn === "1"}
-          />
+            <FrontDeskPanel
+              propertyId={property.id}
+              detail={data}
+              folio={folio.data}
+              rooms={rooms.status === 200 ? rooms.data : []}
+              canWrite={canWrite}
+              timeZone={property.timezone}
+              walkIn={walkIn === "1"}
+            />
           ) : null}
         </>
       }

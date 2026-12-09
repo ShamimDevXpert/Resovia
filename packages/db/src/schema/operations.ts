@@ -31,7 +31,12 @@ const propertyId = () =>
     .notNull()
     .references(() => properties.id, { onDelete: "cascade" });
 
-export const stockMoveKind = pgEnum("stock_move_kind", ["opening", "purchase", "issue", "adjustment"]);
+export const stockMoveKind = pgEnum("stock_move_kind", [
+  "opening",
+  "purchase",
+  "issue",
+  "adjustment",
+]);
 export const poStatus = pgEnum("po_status", [
   "draft",
   "ordered",

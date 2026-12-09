@@ -16,7 +16,14 @@ import { bookingRooms, bookings, guests } from "../schema/bookings";
 import { folioLines } from "../schema/folios";
 import { bookingMealCharges, mealPlans } from "../schema/operations";
 import { rooms } from "../schema/rooms";
-import { asOpsError, checkVersion, constraintOf, OpsError, propertyDay, type OpsActor } from "./common";
+import {
+  asOpsError,
+  checkVersion,
+  constraintOf,
+  OpsError,
+  propertyDay,
+  type OpsActor,
+} from "./common";
 
 /* ---------- plans ---------- */
 
@@ -254,7 +261,12 @@ export const mealChargePending = async (tx: Tx, bookingId: string) =>
 export const setBookingMealPlan = async (
   tx: Tx,
   actor: OpsActor,
-  input: { propertyId: string; bookingId: string; mealPlanId: string | null; expectedVersion?: number },
+  input: {
+    propertyId: string;
+    bookingId: string;
+    mealPlanId: string | null;
+    expectedVersion?: number;
+  },
 ) => {
   const [booking] = await tx
     .select()
@@ -334,7 +346,12 @@ export const setBookingMealPlan = async (
     .select({ version: bookings.version })
     .from(bookings)
     .where(eq(bookings.id, booking.id));
-  return { bookingId: booking.id, mealPlanId: input.mealPlanId, postedPaisa, version: after!.version };
+  return {
+    bookingId: booking.id,
+    mealPlanId: input.mealPlanId,
+    postedPaisa,
+    version: after!.version,
+  };
 };
 
 /* ---------- kitchen count ---------- */
@@ -377,13 +394,14 @@ const loadStays = async (tx: Tx, propertyId: string, from: string, to: string) =
         .where(inArray(bookingRooms.bookingId, ids))
     : [];
   const roomsOf = new Map<string, string[]>();
-  for (const r of roomRows) roomsOf.set(r.bookingId, [...(roomsOf.get(r.bookingId) ?? []), r.number]);
-  return rows.map(
-    (r): MealStay => ({
-      ...r,
-      rooms: (roomsOf.get(r.bookingId) ?? []).sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
-    }),
-  );
+  for (const r of roomRows)
+    roomsOf.set(r.bookingId, [...(roomsOf.get(r.bookingId) ?? []), r.number]);
+  return rows.map((r): MealStay => ({
+    ...r,
+    rooms: (roomsOf.get(r.bookingId) ?? []).sort((a, b) =>
+      a.localeCompare(b, "en", { numeric: true }),
+    ),
+  }));
 };
 
 /**

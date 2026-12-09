@@ -151,7 +151,13 @@ export const signedQty = (kind: MoveKind, qtyMilli: number): number => {
 
 /* ---------- purchase orders ---------- */
 
-export const PO_STATUSES = ["draft", "ordered", "partially_received", "received", "cancelled"] as const;
+export const PO_STATUSES = [
+  "draft",
+  "ordered",
+  "partially_received",
+  "received",
+  "cancelled",
+] as const;
 export type PoStatus = (typeof PO_STATUSES)[number];
 
 export const PO_STATUS_LABELS: Record<PoStatus, Label> = {
@@ -194,6 +200,7 @@ export const payState = (owedPaisa: number, paidPaisa: number): PayState => {
 /** PO-0001, PO-0002 … */
 export const poCode = (n: number) => `PO-${String(n).padStart(4, "0")}`;
 
-export const isStockUnit = (v: string): v is StockUnit => (STOCK_UNITS as readonly string[]).includes(v);
+export const isStockUnit = (v: string): v is StockUnit =>
+  (STOCK_UNITS as readonly string[]).includes(v);
 export const isDepartment = (v: string): v is Department =>
   (DEPARTMENTS as readonly string[]).includes(v);

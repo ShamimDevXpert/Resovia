@@ -65,7 +65,15 @@ export function PriceListScreen({
           <span>
             <Money paisa={row.original.pricePaisa} className="font-medium" />
             <span className="text-xs text-muted-foreground">
-              {" "}/ {lbl(SERVICE_UNIT_LABELS[row.original.unit as ServiceUnit] ?? { en: row.original.unit, bn: row.original.unit }, locale)}
+              {" "}
+              /{" "}
+              {lbl(
+                SERVICE_UNIT_LABELS[row.original.unit as ServiceUnit] ?? {
+                  en: row.original.unit,
+                  bn: row.original.unit,
+                },
+                locale,
+              )}
             </span>
           </span>
         ),
@@ -75,7 +83,10 @@ export function PriceListScreen({
         header: t("services.taxes"),
         cell: ({ row }) => (
           <span className="text-sm text-muted-foreground">
-            {[row.original.serviceCharge && t("services.serviceCharge"), row.original.vat && t("services.vat")]
+            {[
+              row.original.serviceCharge && t("services.serviceCharge"),
+              row.original.vat && t("services.vat"),
+            ]
               .filter(Boolean)
               .join(" + ") || t("forms.none")}
           </span>
@@ -181,7 +192,12 @@ export function PriceListScreen({
             </NativeSelect>
           </Field>
           <Field label={t("services.unitPrice")}>
-            <Input name="price" inputMode="decimal" required defaultValue={takaInput(current?.pricePaisa)} />
+            <Input
+              name="price"
+              inputMode="decimal"
+              required
+              defaultValue={takaInput(current?.pricePaisa)}
+            />
           </Field>
           <Field label={t("services.per")}>
             <NativeSelect name="unit" defaultValue={current?.unit ?? "item"}>
@@ -195,7 +211,11 @@ export function PriceListScreen({
         </div>
         <div className="flex flex-wrap gap-4 text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="serviceCharge" defaultChecked={current?.serviceCharge ?? true} />
+            <input
+              type="checkbox"
+              name="serviceCharge"
+              defaultChecked={current?.serviceCharge ?? true}
+            />
             {t("services.serviceCharge")}
           </label>
           <label className="flex items-center gap-2">

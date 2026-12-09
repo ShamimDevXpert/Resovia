@@ -70,12 +70,18 @@ export function BookingMealPlanCard({
                 </option>
               ))}
             </NativeSelect>
-            <Button size="sm" onClick={save} disabled={pending || choice === (booking.mealPlanId ?? "")}>
+            <Button
+              size="sm"
+              onClick={save}
+              disabled={pending || choice === (booking.mealPlanId ?? "")}
+            >
               {pending ? t("forms.saving") : t("forms.save")}
             </Button>
           </div>
         ) : (
-          <div className="font-medium">{current ? `${current.code} · ${named(current, locale)}` : t("meals.noPlan")}</div>
+          <div className="font-medium">
+            {current ? `${current.code} · ${named(current, locale)}` : t("meals.noPlan")}
+          </div>
         )}
         {(() => {
           const shown = plans.find((p) => p.id === choice);

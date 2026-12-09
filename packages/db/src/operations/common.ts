@@ -38,9 +38,13 @@ export type OpsActor = { tenantId: string; userId: string; now?: Date };
 
 export const checkVersion = (row: { version: number }, expected?: number | null) => {
   if (expected != null && expected !== row.version)
-    throw new OpsError("stale_version", "Someone else changed this just now. Refresh and try again.", {
-      version: row.version,
-    });
+    throw new OpsError(
+      "stale_version",
+      "Someone else changed this just now. Refresh and try again.",
+      {
+        version: row.version,
+      },
+    );
 };
 
 /** Next number for a document kind at the property, serialised by the counter row lock. */
@@ -108,7 +112,7 @@ export const asOpsError = (err: unknown): never => {
 
 /** Walks drizzle's error causes for a Postgres constraint name. */
 export const constraintOf = (err: unknown): string | undefined => {
-  for (let e = err as { constraint?: string; cause?: unknown } | undefined; e; ) {
+  for (let e = err as { constraint?: string; cause?: unknown } | undefined; e;) {
     if (typeof e.constraint === "string") return e.constraint;
     e = e.cause as typeof e;
   }

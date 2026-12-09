@@ -33,9 +33,30 @@ describe("inventory quantities and cost", () => {
   it("values stock and moves the weighted average on receipts only", () => {
     expect(moveValue(1500, 12_000)).toBe(18_000);
     expect(moveValue(333, 100)).toBe(33);
-    expect(averageCostAfterReceipt({ onHandMilli: 37_500, avgCostPaisa: 7_000, inMilli: 25_000, unitCostPaisa: 7_600 })).toBe(7_240);
-    expect(averageCostAfterReceipt({ onHandMilli: 0, avgCostPaisa: 7_000, inMilli: 1_000, unitCostPaisa: 9_000 })).toBe(9_000);
-    expect(averageCostAfterReceipt({ onHandMilli: 5_000, avgCostPaisa: 7_000, inMilli: 0, unitCostPaisa: 9_000 })).toBe(7_000);
+    expect(
+      averageCostAfterReceipt({
+        onHandMilli: 37_500,
+        avgCostPaisa: 7_000,
+        inMilli: 25_000,
+        unitCostPaisa: 7_600,
+      }),
+    ).toBe(7_240);
+    expect(
+      averageCostAfterReceipt({
+        onHandMilli: 0,
+        avgCostPaisa: 7_000,
+        inMilli: 1_000,
+        unitCostPaisa: 9_000,
+      }),
+    ).toBe(9_000);
+    expect(
+      averageCostAfterReceipt({
+        onHandMilli: 5_000,
+        avgCostPaisa: 7_000,
+        inMilli: 0,
+        unitCostPaisa: 9_000,
+      }),
+    ).toBe(7_000);
   });
 
   it("flags low and out of stock and suggests a reorder", () => {
@@ -51,7 +72,11 @@ describe("inventory quantities and cost", () => {
     expect(signedQty("issue", 500)).toBe(-500);
     expect(signedQty("purchase", 500)).toBe(500);
     expect(signedQty("adjustment", -500)).toBe(-500);
-    const line = (q: number, r: number) => ({ quantityMilli: q, receivedMilli: r, unitCostPaisa: 100 });
+    const line = (q: number, r: number) => ({
+      quantityMilli: q,
+      receivedMilli: r,
+      unitCostPaisa: 100,
+    });
     expect(poStatusAfterReceipt([line(10, 0), line(5, 0)])).toBe("ordered");
     expect(poStatusAfterReceipt([line(10, 4), line(5, 0)])).toBe("partially_received");
     expect(poStatusAfterReceipt([line(10, 10), line(5, 5)])).toBe("received");
@@ -76,21 +101,36 @@ describe("expenses", () => {
 
   it("voids cash only while the drawer day is open", () => {
     expect(voidRefusal({ status: "posted", paidFrom: "cashbox", sessionOpen: true })).toBeNull();
-    expect(voidRefusal({ status: "posted", paidFrom: "cashbox", sessionOpen: false })).toBe("session_closed");
+    expect(voidRefusal({ status: "posted", paidFrom: "cashbox", sessionOpen: false })).toBe(
+      "session_closed",
+    );
     expect(voidRefusal({ status: "posted", paidFrom: "bank", sessionOpen: null })).toBeNull();
-    expect(voidRefusal({ status: "void", paidFrom: "bank", sessionOpen: null })).toBe("already_void");
+    expect(voidRefusal({ status: "void", paidFrom: "bank", sessionOpen: null })).toBe(
+      "already_void",
+    );
   });
 });
 
 describe("services", () => {
   it("prices a sale like a folio line: service charge, then VAT on net + SC", () => {
     expect(
-      priceServiceSale({ unitPricePaisa: 8_000, quantity: 3, serviceCharge: true, vat: true }, { serviceChargeBps: 1000, vatBps: 1500 }),
+      priceServiceSale(
+        { unitPricePaisa: 8_000, quantity: 3, serviceCharge: true, vat: true },
+        { serviceChargeBps: 1000, vatBps: 1500 },
+      ),
     ).toEqual({ amount: 24_000, serviceCharge: 2_400, vat: 3_960, total: 30_360 });
     expect(
-      priceServiceSale({ unitPricePaisa: 250_000, quantity: 1, serviceCharge: false, vat: true }, { serviceChargeBps: 1000, vatBps: 1500 }),
+      priceServiceSale(
+        { unitPricePaisa: 250_000, quantity: 1, serviceCharge: false, vat: true },
+        { serviceChargeBps: 1000, vatBps: 1500 },
+      ),
     ).toEqual({ amount: 250_000, serviceCharge: 0, vat: 37_500, total: 287_500 });
-    expect(() => priceServiceSale({ unitPricePaisa: 1, quantity: 0, serviceCharge: true, vat: true }, { serviceChargeBps: 0, vatBps: 0 })).toThrow();
+    expect(() =>
+      priceServiceSale(
+        { unitPricePaisa: 1, quantity: 0, serviceCharge: true, vat: true },
+        { serviceChargeBps: 0, vatBps: 0 },
+      ),
+    ).toThrow();
     expect(serviceLineDescription("Shirt wash", 3, "SV-0001")).toBe("Shirt wash ×3 · SV-0001");
   });
 });
@@ -107,7 +147,10 @@ describe("meals", () => {
   });
 
   it("counts covers by meal and plan, ignoring cancelled stays", () => {
-    const base: Omit<MealStay, "bookingId" | "code" | "planCode" | "breakfast" | "lunch" | "dinner" | "status"> = {
+    const base: Omit<
+      MealStay,
+      "bookingId" | "code" | "planCode" | "breakfast" | "lunch" | "dinner" | "status"
+    > = {
       guestName: "G",
       rooms: ["101"],
       ...stay,
@@ -115,9 +158,39 @@ describe("meals", () => {
       children: 1,
     };
     const stays: MealStay[] = [
-      { ...base, bookingId: "a", code: "BK-1", planCode: "CP", breakfast: true, lunch: false, dinner: false, status: "checked_in" },
-      { ...base, bookingId: "b", code: "BK-2", planCode: "AP", breakfast: true, lunch: true, dinner: true, status: "confirmed", adults: 1, children: 0, rooms: ["102"] },
-      { ...base, bookingId: "c", code: "BK-3", planCode: "AP", breakfast: true, lunch: true, dinner: true, status: "cancelled" },
+      {
+        ...base,
+        bookingId: "a",
+        code: "BK-1",
+        planCode: "CP",
+        breakfast: true,
+        lunch: false,
+        dinner: false,
+        status: "checked_in",
+      },
+      {
+        ...base,
+        bookingId: "b",
+        code: "BK-2",
+        planCode: "AP",
+        breakfast: true,
+        lunch: true,
+        dinner: true,
+        status: "confirmed",
+        adults: 1,
+        children: 0,
+        rooms: ["102"],
+      },
+      {
+        ...base,
+        bookingId: "c",
+        code: "BK-3",
+        planCode: "AP",
+        breakfast: true,
+        lunch: true,
+        dinner: true,
+        status: "cancelled",
+      },
     ];
     const [breakfast, lunch, dinner] = mealCounts(stays, "2026-12-11");
     expect(breakfast).toMatchObject({ total: 4, adults: 3, children: 1, byPlan: { CP: 3, AP: 1 } });
@@ -127,8 +200,19 @@ describe("meals", () => {
   });
 
   it("charges nights × (adults × adult price + children × child price)", () => {
-    expect(mealPlanCharge({ ...stay, adults: 2, children: 1, priceAdultPaisa: 50_000, priceChildPaisa: 25_000 })).toEqual({ nights: 2, amount: 250_000 });
-    expect(mealPlanCharge({ ...stay, adults: 2, children: 0, priceAdultPaisa: 0, priceChildPaisa: 0 }).amount).toBe(0);
+    expect(
+      mealPlanCharge({
+        ...stay,
+        adults: 2,
+        children: 1,
+        priceAdultPaisa: 50_000,
+        priceChildPaisa: 25_000,
+      }),
+    ).toEqual({ nights: 2, amount: 250_000 });
+    expect(
+      mealPlanCharge({ ...stay, adults: 2, children: 0, priceAdultPaisa: 0, priceChildPaisa: 0 })
+        .amount,
+    ).toBe(0);
   });
 });
 
@@ -159,6 +243,12 @@ describe("profit and loss", () => {
     expect(p.vat.total).toBe(280_500);
     const csv = pnlCsvRows(p, "en");
     expect(csv[0]).toEqual(["Line", "Jan 2026", "Feb 2026", "Mar 2026", "Total"]);
-    expect(csv.find((r) => r[0] === "Net profit")).toEqual(["Net profit", "9000.00", "-1500.00", "0.00", "7500.00"]);
+    expect(csv.find((r) => r[0] === "Net profit")).toEqual([
+      "Net profit",
+      "9000.00",
+      "-1500.00",
+      "0.00",
+      "7500.00",
+    ]);
   });
 });

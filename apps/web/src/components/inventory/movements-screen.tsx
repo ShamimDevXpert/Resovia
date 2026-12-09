@@ -30,7 +30,13 @@ import { useLocale, useT } from "@/i18n/client";
 import { lbl, Money, named, Pager, ReasonDialog, useFilters, useWrite } from "../ops/kit";
 import type { StockMove, StockMoves } from "../ops/types";
 
-export type MoveQuery = { kind?: string; department?: string; from?: string; to?: string; itemId?: string };
+export type MoveQuery = {
+  kind?: string;
+  department?: string;
+  from?: string;
+  to?: string;
+  itemId?: string;
+};
 
 const KIND_TONE: Record<MoveKind, StatusTone> = {
   opening: "neutral",
@@ -94,9 +100,14 @@ export function MovementsScreen({
         header: t("inventory.qty"),
         cell: ({ row }) => {
           const m = row.original;
-          const u = lbl(UNIT_LABELS[m.item.unit as StockUnit] ?? { en: m.item.unit, bn: m.item.unit }, locale);
+          const u = lbl(
+            UNIT_LABELS[m.item.unit as StockUnit] ?? { en: m.item.unit, bn: m.item.unit },
+            locale,
+          );
           return (
-            <span className={`tabular font-medium ${m.quantityMilli < 0 ? "text-danger" : "text-success"}`}>
+            <span
+              className={`tabular font-medium ${m.quantityMilli < 0 ? "text-danger" : "text-success"}`}
+            >
               {m.quantityMilli > 0 ? "+" : ""}
               {formatQty(m.quantityMilli)} {u}
             </span>

@@ -11,7 +11,10 @@ export const finance = new OpenAPIHono<AppEnv>();
 
 const P = "/properties/:propertyId/finance";
 for (const path of [`${P}/pnl`, `${P}/pnl/csv`])
-  finance.use(path, ...moduleGuard({ read: "finance:read", write: "finance:write", feature: "finance" }));
+  finance.use(
+    path,
+    ...moduleGuard({ read: "finance:read", write: "finance:write", feature: "finance" }),
+  );
 
 const Query = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional() });
 
@@ -28,7 +31,9 @@ finance.openapi(
     const { propertyId } = c.req.valid("param");
     const { year } = c.req.valid("query");
     const data = await runOps(() =>
-      c.var.tx((tx) => getProfitAndLoss(tx, { propertyId, year: year ?? new Date().getFullYear() })),
+      c.var.tx((tx) =>
+        getProfitAndLoss(tx, { propertyId, year: year ?? new Date().getFullYear() }),
+      ),
     );
     return c.json(data, 200);
   },
@@ -40,7 +45,10 @@ finance.openapi(
     path: "/properties/{propertyId}/finance/pnl/csv",
     tags: ["Finance"],
     summary: "The same profit and loss as a CSV download (UTF-8 with BOM; amounts in Taka)",
-    request: { params: PropertyParams, query: Query.extend({ lang: z.enum(["en", "bn"]).optional() }) },
+    request: {
+      params: PropertyParams,
+      query: Query.extend({ lang: z.enum(["en", "bn"]).optional() }),
+    },
     responses: {
       200: { content: { "text/csv": { schema: z.string() } }, description: "CSV file" },
       ...errorResponses,

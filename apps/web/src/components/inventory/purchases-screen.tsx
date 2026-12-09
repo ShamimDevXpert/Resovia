@@ -40,7 +40,17 @@ import { businessDay } from "@/components/cashbox/format";
 import { apiGet } from "@/components/rooms-rates/client-api";
 import { Field, FormDialog, takaInput, text } from "@/components/rooms-rates/form";
 import { useLocale, useT } from "@/i18n/client";
-import { lbl, Money, named, readQty, readTaka, ReasonDialog, useFilters, useTaka, useWrite } from "../ops/kit";
+import {
+  lbl,
+  Money,
+  named,
+  readQty,
+  readTaka,
+  ReasonDialog,
+  useFilters,
+  useTaka,
+  useWrite,
+} from "../ops/kit";
 import type { PoSummary, PurchaseOrder, StockItem, Supplier } from "../ops/types";
 
 const STATUS_TONE: Record<PoStatus, StatusTone> = {
@@ -219,7 +229,9 @@ function NewPoDialog({
   const total = lines.reduce((sum, l) => {
     const q = readQty(l.qty);
     const c = readTaka(l.cost || "0");
-    return Number.isNaN(q) || Number.isNaN(c) ? sum : sum + poLineTotal({ quantityMilli: q, unitCostPaisa: c });
+    return Number.isNaN(q) || Number.isNaN(c)
+      ? sum
+      : sum + poLineTotal({ quantityMilli: q, unitCostPaisa: c });
   }, 0);
 
   const save = async (form: FormData) => {
@@ -287,7 +299,8 @@ function NewPoDialog({
                     update(l.key, {
                       itemId: e.target.value,
                       cost: l.cost || (it?.avgCostPaisa ? takaInput(it.avgCostPaisa) : ""),
-                      qty: l.qty || (it?.suggestedOrderMilli ? formatQty(it.suggestedOrderMilli) : ""),
+                      qty:
+                        l.qty || (it?.suggestedOrderMilli ? formatQty(it.suggestedOrderMilli) : ""),
                     });
                   }}
                 >
@@ -338,7 +351,8 @@ function NewPoDialog({
             <PlusIcon /> {t("inventory.addLine")}
           </Button>
           <span className="text-sm">
-            {t("inventory.total")}: <span className="tabular font-semibold">{formatTaka(total)}</span>
+            {t("inventory.total")}:{" "}
+            <span className="tabular font-semibold">{formatTaka(total)}</span>
           </span>
         </div>
       </div>
@@ -391,7 +405,12 @@ function PoDialog({
   const place = () =>
     startTransition(async () => {
       if (!po) return;
-      const res = await write("POST", `${base}/place`, { expectedVersion: po.version }, t("inventory.poPlaced"));
+      const res = await write(
+        "POST",
+        `${base}/place`,
+        { expectedVersion: po.version },
+        t("inventory.poPlaced"),
+      );
       if (res.error) setError(res.error);
       else load();
     });
@@ -415,7 +434,8 @@ function PoDialog({
             {po && (
               <DialogDescription>
                 {po.supplier.name} · {businessDay(po.orderDate, locale)}
-                {po.expectedDate && ` · ${t("inventory.expected")} ${businessDay(po.expectedDate, locale)}`}
+                {po.expectedDate &&
+                  ` · ${t("inventory.expected")} ${businessDay(po.expectedDate, locale)}`}
               </DialogDescription>
             )}
           </DialogHeader>
@@ -438,7 +458,9 @@ function PoDialog({
                       <TableCell className="tabular text-right">
                         {formatQty(l.quantityMilli)} {unit(l.item.unit)}
                       </TableCell>
-                      <TableCell className="tabular text-right">{formatQty(l.receivedMilli)}</TableCell>
+                      <TableCell className="tabular text-right">
+                        {formatQty(l.receivedMilli)}
+                      </TableCell>
                       <TableCell className="text-right">
                         <Money paisa={l.unitCostPaisa} />
                       </TableCell>
@@ -482,7 +504,11 @@ function PoDialog({
           )}
           <DialogFooter className="flex-wrap gap-2">
             {po && canWrite && (po.status === "draft" || po.status === "ordered") && (
-              <Button variant="ghost" className="mr-auto text-danger" onClick={() => setCancelling(true)}>
+              <Button
+                variant="ghost"
+                className="mr-auto text-danger"
+                onClick={() => setCancelling(true)}
+              >
                 {t("inventory.cancelOrder")}
               </Button>
             )}
@@ -561,7 +587,11 @@ function ReceiveDialog({
       const costRaw = text(form, `cost-${l.id}`);
       const cost = costRaw === null ? l.unitCostPaisa : readTaka(costRaw);
       if (Number.isNaN(cost) || cost < 0) return t("inventory.badCost");
-      lines.push({ lineId: l.id, quantityMilli: q, ...(cost !== l.unitCostPaisa && { unitCostPaisa: cost }) });
+      lines.push({
+        lineId: l.id,
+        quantityMilli: q,
+        ...(cost !== l.unitCostPaisa && { unitCostPaisa: cost }),
+      });
     }
     if (!lines.length) return t("inventory.pickItems");
     return onSubmit({ expectedVersion: po.version, note: text(form, "note"), lines });
@@ -580,14 +610,24 @@ function ReceiveDialog({
           <div className="flex-1 pb-2 text-sm">
             <div className="font-medium">{named(l.item, locale)}</div>
             <div className="text-xs text-muted-foreground">
-              {t("inventory.outstanding", { qty: `${formatQty(l.outstandingMilli)} ${unit(l.item.unit)}` })}
+              {t("inventory.outstanding", {
+                qty: `${formatQty(l.outstandingMilli)} ${unit(l.item.unit)}`,
+              })}
             </div>
           </div>
           <Field label={t("inventory.received")} className="w-24">
-            <Input name={`qty-${l.id}`} inputMode="decimal" defaultValue={formatQty(l.outstandingMilli)} />
+            <Input
+              name={`qty-${l.id}`}
+              inputMode="decimal"
+              defaultValue={formatQty(l.outstandingMilli)}
+            />
           </Field>
           <Field label={t("inventory.unitCost")} className="w-28">
-            <Input name={`cost-${l.id}`} inputMode="decimal" defaultValue={takaInput(l.unitCostPaisa)} />
+            <Input
+              name={`cost-${l.id}`}
+              inputMode="decimal"
+              defaultValue={takaInput(l.unitCostPaisa)}
+            />
           </Field>
         </div>
       ))}

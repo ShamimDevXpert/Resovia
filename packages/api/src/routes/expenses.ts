@@ -44,7 +44,10 @@ import { errorResponses } from "./schemas";
 const ExpenseParams = PropertyParams.extend({ expenseId: pathParam("expenseId") });
 const CategoryParams = PropertyParams.extend({ categoryId: pathParam("categoryId") });
 const text = (max: number) => z.string().trim().max(max);
-const Receipt = z.object({ key: z.string().min(10).max(300), contentType: z.enum(RECEIPT_CONTENT_TYPES) });
+const Receipt = z.object({
+  key: z.string().min(10).max(300),
+  contentType: z.enum(RECEIPT_CONTENT_TYPES),
+});
 
 export const expensesRoutes = new OpenAPIHono<AppEnv>();
 
@@ -101,7 +104,8 @@ expensesRoutes.openapi(
     method: "get",
     path: "/properties/{propertyId}/expense-form",
     tags,
-    summary: "What the expense form offers: categories, suppliers, open drawers and orders with money owed",
+    summary:
+      "What the expense form offers: categories, suppliers, open drawers and orders with money owed",
     request: { params: PropertyParams },
     responses: { 200: ok(View("ExpenseFormOptions")), ...errorResponses },
   }),
@@ -115,7 +119,11 @@ expensesRoutes.openapi(
         const orders = await listPurchaseOrders(tx, propertyId);
         const day = await propertyDay(tx, propertyId);
         const drawers = await tx
-          .select({ id: schema.cashboxes.id, name: schema.cashboxes.name, kind: schema.cashboxes.kind })
+          .select({
+            id: schema.cashboxes.id,
+            name: schema.cashboxes.name,
+            kind: schema.cashboxes.kind,
+          })
           .from(schema.cashboxes)
           .innerJoin(
             schema.cashboxSessions,
@@ -129,7 +137,9 @@ expensesRoutes.openapi(
           today: day.today,
           categories: categories.filter((x) => x.isActive),
           suppliers: suppliers.filter((s) => s.isActive),
-          openDrawers: drawers.sort((a, b) => (a.kind === "front_desk" ? -1 : b.kind === "front_desk" ? 1 : 0)),
+          openDrawers: drawers.sort((a, b) =>
+            a.kind === "front_desk" ? -1 : b.kind === "front_desk" ? 1 : 0,
+          ),
           purchaseOrders: orders
             .filter((o) => ["ordered", "partially_received", "received"].includes(o.status))
             .map((o) => ({
@@ -175,7 +185,9 @@ expensesRoutes.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const e = await runOps(() => c.var.tx((tx) => createExpense(tx, actorOf(c), { ...input, propertyId })));
+    const e = await runOps(() =>
+      c.var.tx((tx) => createExpense(tx, actorOf(c), { ...input, propertyId })),
+    );
     c.set("audit", { action: "expense.create", entity: "expense", entityId: e.id, after: input });
     return c.json(e, 201);
   },
@@ -236,7 +248,9 @@ expensesRoutes.openapi(
     summary: "Void an expense; cash goes back into its drawer while that day is open",
     request: {
       params: ExpenseParams,
-      ...body(z.object({ reason: text(300).min(3), expectedVersion: Version }).openapi("VoidExpense")),
+      ...body(
+        z.object({ reason: text(300).min(3), expectedVersion: Version }).openapi("VoidExpense"),
+      ),
     },
     responses: { 200: ok(View("Expense")), ...errorResponses },
   }),
@@ -246,7 +260,12 @@ expensesRoutes.openapi(
     const e = await runOps(() =>
       c.var.tx((tx) => voidExpense(tx, actorOf(c), { ...input, propertyId, expenseId })),
     );
-    c.set("audit", { action: "expense.void", entity: "expense", entityId: expenseId, after: input });
+    c.set("audit", {
+      action: "expense.void",
+      entity: "expense",
+      entityId: expenseId,
+      after: input,
+    });
     return c.json(e, 200);
   },
 );
@@ -265,7 +284,8 @@ expensesRoutes.openapi(
     const receipt = c.req.valid("json");
     const head = await getObjectStorage().head(receipt.key);
     if (!head) throw new ApiError(422, "upload_missing", "The upload has not arrived. Try again.");
-    if (head.size > RECEIPT_MAX_BYTES) throw new ApiError(422, "too_large", "Receipts are at most 10 MB.");
+    if (head.size > RECEIPT_MAX_BYTES)
+      throw new ApiError(422, "too_large", "Receipts are at most 10 MB.");
     const e = await runOps(() =>
       c.var.tx((tx) => attachExpenseReceipt(tx, actorOf(c), { propertyId, expenseId, receipt })),
     );
@@ -322,7 +342,11 @@ expensesRoutes.openapi(
     summary: "Add a category",
     request: {
       params: PropertyParams,
-      ...body(z.object({ name: text(60).min(1), nameBn: text(60).nullish() }).openapi("NewExpenseCategory")),
+      ...body(
+        z
+          .object({ name: text(60).min(1), nameBn: text(60).nullish() })
+          .openapi("NewExpenseCategory"),
+      ),
     },
     responses: { 201: ok(z.object({ id: z.uuid() }), "Created"), ...errorResponses },
   }),
@@ -332,7 +356,12 @@ expensesRoutes.openapi(
     const res = await runOps(() =>
       c.var.tx((tx) => createExpenseCategory(tx, actorOf(c), { ...input, propertyId })),
     );
-    c.set("audit", { action: "expense.category_create", entity: "expense_category", entityId: res.id, after: input });
+    c.set("audit", {
+      action: "expense.category_create",
+      entity: "expense_category",
+      entityId: res.id,
+      after: input,
+    });
     return c.json(res, 201);
   },
 );
@@ -347,7 +376,11 @@ expensesRoutes.openapi(
       params: CategoryParams,
       ...body(
         z
-          .object({ name: text(60).min(1).optional(), nameBn: text(60).nullish(), isActive: z.boolean().optional() })
+          .object({
+            name: text(60).min(1).optional(),
+            nameBn: text(60).nullish(),
+            isActive: z.boolean().optional(),
+          })
           .openapi("ExpenseCategoryUpdate"),
       ),
     },
@@ -359,7 +392,12 @@ expensesRoutes.openapi(
     const res = await runOps(() =>
       c.var.tx((tx) => updateExpenseCategory(tx, { ...input, propertyId, categoryId })),
     );
-    c.set("audit", { action: "expense.category_update", entity: "expense_category", entityId: categoryId, after: input });
+    c.set("audit", {
+      action: "expense.category_update",
+      entity: "expense_category",
+      entityId: categoryId,
+      after: input,
+    });
     return c.json(res, 200);
   },
 );

@@ -10,7 +10,11 @@ export default async function ExpenseCategoriesPage() {
   return (
     <div className="flex flex-col gap-6">
       {header}
-      <CategoriesScreen propertyId={ctx.property.id} categories={categories} canWrite={ctx.canWrite} />
+      <CategoriesScreen
+        propertyId={ctx.property.id}
+        categories={categories}
+        canWrite={ctx.canWrite}
+      />
     </div>
   );
 }

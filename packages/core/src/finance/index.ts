@@ -24,8 +24,19 @@ export const UNRECORDED_CASH_LABEL: Label = {
   bn: "খরচ হিসেবে না লেখা নগদ পরিশোধ",
 };
 
-export type PnlIncomeRow = { source: IncomeSource; month: number; net: number; serviceCharge: number; vat: number };
-export type PnlExpenseRow = { categoryId: string | null; name: Label; month: number; amount: number };
+export type PnlIncomeRow = {
+  source: IncomeSource;
+  month: number;
+  net: number;
+  serviceCharge: number;
+  vat: number;
+};
+export type PnlExpenseRow = {
+  categoryId: string | null;
+  name: Label;
+  month: number;
+  amount: number;
+};
 
 export type PnlLine = { key: string; label: Label; months: number[]; total: number };
 
@@ -73,7 +84,8 @@ export const buildPnl = (input: {
 
   const income = INCOME_SOURCES.map((source) => {
     const m = zeros();
-    for (const r of input.income) if (r.source === source && inMonth(r.month)) m[r.month - 1]! += r.net;
+    for (const r of input.income)
+      if (r.source === source && inMonth(r.month)) m[r.month - 1]! += r.net;
     return line(source, INCOME_LABELS[source], m);
   }).filter((l) => l.months.some((v) => v !== 0) || l.key === "rooms");
 
@@ -118,7 +130,9 @@ export const buildPnl = (input: {
     net: cut(net),
     marginBps: months.map((m) => margin(net.months[m - 1]!, incomeTotal.months[m - 1]!)),
     marginTotalBps: margin(net.total, incomeTotal.total),
-    serviceCharge: cut(line("service_charge", { en: "Service charge collected", bn: "আদায়কৃত সার্ভিস চার্জ" }, sc)),
+    serviceCharge: cut(
+      line("service_charge", { en: "Service charge collected", bn: "আদায়কৃত সার্ভিস চার্জ" }, sc),
+    ),
     vat: cut(line("vat", { en: "VAT collected", bn: "আদায়কৃত ভ্যাট" }, vat)),
   };
 };
@@ -145,7 +159,11 @@ export const pnlCsvRows = (p: Pnl, lang: "en" | "bn"): (string | number)[][] => 
     const abs = Math.abs(paisa);
     return `${neg ? "-" : ""}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
   };
-  const head = [lang === "bn" ? "লাইন" : "Line", ...p.months.map((m) => `${MONTH_LABELS[m - 1]![lang]} ${p.year}`), lang === "bn" ? "মোট" : "Total"];
+  const head = [
+    lang === "bn" ? "লাইন" : "Line",
+    ...p.months.map((m) => `${MONTH_LABELS[m - 1]![lang]} ${p.year}`),
+    lang === "bn" ? "মোট" : "Total",
+  ];
   const row = (l: PnlLine) => [l.label[lang], ...l.months.map(tk), tk(l.total)];
   return [
     head,

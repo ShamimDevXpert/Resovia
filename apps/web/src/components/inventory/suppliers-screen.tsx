@@ -1,5 +1,13 @@
 "use client";
-import { Button, Card, DataTable, EmptyState, Input, StatusChip, type ColumnDef } from "@resovia/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Input,
+  StatusChip,
+  type ColumnDef,
+} from "@resovia/ui";
 import { PencilIcon, PlusIcon, TruckIcon } from "lucide-react";
 import * as React from "react";
 import { Field, FormDialog, text } from "@/components/rooms-rates/form";

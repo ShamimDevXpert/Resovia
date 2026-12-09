@@ -29,9 +29,10 @@ const ICONS: Record<Meal, React.ReactNode> = {
 };
 
 const weekday = (date: string, locale: "en" | "bn") =>
-  new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { weekday: "short", timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+  new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", {
+    weekday: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
 
 export function MealCountScreen({ data }: { data: MealCountData }) {
   const t = useT();
@@ -46,7 +47,9 @@ export function MealCountScreen({ data }: { data: MealCountData }) {
           aria-label={t("meals.date")}
           className="w-44"
           defaultValue={data.date}
-          onChange={(e) => setFilter({ date: e.target.value === data.today ? null : e.target.value })}
+          onChange={(e) =>
+            setFilter({ date: e.target.value === data.today ? null : e.target.value })
+          }
         />
         <span className="text-sm text-muted-foreground">
           {data.date === data.today ? t("meals.businessDate") : businessDay(data.date, locale)}
@@ -81,8 +84,14 @@ export function MealCountScreen({ data }: { data: MealCountData }) {
               {m.bookings.length > 0 && (
                 <ul className="divide-y text-sm">
                   {m.bookings.map((b) => (
-                    <li key={b.bookingId} className="flex items-center justify-between gap-2 py-1.5">
-                      <Link href={`/bookings/${b.bookingId}`} className="min-w-0 truncate hover:underline">
+                    <li
+                      key={b.bookingId}
+                      className="flex items-center justify-between gap-2 py-1.5"
+                    >
+                      <Link
+                        href={`/bookings/${b.bookingId}`}
+                        className="min-w-0 truncate hover:underline"
+                      >
                         <span className="font-medium">{b.rooms.join(", ") || "—"}</span>{" "}
                         <span className="text-muted-foreground">{b.guestName}</span>
                       </Link>
@@ -98,7 +107,11 @@ export function MealCountScreen({ data }: { data: MealCountData }) {
         ))}
       </div>
       {!anyone && (
-        <EmptyState icon={<UtensilsIcon />} title={t("meals.noneToday")} description={t("meals.noneTodayHint")} />
+        <EmptyState
+          icon={<UtensilsIcon />}
+          title={t("meals.noneToday")}
+          description={t("meals.noneTodayHint")}
+        />
       )}
       <Card className="p-4">
         <h2 className="mb-2 text-sm font-medium">{t("meals.nextDays")}</h2>

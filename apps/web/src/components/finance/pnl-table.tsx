@@ -12,10 +12,18 @@ export function PnlTable({ pnl, compact }: { pnl: ProfitAndLoss; compact?: boole
   const formatTaka = useTaka();
   const months = pnl.months;
   const cell = (v: number) => (v === 0 ? "—" : formatTaka(v));
-  const row = (line: PnlLine, opts: { strong?: boolean; tone?: "danger" | "success"; label?: string } = {}) => (
+  const row = (
+    line: PnlLine,
+    opts: { strong?: boolean; tone?: "danger" | "success"; label?: string } = {},
+  ) => (
     <tr key={line.key} className={cn("border-b", opts.strong && "font-semibold")}>
-      <th scope="row" className="sticky left-0 bg-card py-1.5 pr-4 text-left font-normal whitespace-nowrap">
-        <span className={cn(opts.strong && "font-semibold")}>{opts.label ?? lbl(line.label, locale)}</span>
+      <th
+        scope="row"
+        className="sticky left-0 bg-card py-1.5 pr-4 text-left font-normal whitespace-nowrap"
+      >
+        <span className={cn(opts.strong && "font-semibold")}>
+          {opts.label ?? lbl(line.label, locale)}
+        </span>
       </th>
       {months.map((m) => {
         const v = line.months[m - 1] ?? 0;
@@ -43,14 +51,20 @@ export function PnlTable({ pnl, compact }: { pnl: ProfitAndLoss; compact?: boole
   );
   const heading = (label: string) => (
     <tr>
-      <th colSpan={months.length + 2} className="pt-4 pb-1 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <th
+        colSpan={months.length + 2}
+        className="pt-4 pb-1 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+      >
         {label}
       </th>
     </tr>
   );
   return (
     <div className="overflow-x-auto">
-      <table className={cn("w-full border-collapse", compact ? "text-xs" : "text-sm")} data-testid="pnl-table">
+      <table
+        className={cn("w-full border-collapse", compact ? "text-xs" : "text-sm")}
+        data-testid="pnl-table"
+      >
         <thead>
           <tr className="border-b text-muted-foreground">
             <th className="sticky left-0 bg-card py-2 pr-4 text-left font-medium" />

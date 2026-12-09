@@ -73,14 +73,24 @@ export const listServiceItems = async (tx: Tx, propertyId: string) => {
     .select()
     .from(serviceItems)
     .where(eq(serviceItems.propertyId, propertyId))
-    .orderBy(desc(serviceItems.isActive), asc(serviceItems.kind), asc(serviceItems.sort), asc(serviceItems.name));
+    .orderBy(
+      desc(serviceItems.isActive),
+      asc(serviceItems.kind),
+      asc(serviceItems.sort),
+      asc(serviceItems.name),
+    );
   return rows.map(serviceView);
 };
 
 export const createServiceItem = async (
   tx: Tx,
   actor: OpsActor,
-  input: ServiceItemInput & { propertyId: string; kind: ServiceKind; name: string; pricePaisa: number },
+  input: ServiceItemInput & {
+    propertyId: string;
+    kind: ServiceKind;
+    name: string;
+    pricePaisa: number;
+  },
 ) => {
   checkServiceInput(input);
   const [row] = await tx
@@ -175,7 +185,9 @@ export const sellService = async (tx: Tx, actor: OpsActor, input: NewServiceSale
   const [service] = await tx
     .select()
     .from(serviceItems)
-    .where(and(eq(serviceItems.id, input.serviceId), eq(serviceItems.propertyId, input.propertyId)));
+    .where(
+      and(eq(serviceItems.id, input.serviceId), eq(serviceItems.propertyId, input.propertyId)),
+    );
   if (!service) throw new OpsError("not_found", "Service not found.");
   if (!service.isActive) throw new OpsError("invalid_request", "That service is archived.");
   const day = await propertyDay(tx, input.propertyId, actor.now);
@@ -394,8 +406,7 @@ const orderView = (r: OrderRow) => ({
   status: r.o.status,
   voidReason: r.o.voidReason,
   /** Cash can only be voided back out of a drawer day that is still open. */
-  canVoid:
-    r.o.status === "posted" && (r.o.settleMethod === "folio" || r.sessionStatus === "open"),
+  canVoid: r.o.status === "posted" && (r.o.settleMethod === "folio" || r.sessionStatus === "open"),
   createdAt: iso(r.o.createdAt)!,
   by: r.byName ?? null,
   version: r.o.version,
@@ -460,7 +471,11 @@ export const listServiceOrders = async (
     totalPaisa: Number(totals?.total ?? 0),
     folioPaisa: Number(totals?.folio ?? 0),
     cashPaisa: Number(totals?.cash ?? 0),
-    byKind: byKind.map((k) => ({ kind: k.kind, count: Number(k.count), totalPaisa: Number(k.total) })),
+    byKind: byKind.map((k) => ({
+      kind: k.kind,
+      count: Number(k.count),
+      totalPaisa: Number(k.total),
+    })),
     items: rows.map(orderView),
   };
 };

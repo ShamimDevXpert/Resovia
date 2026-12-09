@@ -18,7 +18,21 @@ import {
   type MoveKind,
   type PoStatus,
 } from "@resovia/core/inventory";
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lt,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import type { Tx } from "../client";
 import { user } from "../schema/auth";
 import {
@@ -185,7 +199,11 @@ export const listStockItems = async (
   if (filter.q) {
     const like = `%${filter.q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`;
     where.push(
-      or(ilike(stockItems.name, like), ilike(stockItems.nameBn, like), ilike(stockItems.sku, like))!,
+      or(
+        ilike(stockItems.name, like),
+        ilike(stockItems.nameBn, like),
+        ilike(stockItems.sku, like),
+      )!,
     );
   }
   const rows = await tx
@@ -330,8 +348,12 @@ export const updateStockItem = async (
         ...(input.sku !== undefined && { sku: clean(input.sku) ?? null }),
         ...(input.category !== undefined && { category: clean(input.category) ?? null }),
         ...(input.unit !== undefined && { unit: input.unit }),
-        ...(input.reorderLevelMilli !== undefined && { reorderLevelMilli: input.reorderLevelMilli }),
-        ...(input.defaultSupplierId !== undefined && { defaultSupplierId: input.defaultSupplierId }),
+        ...(input.reorderLevelMilli !== undefined && {
+          reorderLevelMilli: input.reorderLevelMilli,
+        }),
+        ...(input.defaultSupplierId !== undefined && {
+          defaultSupplierId: input.defaultSupplierId,
+        }),
         ...(input.isActive !== undefined && { isActive: input.isActive }),
         version: row.version + 1,
         updatedAt: new Date(),
@@ -387,10 +409,14 @@ const applyMove = async (tx: Tx, actor: OpsActor, input: MoveInput) => {
   if (!item) throw new OpsError("not_found", "Item not found.");
   const balance = item.onHandMilli + input.quantityMilli;
   if (balance < 0)
-    throw new OpsError("insufficient_stock", `Only ${formatQty(item.onHandMilli)} ${item.unit} of ${item.name} in stock.`, {
-      itemId: item.id,
-      onHandMilli: item.onHandMilli,
-    });
+    throw new OpsError(
+      "insufficient_stock",
+      `Only ${formatQty(item.onHandMilli)} ${item.unit} of ${item.name} in stock.`,
+      {
+        itemId: item.id,
+        onHandMilli: item.onHandMilli,
+      },
+    );
   const incoming = input.quantityMilli > 0;
   // Stock going out leaves at the average cost; a reversal keeps the cost of the move it cancels.
   const unitCost = input.reversesId
@@ -431,7 +457,12 @@ const applyMove = async (tx: Tx, actor: OpsActor, input: MoveInput) => {
     .returning();
   await tx
     .update(stockItems)
-    .set({ onHandMilli: balance, avgCostPaisa: avg, updatedAt: new Date(), version: item.version + 1 })
+    .set({
+      onHandMilli: balance,
+      avgCostPaisa: avg,
+      updatedAt: new Date(),
+      version: item.version + 1,
+    })
     .where(eq(stockItems.id, item.id));
   return move!;
 };
@@ -585,7 +616,10 @@ export const listStockMoves = async (tx: Tx, propertyId: string, filter: MoveFil
   if (filter.from) where.push(gte(localDay, sql`${filter.from}::date`));
   if (filter.to) where.push(lt(localDay, sql`${filter.to}::date + 1`));
   const page = Math.max(1, filter.page ?? 1);
-  const [total] = await tx.select({ n: count() }).from(stockMoves).where(and(...where));
+  const [total] = await tx
+    .select({ n: count() })
+    .from(stockMoves)
+    .where(and(...where));
   const reversedBy = tx
     .select({ reversesId: stockMoves.reversesId })
     .from(stockMoves)
@@ -624,7 +658,9 @@ export const listStockMoves = async (tx: Tx, propertyId: string, filter: MoveFil
       department: r.move.department,
       reason: r.move.reason,
       note: r.move.note,
-      purchaseOrder: r.move.purchaseOrderId ? { id: r.move.purchaseOrderId, code: r.poCode! } : null,
+      purchaseOrder: r.move.purchaseOrderId
+        ? { id: r.move.purchaseOrderId, code: r.poCode! }
+        : null,
       reversesId: r.move.reversesId,
       reversed: reversed.has(r.move.id),
       by: r.byName ?? null,
@@ -751,7 +787,10 @@ export const updatePurchaseOrder = async (
 ) => {
   const po = await lockPo(tx, input.propertyId, input.poId, input.expectedVersion);
   if (po.status !== "draft")
-    throw new OpsError("transition_refused", "Only a draft can be edited. Cancel and re-order instead.");
+    throw new OpsError(
+      "transition_refused",
+      "Only a draft can be edited. Cancel and re-order instead.",
+    );
   if (input.supplierId) await requireSupplier(tx, input.propertyId, input.supplierId);
   let total = po.totalPaisa;
   if (input.lines) {
@@ -779,7 +818,8 @@ export const placePurchaseOrder = async (
   input: { propertyId: string; poId: string; expectedVersion?: number },
 ) => {
   const po = await lockPo(tx, input.propertyId, input.poId, input.expectedVersion);
-  if (po.status !== "draft") throw new OpsError("transition_refused", "This order is already placed.");
+  if (po.status !== "draft")
+    throw new OpsError("transition_refused", "This order is already placed.");
   await tx
     .update(purchaseOrders)
     .set({
@@ -823,7 +863,11 @@ export const cancelPurchaseOrder = async (
 };
 
 const refreshPoAfterReceipt = async (tx: Tx, poId: string) => {
-  const [po] = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.id, poId)).for("update");
+  const [po] = await tx
+    .select()
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.id, poId))
+    .for("update");
   const lines = await tx
     .select()
     .from(purchaseOrderLines)
@@ -945,7 +989,11 @@ export const listPurchaseOrders = async (
   return rows.map((r) => poSummary(r.po, r.supplierName, Number(r.lineCount)));
 };
 
-const poSummary = (po: typeof purchaseOrders.$inferSelect, supplierName: string, lineCount: number) => ({
+const poSummary = (
+  po: typeof purchaseOrders.$inferSelect,
+  supplierName: string,
+  lineCount: number,
+) => ({
   id: po.id,
   code: po.code,
   status: po.status,
@@ -993,7 +1041,12 @@ export const getPurchaseOrder = async (tx: Tx, propertyId: string, poId: string)
 export type PurchaseOrderView = Awaited<ReturnType<typeof getPurchaseOrder>>;
 
 /** Used by Expenses when a supplier payment is recorded or voided against an order. */
-export const addPoPayment = async (tx: Tx, propertyId: string, poId: string, deltaPaisa: number) => {
+export const addPoPayment = async (
+  tx: Tx,
+  propertyId: string,
+  poId: string,
+  deltaPaisa: number,
+) => {
   const po = await lockPo(tx, propertyId, poId);
   if (deltaPaisa > 0 && po.status === "cancelled")
     throw new OpsError("transition_refused", "This order is cancelled.");

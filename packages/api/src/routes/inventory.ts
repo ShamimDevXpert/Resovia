@@ -152,7 +152,12 @@ inventory.openapi(
     const item = await runOps(() =>
       c.var.tx((tx) => createStockItem(tx, actorOf(c), { ...input, propertyId })),
     );
-    c.set("audit", { action: "inventory.item_create", entity: "stock_item", entityId: item.id, after: input });
+    c.set("audit", {
+      action: "inventory.item_create",
+      entity: "stock_item",
+      entityId: item.id,
+      after: input,
+    });
     return c.json(item, 201);
   },
 );
@@ -190,7 +195,12 @@ inventory.openapi(
     const item = await runOps(() =>
       c.var.tx((tx) => updateStockItem(tx, { ...input, propertyId, itemId })),
     );
-    c.set("audit", { action: "inventory.item_update", entity: "stock_item", entityId: itemId, after: input });
+    c.set("audit", {
+      action: "inventory.item_update",
+      entity: "stock_item",
+      entityId: itemId,
+      after: input,
+    });
     return c.json(item, 200);
   },
 );
@@ -225,7 +235,12 @@ inventory.openapi(
     const res = await runOps(() =>
       c.var.tx((tx) => adjustStock(tx, actorOf(c), { ...input, propertyId, itemId })),
     );
-    c.set("audit", { action: "inventory.adjust", entity: "stock_move", entityId: res.moveId, after: { itemId, ...input, ...res } });
+    c.set("audit", {
+      action: "inventory.adjust",
+      entity: "stock_move",
+      entityId: res.moveId,
+      after: { itemId, ...input, ...res },
+    });
     return c.json(res, 201);
   },
 );
@@ -245,7 +260,10 @@ inventory.openapi(
           .object({
             department: z.enum(DEPARTMENTS),
             note: text(300).nullish(),
-            lines: z.array(z.object({ itemId: z.uuid(), quantityMilli: Qty })).min(1).max(50),
+            lines: z
+              .array(z.object({ itemId: z.uuid(), quantityMilli: Qty }))
+              .min(1)
+              .max(50),
           })
           .openapi("StockIssue"),
       ),
@@ -258,8 +276,15 @@ inventory.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const res = await runOps(() => c.var.tx((tx) => issueStock(tx, actorOf(c), { ...input, propertyId })));
-    c.set("audit", { action: "inventory.issue", entity: "stock_move", entityId: res.moveIds[0] ?? null, after: { ...input, ...res } });
+    const res = await runOps(() =>
+      c.var.tx((tx) => issueStock(tx, actorOf(c), { ...input, propertyId })),
+    );
+    c.set("audit", {
+      action: "inventory.issue",
+      entity: "stock_move",
+      entityId: res.moveIds[0] ?? null,
+      after: { ...input, ...res },
+    });
     return c.json(res, 201);
   },
 );
@@ -308,7 +333,12 @@ inventory.openapi(
     const res = await runOps(() =>
       c.var.tx((tx) => reverseStockMove(tx, actorOf(c), { propertyId, moveId, note })),
     );
-    c.set("audit", { action: "inventory.reverse", entity: "stock_move", entityId: moveId, after: { note, ...res } });
+    c.set("audit", {
+      action: "inventory.reverse",
+      entity: "stock_move",
+      entityId: moveId,
+      after: { note, ...res },
+    });
     return c.json(res, 201);
   },
 );
@@ -345,8 +375,15 @@ inventory.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const s = await runOps(() => c.var.tx((tx) => createSupplier(tx, actorOf(c), { ...input, propertyId })));
-    c.set("audit", { action: "inventory.supplier_create", entity: "supplier", entityId: s.id, after: input });
+    const s = await runOps(() =>
+      c.var.tx((tx) => createSupplier(tx, actorOf(c), { ...input, propertyId })),
+    );
+    c.set("audit", {
+      action: "inventory.supplier_create",
+      entity: "supplier",
+      entityId: s.id,
+      after: input,
+    });
     return c.json(s, 201);
   },
 );
@@ -366,8 +403,15 @@ inventory.openapi(
   async (c) => {
     const { propertyId, supplierId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const s = await runOps(() => c.var.tx((tx) => updateSupplier(tx, { ...input, propertyId, supplierId })));
-    c.set("audit", { action: "inventory.supplier_update", entity: "supplier", entityId: supplierId, after: input });
+    const s = await runOps(() =>
+      c.var.tx((tx) => updateSupplier(tx, { ...input, propertyId, supplierId })),
+    );
+    c.set("audit", {
+      action: "inventory.supplier_update",
+      entity: "supplier",
+      entityId: supplierId,
+      after: input,
+    });
     return c.json(s, 200);
   },
 );
@@ -422,8 +466,15 @@ inventory.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const po = await runOps(() => c.var.tx((tx) => createPurchaseOrder(tx, actorOf(c), { ...input, propertyId })));
-    c.set("audit", { action: "inventory.po_create", entity: "purchase_order", entityId: po.id, after: input });
+    const po = await runOps(() =>
+      c.var.tx((tx) => createPurchaseOrder(tx, actorOf(c), { ...input, propertyId })),
+    );
+    c.set("audit", {
+      action: "inventory.po_create",
+      entity: "purchase_order",
+      entityId: po.id,
+      after: input,
+    });
     return c.json(po, 201);
   },
 );
@@ -439,7 +490,10 @@ inventory.openapi(
   }),
   async (c) => {
     const { propertyId, poId } = c.req.valid("param");
-    return c.json(await runOps(() => c.var.tx((tx) => getPurchaseOrder(tx, propertyId, poId))), 200);
+    return c.json(
+      await runOps(() => c.var.tx((tx) => getPurchaseOrder(tx, propertyId, poId))),
+      200,
+    );
   },
 );
 
@@ -472,7 +526,12 @@ inventory.openapi(
     const po = await runOps(() =>
       c.var.tx((tx) => updatePurchaseOrder(tx, actorOf(c), { ...input, propertyId, poId })),
     );
-    c.set("audit", { action: "inventory.po_update", entity: "purchase_order", entityId: poId, after: input });
+    c.set("audit", {
+      action: "inventory.po_update",
+      entity: "purchase_order",
+      entityId: poId,
+      after: input,
+    });
     return c.json(po, 200);
   },
 );
@@ -483,7 +542,10 @@ inventory.openapi(
     path: "/properties/{propertyId}/inventory/purchase-orders/{poId}/place",
     tags,
     summary: "Place a draft order with the supplier",
-    request: { params: PoParams, ...body(z.object({ expectedVersion: Version }).openapi("PlacePurchaseOrder")) },
+    request: {
+      params: PoParams,
+      ...body(z.object({ expectedVersion: Version }).openapi("PlacePurchaseOrder")),
+    },
     responses: { 200: ok(View("PurchaseOrder")), ...errorResponses },
   }),
   async (c) => {
@@ -511,7 +573,13 @@ inventory.openapi(
             expectedVersion: Version,
             note: text(300).nullish(),
             lines: z
-              .array(z.object({ lineId: z.uuid(), quantityMilli: Milli.min(0).max(MAX_QTY_MILLI), unitCostPaisa: Cost.optional() }))
+              .array(
+                z.object({
+                  lineId: z.uuid(),
+                  quantityMilli: Milli.min(0).max(MAX_QTY_MILLI),
+                  unitCostPaisa: Cost.optional(),
+                }),
+              )
               .min(1)
               .max(100),
           })
@@ -526,7 +594,12 @@ inventory.openapi(
     const po = await runOps(() =>
       c.var.tx((tx) => receivePurchaseOrder(tx, actorOf(c), { ...input, propertyId, poId })),
     );
-    c.set("audit", { action: "inventory.po_receive", entity: "purchase_order", entityId: poId, after: input });
+    c.set("audit", {
+      action: "inventory.po_receive",
+      entity: "purchase_order",
+      entityId: poId,
+      after: input,
+    });
     return c.json(po, 200);
   },
 );
@@ -539,7 +612,11 @@ inventory.openapi(
     summary: "Cancel an order nothing has arrived on",
     request: {
       params: PoParams,
-      ...body(z.object({ reason: text(300).min(3), expectedVersion: Version }).openapi("CancelPurchaseOrder")),
+      ...body(
+        z
+          .object({ reason: text(300).min(3), expectedVersion: Version })
+          .openapi("CancelPurchaseOrder"),
+      ),
     },
     responses: { 200: ok(View("PurchaseOrder")), ...errorResponses },
   }),
@@ -549,7 +626,12 @@ inventory.openapi(
     const po = await runOps(() =>
       c.var.tx((tx) => cancelPurchaseOrder(tx, actorOf(c), { ...input, propertyId, poId })),
     );
-    c.set("audit", { action: "inventory.po_cancel", entity: "purchase_order", entityId: poId, after: input });
+    c.set("audit", {
+      action: "inventory.po_cancel",
+      entity: "purchase_order",
+      entityId: poId,
+      after: input,
+    });
     return c.json(po, 200);
   },
 );

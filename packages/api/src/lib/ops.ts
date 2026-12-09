@@ -28,7 +28,8 @@ export const runOps = async <T>(fn: () => Promise<T>): Promise<T> => {
   try {
     return await fn();
   } catch (err) {
-    if (err instanceof OpsError) throw new ApiError(STATUS[err.code], err.code, err.message, err.details);
+    if (err instanceof OpsError)
+      throw new ApiError(STATUS[err.code], err.code, err.message, err.details);
     throw err;
   }
 };

@@ -66,7 +66,11 @@ export const listExpenseCategories = async (tx: Tx, actor: OpsActor, propertyId:
     })
     .from(expenseCategories)
     .where(eq(expenseCategories.propertyId, propertyId))
-    .orderBy(desc(expenseCategories.isActive), asc(expenseCategories.sort), asc(expenseCategories.name));
+    .orderBy(
+      desc(expenseCategories.isActive),
+      asc(expenseCategories.sort),
+      asc(expenseCategories.name),
+    );
   return rows.map((r) => ({
     id: r.c.id,
     code: r.c.code,
@@ -183,7 +187,8 @@ export const createExpense = async (tx: Tx, actor: OpsActor, input: NewExpense) 
   if (!description) throw new OpsError("invalid_request", "Say what the expense was for.");
   const { today } = await propertyDay(tx, input.propertyId, actor.now);
   const expenseDate = input.expenseDate ?? today;
-  if (expenseDate > today) throw new OpsError("invalid_request", "An expense cannot be in the future.");
+  if (expenseDate > today)
+    throw new OpsError("invalid_request", "An expense cannot be in the future.");
   if (input.paidFrom === "cashbox" && expenseDate !== today)
     throw new OpsError(
       "invalid_request",
@@ -339,7 +344,8 @@ export const voidExpense = async (
     paidFrom: row.e.paidFrom,
     sessionOpen: row.sessionStatus === "open",
   });
-  if (refused === "already_void") throw new OpsError("already_void", "This expense is already void.");
+  if (refused === "already_void")
+    throw new OpsError("already_void", "This expense is already void.");
   if (refused === "session_closed")
     throw new OpsError(
       "session_closed",
@@ -412,9 +418,7 @@ const expenseView = (r: ExpenseRow) => ({
   description: r.e.description,
   amountPaisa: r.e.amountPaisa,
   paidFrom: r.e.paidFrom,
-  cashbox: r.e.cashboxId
-    ? { id: r.e.cashboxId, name: r.cashboxName!, kind: r.cashboxKind! }
-    : null,
+  cashbox: r.e.cashboxId ? { id: r.e.cashboxId, name: r.cashboxName!, kind: r.cashboxKind! } : null,
   reference: r.e.reference,
   purchaseOrder: r.e.purchaseOrderId ? { id: r.e.purchaseOrderId, code: r.poCode! } : null,
   hasReceipt: r.e.receiptKey !== null,
@@ -480,7 +484,12 @@ export const listExpenses = async (
   if (filter.q) {
     const like = `%${filter.q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`;
     where.push(
-      or(ilike(expenses.description, like), ilike(expenses.code, like), ilike(expenses.reference, like), ilike(suppliers.name, like))!,
+      or(
+        ilike(expenses.description, like),
+        ilike(expenses.code, like),
+        ilike(expenses.reference, like),
+        ilike(suppliers.name, like),
+      )!,
     );
   }
   const page = Math.max(1, filter.page ?? 1);

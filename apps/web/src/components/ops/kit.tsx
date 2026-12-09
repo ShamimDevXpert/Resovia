@@ -73,7 +73,15 @@ export function useFilters() {
   );
 }
 
-export function Pager({ page, pageSize, total }: { page: number; pageSize: number; total: number }) {
+export function Pager({
+  page,
+  pageSize,
+  total,
+}: {
+  page: number;
+  pageSize: number;
+  total: number;
+}) {
   const t = useT();
   const pathname = usePathname();
   const params = useSearchParams();

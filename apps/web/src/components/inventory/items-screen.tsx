@@ -179,7 +179,11 @@ export function ItemsScreen({
           { label: t("inventory.activeItems"), value: s.activeCount, icon: <BoxesIcon /> },
           { label: t("inventory.lowItems"), value: s.lowCount, icon: <AlertTriangleIcon /> },
           { label: t("inventory.outItems"), value: s.outCount, icon: <PackageXIcon /> },
-          { label: t("inventory.stockValue"), value: formatTaka(s.stockValuePaisa), icon: <WalletIcon /> },
+          {
+            label: t("inventory.stockValue"),
+            value: formatTaka(s.stockValuePaisa),
+            icon: <WalletIcon />,
+          },
         ]}
       />
       <div className="flex flex-wrap items-end gap-3">
@@ -226,7 +230,11 @@ export function ItemsScreen({
         </form>
         {canWrite && (
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setIssuing(true)} disabled={!data.items.length}>
+            <Button
+              variant="outline"
+              onClick={() => setIssuing(true)}
+              disabled={!data.items.length}
+            >
               <SendIcon /> {t("inventory.issue")}
             </Button>
             <Button onClick={() => setEditing("new")}>
@@ -301,10 +309,15 @@ function ItemDialog({
     };
     if (Number.isNaN(base.reorderLevelMilli)) return t("inventory.badQty");
     if (item) {
-      const res = await write("PATCH", `/properties/${propertyId}/inventory/items/${item.id}`, {
-        ...base,
-        isActive: form.get("isActive") === "on",
-      }, t("inventory.saved"));
+      const res = await write(
+        "PATCH",
+        `/properties/${propertyId}/inventory/items/${item.id}`,
+        {
+          ...base,
+          isActive: form.get("isActive") === "on",
+        },
+        t("inventory.saved"),
+      );
       return res.error;
     }
     const opening = qtyOrNull(form, "opening");
@@ -435,7 +448,8 @@ function AdjustDialog({
       onOpenChange={onOpenChange}
       title={t("inventory.adjustTitle", { item: item ? named(item, locale) : "" })}
       description={
-        item && t("inventory.onHandNow", { qty: `${formatQty(item.onHandMilli)} ${unit(item.unit)}` })
+        item &&
+        t("inventory.onHandNow", { qty: `${formatQty(item.onHandMilli)} ${unit(item.unit)}` })
       }
       onSubmit={save}
     >
@@ -574,7 +588,9 @@ function IssueDialog({
           variant="outline"
           size="sm"
           className="self-start"
-          onClick={() => setLines((all) => [...all, { key: nextKey.current++, itemId: "", qty: "" }])}
+          onClick={() =>
+            setLines((all) => [...all, { key: nextKey.current++, itemId: "", qty: "" }])
+          }
         >
           <PlusIcon /> {t("inventory.addLine")}
         </Button>
@@ -585,4 +601,3 @@ function IssueDialog({
     </FormDialog>
   );
 }
-

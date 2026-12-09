@@ -18,12 +18,29 @@ import {
   StatusChip,
   type ColumnDef,
 } from "@resovia/ui";
-import { BanIcon, BanknoteIcon, BedDoubleIcon, ConciergeBellIcon, PlusIcon, WalletIcon } from "lucide-react";
+import {
+  BanIcon,
+  BanknoteIcon,
+  BedDoubleIcon,
+  ConciergeBellIcon,
+  PlusIcon,
+  WalletIcon,
+} from "lucide-react";
 import * as React from "react";
 import { clock } from "@/components/cashbox/format";
 import { Field, FormDialog, takaInput, text } from "@/components/rooms-rates/form";
 import { useLocale, useT } from "@/i18n/client";
-import { lbl, Money, named, Pager, readTaka, ReasonDialog, useFilters, useTaka, useWrite } from "../ops/kit";
+import {
+  lbl,
+  Money,
+  named,
+  Pager,
+  readTaka,
+  ReasonDialog,
+  useFilters,
+  useTaka,
+  useWrite,
+} from "../ops/kit";
 import type { ServiceDesk, ServiceOrder, ServiceOrders } from "../ops/types";
 
 export type SalesQuery = { from?: string; to?: string; kind?: string };
@@ -89,8 +106,9 @@ export function SalesScreen({
           const o = row.original;
           return (
             <span className="text-sm">
-              {[o.room && `${t("services.room")} ${o.room.number}`, o.guestName].filter(Boolean).join(" · ") ||
-                "—"}
+              {[o.room && `${t("services.room")} ${o.room.number}`, o.guestName]
+                .filter(Boolean)
+                .join(" · ") || "—"}
             </span>
           );
         },
@@ -111,7 +129,9 @@ export function SalesScreen({
         cell: ({ row }) => (
           <Money
             paisa={row.original.totalPaisa}
-            className={row.original.status === "void" ? "text-muted-foreground line-through" : "font-medium"}
+            className={
+              row.original.status === "void" ? "text-muted-foreground line-through" : "font-medium"
+            }
           />
         ),
       },
@@ -154,8 +174,16 @@ export function SalesScreen({
     <div className="flex flex-col gap-4">
       <StatStrip
         items={[
-          { label: t("services.salesTotal"), value: formatTaka(data.totalPaisa), icon: <WalletIcon /> },
-          { label: t("services.toFolio"), value: formatTaka(data.folioPaisa), icon: <BedDoubleIcon /> },
+          {
+            label: t("services.salesTotal"),
+            value: formatTaka(data.totalPaisa),
+            icon: <WalletIcon />,
+          },
+          {
+            label: t("services.toFolio"),
+            value: formatTaka(data.folioPaisa),
+            icon: <BedDoubleIcon />,
+          },
           { label: t("services.cash"), value: formatTaka(data.cashPaisa), icon: <BanknoteIcon /> },
           ...data.byKind.map((k) => ({
             label: lbl(SERVICE_KIND_LABELS[k.kind as ServiceKind], locale),
@@ -210,13 +238,17 @@ export function SalesScreen({
         />
       </Card>
       <Pager page={data.page} pageSize={data.pageSize} total={data.total} />
-      {desk && <SellDialog propertyId={propertyId} open={selling} onOpenChange={setSelling} desk={desk} />}
+      {desk && (
+        <SellDialog propertyId={propertyId} open={selling} onOpenChange={setSelling} desk={desk} />
+      )}
       <ReasonDialog
         open={voiding !== null}
         onOpenChange={(o) => !o && setVoiding(null)}
         title={t("services.voidTitle", { code: voiding?.code ?? "" })}
         description={
-          voiding?.settleMethod === "folio" ? t("services.voidFolioHint") : t("services.voidCashHint")
+          voiding?.settleMethod === "folio"
+            ? t("services.voidFolioHint")
+            : t("services.voidCashHint")
         }
         submitLabel={t("expenses.voidAction")}
         onSubmit={async (reason) => {
@@ -269,7 +301,12 @@ function SellDialog({
   const priced =
     service && !Number.isNaN(unitPrice) && unitPrice >= 0 && quantity >= 1 && quantity <= 999
       ? priceServiceSale(
-          { unitPricePaisa: unitPrice, quantity, serviceCharge: service.serviceCharge, vat: service.vat },
+          {
+            unitPricePaisa: unitPrice,
+            quantity,
+            serviceCharge: service.serviceCharge,
+            vat: service.vat,
+          },
           desk.rates,
         )
       : null;
@@ -316,7 +353,10 @@ function SellDialog({
                 {list.map((s) => (
                   <option key={s.id} value={s.id}>
                     {named(s, locale)} · {formatTaka(s.pricePaisa)} /{" "}
-                    {lbl(SERVICE_UNIT_LABELS[s.unit as ServiceUnit] ?? { en: s.unit, bn: s.unit }, locale)}
+                    {lbl(
+                      SERVICE_UNIT_LABELS[s.unit as ServiceUnit] ?? { en: s.unit, bn: s.unit },
+                      locale,
+                    )}
                   </option>
                 ))}
               </optgroup>
@@ -326,14 +366,23 @@ function SellDialog({
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("services.quantity")}>
-          <Input type="number" min={1} max={999} value={qty} onChange={(e) => setQty(e.target.value)} />
+          <Input
+            type="number"
+            min={1}
+            max={999}
+            value={qty}
+            onChange={(e) => setQty(e.target.value)}
+          />
         </Field>
         <Field label={t("services.unitPrice")}>
           <Input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
         </Field>
       </div>
       <Field label={t("services.settle")}>
-        <NativeSelect value={settle} onChange={(e) => setSettle(e.target.value as "folio" | "cash")}>
+        <NativeSelect
+          value={settle}
+          onChange={(e) => setSettle(e.target.value as "folio" | "cash")}
+        >
           <option value="folio" disabled={!desk.inHouse.length}>
             {t("services.toFolio")}
           </option>
@@ -342,9 +391,15 @@ function SellDialog({
           </option>
         </NativeSelect>
       </Field>
-      {!desk.cashboxOpen && <p className="text-xs text-muted-foreground">{t("services.drawerClosed")}</p>}
+      {!desk.cashboxOpen && (
+        <p className="text-xs text-muted-foreground">{t("services.drawerClosed")}</p>
+      )}
       <Field label={t("services.room")}>
-        <NativeSelect value={stay} onChange={(e) => setStay(e.target.value)} required={settle === "folio"}>
+        <NativeSelect
+          value={stay}
+          onChange={(e) => setStay(e.target.value)}
+          required={settle === "folio"}
+        >
           <option value="">{settle === "folio" ? "—" : t("services.walkIn")}</option>
           {desk.inHouse.map((r) => (
             <option key={`${r.bookingId}:${r.roomId}`} value={`${r.bookingId}:${r.roomId}`}>

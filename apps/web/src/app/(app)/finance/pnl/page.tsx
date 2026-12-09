@@ -18,7 +18,10 @@ export default async function ProfitAndLossPage({ searchParams }: Props) {
   const first = await ctx.load<ProfitAndLoss>("/finance/pnl");
   const thisYear = Number(first.today.slice(0, 4));
   const wanted = pnlYear(year, thisYear);
-  const pnl = wanted && wanted !== first.year ? await ctx.load<ProfitAndLoss>(`/finance/pnl?year=${wanted}`) : first;
+  const pnl =
+    wanted && wanted !== first.year
+      ? await ctx.load<ProfitAndLoss>(`/finance/pnl?year=${wanted}`)
+      : first;
   const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
   return (
     <div className="flex flex-col gap-6">

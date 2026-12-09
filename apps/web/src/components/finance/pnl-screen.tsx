@@ -1,6 +1,12 @@
 "use client";
 import { Banner, Button, Card, NativeSelect, StatStrip } from "@resovia/ui";
-import { DownloadIcon, PrinterIcon, TrendingDownIcon, TrendingUpIcon, WalletIcon } from "lucide-react";
+import {
+  DownloadIcon,
+  PrinterIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+  WalletIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useLocale, useT } from "@/i18n/client";
 import { useFilters, useTaka } from "../ops/kit";
@@ -28,7 +34,9 @@ export function PnlScreen({
           aria-label={t("finance.year")}
           className="w-32"
           value={String(pnl.year)}
-          onChange={(e) => setFilter({ year: Number(e.target.value) === thisYear ? null : e.target.value })}
+          onChange={(e) =>
+            setFilter({ year: Number(e.target.value) === thisYear ? null : e.target.value })
+          }
         >
           {years.map((y) => (
             <option key={y} value={y}>
@@ -38,7 +46,9 @@ export function PnlScreen({
         </NativeSelect>
         <div className="flex gap-2">
           <Button asChild variant="outline">
-            <a href={`/api/v1/properties/${propertyId}/finance/pnl/csv?year=${pnl.year}&lang=${locale}`}>
+            <a
+              href={`/api/v1/properties/${propertyId}/finance/pnl/csv?year=${pnl.year}&lang=${locale}`}
+            >
               <DownloadIcon /> {t("finance.csv")}
             </a>
           </Button>
@@ -51,8 +61,16 @@ export function PnlScreen({
       </div>
       <StatStrip
         items={[
-          { label: t("finance.totalIncome"), value: formatTaka(pnl.incomeTotal.total), icon: <TrendingUpIcon /> },
-          { label: t("finance.totalExpenses"), value: formatTaka(pnl.expenseTotal.total), icon: <TrendingDownIcon /> },
+          {
+            label: t("finance.totalIncome"),
+            value: formatTaka(pnl.incomeTotal.total),
+            icon: <TrendingUpIcon />,
+          },
+          {
+            label: t("finance.totalExpenses"),
+            value: formatTaka(pnl.expenseTotal.total),
+            icon: <TrendingDownIcon />,
+          },
           { label: t("finance.netProfit"), value: formatTaka(pnl.net.total), icon: <WalletIcon /> },
         ]}
       />

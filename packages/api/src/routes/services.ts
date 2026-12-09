@@ -50,8 +50,17 @@ const ServiceInput = z.object({
 export const services = new OpenAPIHono<AppEnv>();
 
 const P = "/properties/:propertyId/services";
-for (const path of [`${P}/desk`, `${P}/items`, `${P}/items/:serviceId`, `${P}/orders`, `${P}/orders/:orderId/void`])
-  services.use(path, ...moduleGuard({ read: "services:read", write: "services:write", feature: "services" }));
+for (const path of [
+  `${P}/desk`,
+  `${P}/items`,
+  `${P}/items/:serviceId`,
+  `${P}/orders`,
+  `${P}/orders/:orderId/void`,
+])
+  services.use(
+    path,
+    ...moduleGuard({ read: "services:read", write: "services:write", feature: "services" }),
+  );
 
 const tags = ["Other services"];
 
@@ -60,7 +69,8 @@ services.openapi(
     method: "get",
     path: "/properties/{propertyId}/services/desk",
     tags,
-    summary: "For the sale dialog: active services, in-house rooms, tax rates, whether the drawer is open",
+    summary:
+      "For the sale dialog: active services, in-house rooms, tax rates, whether the drawer is open",
     request: { params: PropertyParams },
     responses: { 200: ok(View("ServiceDesk")), ...errorResponses },
   }),
@@ -94,9 +104,11 @@ services.openapi(
     request: {
       params: PropertyParams,
       ...body(
-        ServiceInput.extend({ kind: z.enum(SERVICE_KINDS), name: text(80).min(1), pricePaisa: Price }).openapi(
-          "NewServiceItem",
-        ),
+        ServiceInput.extend({
+          kind: z.enum(SERVICE_KINDS),
+          name: text(80).min(1),
+          pricePaisa: Price,
+        }).openapi("NewServiceItem"),
       ),
     },
     responses: { 201: ok(View("ServiceItem"), "Created"), ...errorResponses },
@@ -104,8 +116,15 @@ services.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const s = await runOps(() => c.var.tx((tx) => createServiceItem(tx, actorOf(c), { ...input, propertyId })));
-    c.set("audit", { action: "service.item_create", entity: "service_item", entityId: s.id, after: input });
+    const s = await runOps(() =>
+      c.var.tx((tx) => createServiceItem(tx, actorOf(c), { ...input, propertyId })),
+    );
+    c.set("audit", {
+      action: "service.item_create",
+      entity: "service_item",
+      entityId: s.id,
+      after: input,
+    });
     return c.json(s, 201);
   },
 );
@@ -125,8 +144,15 @@ services.openapi(
   async (c) => {
     const { propertyId, serviceId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const s = await runOps(() => c.var.tx((tx) => updateServiceItem(tx, { ...input, propertyId, serviceId })));
-    c.set("audit", { action: "service.item_update", entity: "service_item", entityId: serviceId, after: input });
+    const s = await runOps(() =>
+      c.var.tx((tx) => updateServiceItem(tx, { ...input, propertyId, serviceId })),
+    );
+    c.set("audit", {
+      action: "service.item_update",
+      entity: "service_item",
+      entityId: serviceId,
+      after: input,
+    });
     return c.json(s, 200);
   },
 );
@@ -163,7 +189,8 @@ services.openapi(
     method: "post",
     path: "/properties/{propertyId}/services/orders",
     tags,
-    summary: "Sell a service: post it to an in-house guest's folio, or take cash into the front desk drawer",
+    summary:
+      "Sell a service: post it to an in-house guest's folio, or take cash into the front desk drawer",
     request: {
       params: PropertyParams,
       ...body(
@@ -186,8 +213,15 @@ services.openapi(
   async (c) => {
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json");
-    const o = await runOps(() => c.var.tx((tx) => sellService(tx, actorOf(c), { ...input, propertyId })));
-    c.set("audit", { action: "service.sell", entity: "service_order", entityId: o.id, after: input });
+    const o = await runOps(() =>
+      c.var.tx((tx) => sellService(tx, actorOf(c), { ...input, propertyId })),
+    );
+    c.set("audit", {
+      action: "service.sell",
+      entity: "service_order",
+      entityId: o.id,
+      after: input,
+    });
     return c.json(o, 201);
   },
 );
@@ -200,7 +234,9 @@ services.openapi(
     summary: "Void a sale: the folio line is reversed or the cash goes back out of the drawer",
     request: {
       params: OrderParams,
-      ...body(z.object({ reason: text(300).min(3), expectedVersion: Version }).openapi("VoidServiceSale")),
+      ...body(
+        z.object({ reason: text(300).min(3), expectedVersion: Version }).openapi("VoidServiceSale"),
+      ),
     },
     responses: { 200: ok(View("ServiceOrder")), ...errorResponses },
   }),
@@ -210,7 +246,12 @@ services.openapi(
     const o = await runOps(() =>
       c.var.tx((tx) => voidServiceOrder(tx, actorOf(c), { ...input, propertyId, orderId })),
     );
-    c.set("audit", { action: "service.void", entity: "service_order", entityId: orderId, after: input });
+    c.set("audit", {
+      action: "service.void",
+      entity: "service_order",
+      entityId: orderId,
+      after: input,
+    });
     return c.json(o, 200);
   },
 );

@@ -83,7 +83,13 @@ export const getProfitAndLoss = async (
       group by 1`),
   );
 
-  const spent = rows<{ category_id: string; name: string; name_bn: string | null; month: number; amount: string }>(
+  const spent = rows<{
+    category_id: string;
+    name: string;
+    name_bn: string | null;
+    month: number;
+    amount: string;
+  }>(
     await tx.execute(sql`
       select e.category_id, c.name, c.name_bn, extract(month from e.expense_date)::int as month,
         sum(e.amount_paisa)::bigint as amount
@@ -110,9 +116,27 @@ export const getProfitAndLoss = async (
     year: input.year,
     throughMonth: throughMonth || 12,
     income: [
-      ...folio.map((r) => ({ source: r.source, month: r.month, net: n(r.net), serviceCharge: n(r.sc), vat: n(r.vat) })),
-      ...pos.map((r) => ({ source: "restaurant" as const, month: r.month, net: n(r.net), serviceCharge: n(r.sc), vat: n(r.vat) })),
-      ...serviceCash.map((r) => ({ source: "services" as const, month: r.month, net: n(r.net), serviceCharge: n(r.sc), vat: n(r.vat) })),
+      ...folio.map((r) => ({
+        source: r.source,
+        month: r.month,
+        net: n(r.net),
+        serviceCharge: n(r.sc),
+        vat: n(r.vat),
+      })),
+      ...pos.map((r) => ({
+        source: "restaurant" as const,
+        month: r.month,
+        net: n(r.net),
+        serviceCharge: n(r.sc),
+        vat: n(r.vat),
+      })),
+      ...serviceCash.map((r) => ({
+        source: "services" as const,
+        month: r.month,
+        net: n(r.net),
+        serviceCharge: n(r.sc),
+        vat: n(r.vat),
+      })),
     ],
     expenses: [
       ...spent.map((r) => ({
@@ -123,7 +147,12 @@ export const getProfitAndLoss = async (
       })),
       ...unrecorded
         .filter((r) => n(r.amount) !== 0)
-        .map((r) => ({ categoryId: null, name: UNRECORDED_CASH_LABEL, month: r.month, amount: n(r.amount) })),
+        .map((r) => ({
+          categoryId: null,
+          name: UNRECORDED_CASH_LABEL,
+          month: r.month,
+          amount: n(r.amount),
+        })),
     ],
   });
   return { ...pnl, propertyName: day.name, today: day.today, future: throughMonth === 0 };

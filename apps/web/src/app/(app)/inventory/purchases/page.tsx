@@ -18,9 +18,7 @@ export default async function InventoryPurchasesPage({ searchParams }: Props) {
     `/inventory/purchase-orders${status === "all" ? "" : `?status=${status}`}`,
   );
   const suppliers = await ctx.load<Supplier[]>("/inventory/suppliers");
-  const items = ctx.canWrite
-    ? (await ctx.load<StockItems>("/inventory/items")).items
-    : [];
+  const items = ctx.canWrite ? (await ctx.load<StockItems>("/inventory/items")).items : [];
   return (
     <div className="flex flex-col gap-6">
       {header}

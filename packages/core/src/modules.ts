@@ -242,8 +242,7 @@ export const MODULES: ModuleDef[] = [
     icon: "Receipt",
     feature: "expenses",
     label: { en: "Expenses", bn: "খরচ" },
-    description:
-      "Expenses with a receipt photo and a category, paid from a cashbox or the bank.",
+    description: "Expenses with a receipt photo and a category, paid from a cashbox or the bank.",
     tabs: [t("expenses", "Expenses", "খরচ"), t("categories", "Categories", "ক্যাটাগরি")],
   },
   {

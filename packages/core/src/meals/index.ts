@@ -24,10 +24,34 @@ export type MealFlags = { breakfast: boolean; lunch: boolean; dinner: boolean };
 
 /** Plans a new property starts with. Prices are 0 (included in the room rate) until set. */
 export const DEFAULT_MEAL_PLANS: readonly ({ code: string; name: Label } & MealFlags)[] = [
-  { code: "EP", name: { en: "Room only", bn: "শুধু রুম" }, breakfast: false, lunch: false, dinner: false },
-  { code: "CP", name: { en: "Bed & breakfast", bn: "রুম ও সকালের নাস্তা" }, breakfast: true, lunch: false, dinner: false },
-  { code: "MAP", name: { en: "Half board", bn: "হাফ বোর্ড" }, breakfast: true, lunch: false, dinner: true },
-  { code: "AP", name: { en: "Full board", bn: "ফুল বোর্ড" }, breakfast: true, lunch: true, dinner: true },
+  {
+    code: "EP",
+    name: { en: "Room only", bn: "শুধু রুম" },
+    breakfast: false,
+    lunch: false,
+    dinner: false,
+  },
+  {
+    code: "CP",
+    name: { en: "Bed & breakfast", bn: "রুম ও সকালের নাস্তা" },
+    breakfast: true,
+    lunch: false,
+    dinner: false,
+  },
+  {
+    code: "MAP",
+    name: { en: "Half board", bn: "হাফ বোর্ড" },
+    breakfast: true,
+    lunch: false,
+    dinner: true,
+  },
+  {
+    code: "AP",
+    name: { en: "Full board", bn: "ফুল বোর্ড" },
+    breakfast: true,
+    lunch: true,
+    dinner: true,
+  },
 ];
 
 export const isMealServedOn = (
@@ -59,7 +83,15 @@ export type MealCount = {
   total: number;
   /** Covers by plan code, e.g. { CP: 6, AP: 4 }. */
   byPlan: Record<string, number>;
-  bookings: { bookingId: string; code: string; guestName: string; rooms: string[]; adults: number; children: number; planCode: string }[];
+  bookings: {
+    bookingId: string;
+    code: string;
+    guestName: string;
+    rooms: string[];
+    adults: number;
+    children: number;
+    planCode: string;
+  }[];
 };
 
 /** Covers per meal on a date. Cancelled and no-show stays never count. */
@@ -83,7 +115,9 @@ export const mealCounts = (stays: readonly MealStay[], date: IsoDate): MealCount
       });
     }
     out.total = out.adults + out.children;
-    out.bookings.sort((a, b) => (a.rooms[0] ?? "~").localeCompare(b.rooms[0] ?? "~", "en", { numeric: true }));
+    out.bookings.sort((a, b) =>
+      (a.rooms[0] ?? "~").localeCompare(b.rooms[0] ?? "~", "en", { numeric: true }),
+    );
     return out;
   });
 

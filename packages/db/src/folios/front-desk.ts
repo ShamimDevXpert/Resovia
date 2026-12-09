@@ -242,7 +242,9 @@ export const checkIn = async (tx: Tx, input: CheckInInput, ctx: Ctx) => {
   if (meal) charges.push(meal.charge);
   const posted = await postCharges(tx, ctx, folio, charges, settings.rates);
   if (meal) {
-    const line = posted.find((l) => l.kind === "extra" && l.description === meal.charge.description);
+    const line = posted.find(
+      (l) => l.kind === "extra" && l.description === meal.charge.description,
+    );
     if (line)
       await recordMealCharge(tx, ctx, {
         propertyId: input.propertyId,

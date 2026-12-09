@@ -28,7 +28,16 @@ import { businessDay, drawerName } from "@/components/cashbox/format";
 import { apiSend } from "@/components/rooms-rates/client-api";
 import { Field, FormDialog, text } from "@/components/rooms-rates/form";
 import { useLocale, useT } from "@/i18n/client";
-import { Money, named, Pager, readTaka, ReasonDialog, useFilters, useTaka, useWrite } from "../ops/kit";
+import {
+  Money,
+  named,
+  Pager,
+  readTaka,
+  ReasonDialog,
+  useFilters,
+  useTaka,
+  useWrite,
+} from "../ops/kit";
 import type { Expense, ExpenseForm, Expenses } from "../ops/types";
 
 export type ExpenseQuery = {
@@ -47,7 +56,10 @@ async function uploadReceipt(
   propertyId: string,
   file: File,
 ): Promise<{ ok: true; receipt: Receipt } | { ok: false; message?: string }> {
-  if (!(RECEIPT_CONTENT_TYPES as readonly string[]).includes(file.type) || file.size > RECEIPT_MAX_BYTES)
+  if (
+    !(RECEIPT_CONTENT_TYPES as readonly string[]).includes(file.type) ||
+    file.size > RECEIPT_MAX_BYTES
+  )
     return { ok: false };
   const signed = await apiSend<{ key: string; uploadUrl: string }>(
     "POST",
@@ -103,7 +115,11 @@ export function ExpensesScreen({
     if (!id) return;
     const up = await uploadReceipt(propertyId, file);
     if (!up.ok) return toast({ tone: "danger", text: up.message ?? t("expenses.receiptRejected") });
-    const res = await apiSend("POST", `/properties/${propertyId}/expenses/${id}/receipt`, up.receipt);
+    const res = await apiSend(
+      "POST",
+      `/properties/${propertyId}/expenses/${id}/receipt`,
+      up.receipt,
+    );
     if (!res.ok) return toast({ tone: "danger", text: res.message });
     toast({ tone: "success", text: t("expenses.receiptAttached") });
     router.refresh();
@@ -133,7 +149,9 @@ export function ExpensesScreen({
           const e = row.original;
           return (
             <div className="flex flex-col text-sm">
-              <span className={e.status === "void" ? "line-through" : "font-medium"}>{e.description}</span>
+              <span className={e.status === "void" ? "line-through" : "font-medium"}>
+                {e.description}
+              </span>
               <span className="text-xs text-muted-foreground">
                 {[e.supplier?.name, e.purchaseOrder?.code, e.reference].filter(Boolean).join(" · ")}
               </span>
@@ -149,7 +167,9 @@ export function ExpensesScreen({
           return e.paidFrom === "bank" ? (
             t("expenses.bank")
           ) : (
-            <span>{e.cashbox ? drawerName(e.cashbox, t("expenses.frontDesk")) : t("expenses.cash")}</span>
+            <span>
+              {e.cashbox ? drawerName(e.cashbox, t("expenses.frontDesk")) : t("expenses.cash")}
+            </span>
           );
         },
       },
@@ -159,7 +179,9 @@ export function ExpensesScreen({
         cell: ({ row }) => (
           <Money
             paisa={row.original.amountPaisa}
-            className={row.original.status === "void" ? "text-muted-foreground line-through" : "font-medium"}
+            className={
+              row.original.status === "void" ? "text-muted-foreground line-through" : "font-medium"
+            }
           />
         ),
       },
@@ -235,8 +257,16 @@ export function ExpensesScreen({
       <StatStrip
         items={[
           { label: t("expenses.total"), value: formatTaka(data.totalPaisa), icon: <WalletIcon /> },
-          { label: t("expenses.fromCash"), value: formatTaka(data.cashPaisa), icon: <BanknoteIcon /> },
-          { label: t("expenses.fromBank"), value: formatTaka(data.bankPaisa), icon: <LandmarkIcon /> },
+          {
+            label: t("expenses.fromCash"),
+            value: formatTaka(data.cashPaisa),
+            icon: <BanknoteIcon />,
+          },
+          {
+            label: t("expenses.fromBank"),
+            value: formatTaka(data.bankPaisa),
+            icon: <LandmarkIcon />,
+          },
         ]}
       />
       {data.byCategory.length > 0 && (
@@ -415,7 +445,8 @@ function AddExpenseDialog({
       "POST",
       `/properties/${propertyId}/expenses`,
       {
-        expenseDate: paidFrom === "cashbox" ? form.today : (text(data, "expenseDate") ?? form.today),
+        expenseDate:
+          paidFrom === "cashbox" ? form.today : (text(data, "expenseDate") ?? form.today),
         categoryId: text(data, "categoryId") ?? undefined,
         supplierId: supplierId || null,
         purchaseOrderId: poId || null,
@@ -441,7 +472,10 @@ function AddExpenseDialog({
     >
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("expenses.paidFrom")}>
-          <NativeSelect value={paidFrom} onChange={(e) => setPaidFrom(e.target.value as "cashbox" | "bank")}>
+          <NativeSelect
+            value={paidFrom}
+            onChange={(e) => setPaidFrom(e.target.value as "cashbox" | "bank")}
+          >
             <option value="cashbox" disabled={!form.openDrawers.length}>
               {t("expenses.cash")}
             </option>
@@ -533,7 +567,9 @@ function AddExpenseDialog({
           name="description"
           required
           maxLength={200}
-          defaultValue={po ? t("expenses.poPayment", { code: po.code, supplier: po.supplier.name }) : ""}
+          defaultValue={
+            po ? t("expenses.poPayment", { code: po.code, supplier: po.supplier.name }) : ""
+          }
         />
       </Field>
       {paidFrom === "bank" && (

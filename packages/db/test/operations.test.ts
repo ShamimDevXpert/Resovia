@@ -67,7 +67,8 @@ const expectCode = async (promise: Promise<unknown>, code: string) => {
 
 beforeAll(async () => {
   const db = owner.db;
-  for (const id of [T, OTHER]) await db.insert(s.tenants).values({ id, name: "O", slug: `o-${id}` });
+  for (const id of [T, OTHER])
+    await db.insert(s.tenants).values({ id, name: "O", slug: `o-${id}` });
   const [p] = await db
     .insert(s.properties)
     .values({ tenantId: T, type: "hotel", name: "Hill View", slug: "main" })
@@ -77,7 +78,9 @@ beforeAll(async () => {
     (await db.select().from(s.roles).where(isNull(s.roles.tenantId))).map((r) => [r.key, r.id]),
   );
   await db.insert(s.user).values({ id: MANAGER, name: "Mita Manager", email: `${MANAGER}@t.test` });
-  await db.insert(s.memberships).values({ tenantId: T, userId: MANAGER, roleId: roleIds.get("manager")! });
+  await db
+    .insert(s.memberships)
+    .values({ tenantId: T, userId: MANAGER, roleId: roleIds.get("manager")! });
   await inTenant((tx) => setupCashboxes(tx, propertyId, actor));
   const [box] = await inTenant((tx) =>
     tx
@@ -104,7 +107,10 @@ describe("inventory", () => {
       createSupplier(tx, actor, { propertyId, name: "Karwan Bazar Traders", phone: "01711000000" }),
     );
     supplierId = sup.id;
-    await expectCode(inTenant((tx) => createSupplier(tx, actor, { propertyId, name: "karwan bazar traders" })), "duplicate");
+    await expectCode(
+      inTenant((tx) => createSupplier(tx, actor, { propertyId, name: "karwan bazar traders" })),
+      "duplicate",
+    );
     const rice = await inTenant((tx) =>
       createStockItem(tx, actor, {
         propertyId,
@@ -117,9 +123,19 @@ describe("inventory", () => {
       }),
     );
     item.rice = rice.id;
-    expect(rice).toMatchObject({ onHandMilli: 50_000, avgCostPaisa: 7_000, valuePaisa: 350_000, level: "ok" });
+    expect(rice).toMatchObject({
+      onHandMilli: 50_000,
+      avgCostPaisa: 7_000,
+      valuePaisa: 350_000,
+      level: "ok",
+    });
     const soap = await inTenant((tx) =>
-      createStockItem(tx, actor, { propertyId, name: "Guest soap", unit: "pcs", reorderLevelMilli: 100_000 }),
+      createStockItem(tx, actor, {
+        propertyId,
+        name: "Guest soap",
+        unit: "pcs",
+        reorderLevelMilli: 100_000,
+      }),
     );
     item.soap = soap.id;
     expect(soap.level).toBe("out");
@@ -185,7 +201,9 @@ describe("inventory", () => {
     // (37.5 kg × ৳70 + 25 kg × ৳76) / 62.5 kg = ৳72.40
     expect(rice).toMatchObject({ onHandMilli: 62_500, avgCostPaisa: 7_240 });
     await expectCode(
-      inTenant((tx) => cancelPurchaseOrder(tx, actor, { propertyId, poId: po.id, reason: "Changed mind" })),
+      inTenant((tx) =>
+        cancelPurchaseOrder(tx, actor, { propertyId, poId: po.id, reason: "Changed mind" }),
+      ),
       "transition_refused",
     );
     const full = await inTenant((tx) =>
@@ -199,25 +217,45 @@ describe("inventory", () => {
     // The delivery note's price wins.
     expect(full.totalPaisa).toBe(190_000 + 280_000);
     const soap = await inTenant((tx) => getStockItem(tx, propertyId, item.soap!));
-    expect(soap).toMatchObject({ onHandMilli: 200_000, avgCostPaisa: 1_400, defaultSupplierId: supplierId });
+    expect(soap).toMatchObject({
+      onHandMilli: 200_000,
+      avgCostPaisa: 1_400,
+      defaultSupplierId: supplierId,
+    });
   });
 
   it("counts stock, records waste and reverses a receipt off its order", async () => {
     const counted = await inTenant((tx) =>
-      adjustStock(tx, actor, { propertyId, itemId: item.rice!, mode: "set", quantityMilli: 61_000, reason: "count" }),
+      adjustStock(tx, actor, {
+        propertyId,
+        itemId: item.rice!,
+        mode: "set",
+        quantityMilli: 61_000,
+        reason: "count",
+      }),
     );
     expect(counted).toMatchObject({ deltaMilli: -1_500, balanceMilli: 61_000 });
     await expectCode(
       inTenant((tx) =>
-        adjustStock(tx, actor, { propertyId, itemId: item.rice!, mode: "set", quantityMilli: 61_000, reason: "count" }),
+        adjustStock(tx, actor, {
+          propertyId,
+          itemId: item.rice!,
+          mode: "set",
+          quantityMilli: 61_000,
+          reason: "count",
+        }),
       ),
       "invalid_request",
     );
     const moves = await inTenant((tx) => listStockMoves(tx, propertyId, { itemId: item.soap! }));
     const receipt = moves.items.find((m) => m.kind === "purchase")!;
-    await inTenant((tx) => reverseStockMove(tx, actor, { propertyId, moveId: receipt.id, note: "Wrong box" }));
+    await inTenant((tx) =>
+      reverseStockMove(tx, actor, { propertyId, moveId: receipt.id, note: "Wrong box" }),
+    );
     await expectCode(
-      inTenant((tx) => reverseStockMove(tx, actor, { propertyId, moveId: receipt.id, note: "Again" })),
+      inTenant((tx) =>
+        reverseStockMove(tx, actor, { propertyId, moveId: receipt.id, note: "Again" }),
+      ),
       "already_reversed",
     );
     const po = await inTenant((tx) => getPurchaseOrder(tx, propertyId, receipt.purchaseOrder!.id));
@@ -228,7 +266,11 @@ describe("inventory", () => {
 
   it("flags low and out-of-stock items", async () => {
     await inTenant((tx) =>
-      issueStock(tx, actor, { propertyId, department: "kitchen", lines: [{ itemId: item.rice!, quantityMilli: 45_000 }] }),
+      issueStock(tx, actor, {
+        propertyId,
+        department: "kitchen",
+        lines: [{ itemId: item.rice!, quantityMilli: 45_000 }],
+      }),
     );
     const list = await inTenant((tx) => listStockItems(tx, propertyId, { show: "low" }));
     expect(list.items.map((i) => [i.name, i.level]).sort()).toEqual([
@@ -241,7 +283,10 @@ describe("inventory", () => {
 
   it("keeps stock moves append-only for the app role and other tenants out", async () => {
     const err = await inTenant((tx) =>
-      tx.update(s.stockMoves).set({ note: "edited" }).where(eq(s.stockMoves.propertyId, propertyId)),
+      tx
+        .update(s.stockMoves)
+        .set({ note: "edited" })
+        .where(eq(s.stockMoves.propertyId, propertyId)),
     ).then(
       () => null,
       (e: unknown) => e,
@@ -270,7 +315,9 @@ describe("expenses", () => {
       ),
       "cashbox_not_open",
     );
-    await inTenant((tx) => openCashboxSession(tx, { propertyId, cashboxId: frontDeskId, floatPaisa: 500_000 }, actor));
+    await inTenant((tx) =>
+      openCashboxSession(tx, { propertyId, cashboxId: frontDeskId, floatPaisa: 500_000 }, actor),
+    );
   });
 
   it("pays cash out of the drawer as a petty expense, and voids it back", async () => {
@@ -289,7 +336,12 @@ describe("expenses", () => {
     const [entry] = await inTenant((tx) =>
       tx.select().from(s.cashboxEntries).where(eq(s.cashboxEntries.sourceId, e.id)),
     );
-    expect(entry).toMatchObject({ direction: "out", category: "petty_expense", amountPaisa: 30_000, sourceType: "expense" });
+    expect(entry).toMatchObject({
+      direction: "out",
+      category: "petty_expense",
+      amountPaisa: 30_000,
+      sourceType: "expense",
+    });
     cashEntryOf = entry!.id;
     // The Cashbox screen cannot reverse it behind Expenses' back.
     const direct = await inTenant((tx) =>
@@ -312,7 +364,9 @@ describe("expenses", () => {
       ),
       "invalid_request",
     );
-    const voided = await inTenant((tx) => voidExpense(tx, actor, { propertyId, expenseId: e.id, reason: "Wrong amount" }));
+    const voided = await inTenant((tx) =>
+      voidExpense(tx, actor, { propertyId, expenseId: e.id, reason: "Wrong amount" }),
+    );
     expect(voided.status).toBe("void");
     await expectCode(
       inTenant((tx) => voidExpense(tx, actor, { propertyId, expenseId: e.id, reason: "Again" })),
@@ -325,7 +379,9 @@ describe("expenses", () => {
   });
 
   it("pays a supplier against a purchase order, from the bank, never more than owed", async () => {
-    const [po] = await inTenant((tx) => tx.select().from(s.purchaseOrders).where(eq(s.purchaseOrders.propertyId, propertyId)));
+    const [po] = await inTenant((tx) =>
+      tx.select().from(s.purchaseOrders).where(eq(s.purchaseOrders.propertyId, propertyId)),
+    );
     await expectCode(
       inTenant((tx) =>
         createExpense(tx, actor, {
@@ -351,13 +407,18 @@ describe("expenses", () => {
     );
     expect(paid.category.name).toBe("Purchases & stock");
     expect(paid.supplier?.name).toBe("Karwan Bazar Traders");
-    expect((await inTenant((tx) => getPurchaseOrder(tx, propertyId, po!.id))).paidPaisa).toBe(100_000);
+    expect((await inTenant((tx) => getPurchaseOrder(tx, propertyId, po!.id))).paidPaisa).toBe(
+      100_000,
+    );
     await expectCode(
       inTenant((tx) =>
         attachExpenseReceipt(tx, actor, {
           propertyId,
           expenseId: paid.id,
-          receipt: { key: `tenants/${OTHER}/properties/${propertyId}/receipts/x`, contentType: "image/jpeg" },
+          receipt: {
+            key: `tenants/${OTHER}/properties/${propertyId}/receipts/x`,
+            contentType: "image/jpeg",
+          },
         }),
       ),
       "invalid_request",
@@ -366,7 +427,10 @@ describe("expenses", () => {
       attachExpenseReceipt(tx, actor, {
         propertyId,
         expenseId: paid.id,
-        receipt: { key: `tenants/${T}/properties/${propertyId}/receipts/${randomUUID()}`, contentType: "image/jpeg" },
+        receipt: {
+          key: `tenants/${T}/properties/${propertyId}/receipts/${randomUUID()}`,
+          contentType: "image/jpeg",
+        },
       }),
     );
     expect(withReceipt.hasReceipt).toBe(true);
@@ -428,7 +492,13 @@ describe("other services and meal plans on a stay", () => {
       nightlyRates: [500_000, 500_000],
     });
     const laundry = await inTenant((tx) =>
-      createServiceItem(tx, actor, { propertyId, kind: "laundry", name: "Shirt wash", unit: "item", pricePaisa: 8_000 }),
+      createServiceItem(tx, actor, {
+        propertyId,
+        kind: "laundry",
+        name: "Shirt wash",
+        unit: "item",
+        pricePaisa: 8_000,
+      }),
     );
     laundryId = laundry.id;
   });
@@ -437,8 +507,17 @@ describe("other services and meal plans on a stay", () => {
     const plans = await inTenant((tx) => listMealPlans(tx, actor, propertyId));
     expect(plans.map((p) => p.code)).toEqual(["EP", "CP", "MAP", "AP"]);
     const cp = plans.find((p) => p.code === "CP")!;
-    await inTenant((tx) => updateMealPlan(tx, { propertyId, planId: cp.id, priceAdultPaisa: 50_000, priceChildPaisa: 25_000 }));
-    const set = await inTenant((tx) => setBookingMealPlan(tx, actor, { propertyId, bookingId, mealPlanId: cp.id }));
+    await inTenant((tx) =>
+      updateMealPlan(tx, {
+        propertyId,
+        planId: cp.id,
+        priceAdultPaisa: 50_000,
+        priceChildPaisa: 25_000,
+      }),
+    );
+    const set = await inTenant((tx) =>
+      setBookingMealPlan(tx, actor, { propertyId, bookingId, mealPlanId: cp.id }),
+    );
     expect(set.postedPaisa).toBe(0);
     await inTenant((tx) =>
       checkIn(
@@ -454,53 +533,114 @@ describe("other services and meal plans on a stay", () => {
         { ...actor, now: new Date(`${TODAY}T09:00:00Z`) },
       ),
     );
-    const lines = await inTenant((tx) => tx.select().from(s.folioLines).where(eq(s.folioLines.propertyId, propertyId)));
+    const lines = await inTenant((tx) =>
+      tx.select().from(s.folioLines).where(eq(s.folioLines.propertyId, propertyId)),
+    );
     const meal = lines.find((l) => l.description.startsWith("Meal plan CP"))!;
     // 2 nights × (2 × ৳500 + 1 × ৳250) = ৳2,500 net.
     expect(meal.amountPaisa).toBe(250_000);
-    const count = await inTenant((tx) => getMealCount(tx, actor, { propertyId, date: addDays(TODAY, 1) }));
+    const count = await inTenant((tx) =>
+      getMealCount(tx, actor, { propertyId, date: addDays(TODAY, 1) }),
+    );
     const breakfast = count.meals.find((m) => m.meal === "breakfast")!;
     expect(breakfast).toMatchObject({ adults: 2, children: 1, total: 3, byPlan: { CP: 3 } });
     expect(breakfast.bookings[0]!.rooms).toEqual(["204"]);
     expect(count.meals.find((m) => m.meal === "dinner")!.total).toBe(0);
     // Breakfast on the arrival day is not theirs; on the departure day it is.
     expect(count.forecast[0]!.breakfast).toBe(3);
-    const arrival = await inTenant((tx) => getMealCount(tx, actor, { propertyId, date: TODAY, days: 3 }));
+    const arrival = await inTenant((tx) =>
+      getMealCount(tx, actor, { propertyId, date: TODAY, days: 3 }),
+    );
     expect(arrival.forecast.map((d) => d.breakfast)).toEqual([0, 3, 3]);
   });
 
   it("switches the plan in house: old charge reversed, new one posted", async () => {
     const custom = await inTenant((tx) =>
-      createMealPlan(tx, actor, { propertyId, code: "HB2", name: "Half board special", breakfast: true, dinner: true, priceAdultPaisa: 90_000 }),
+      createMealPlan(tx, actor, {
+        propertyId,
+        code: "HB2",
+        name: "Half board special",
+        breakfast: true,
+        dinner: true,
+        priceAdultPaisa: 90_000,
+      }),
     );
-    const res = await inTenant((tx) => setBookingMealPlan(tx, actor, { propertyId, bookingId, mealPlanId: custom.id }));
+    const res = await inTenant((tx) =>
+      setBookingMealPlan(tx, actor, { propertyId, bookingId, mealPlanId: custom.id }),
+    );
     // 2 nights × 2 adults × ৳900 = ৳3,600 net, plus service charge and VAT.
     expect(res.postedPaisa).toBeGreaterThan(360_000);
-    const lines = await inTenant((tx) => tx.select().from(s.folioLines).where(eq(s.folioLines.propertyId, propertyId)));
-    expect(lines.filter((l) => l.description.includes("Meal plan CP")).map((l) => l.amountPaisa).sort()).toEqual([-250_000, 250_000]);
+    const lines = await inTenant((tx) =>
+      tx.select().from(s.folioLines).where(eq(s.folioLines.propertyId, propertyId)),
+    );
+    expect(
+      lines
+        .filter((l) => l.description.includes("Meal plan CP"))
+        .map((l) => l.amountPaisa)
+        .sort(),
+    ).toEqual([-250_000, 250_000]);
     const count = await inTenant((tx) => getMealCount(tx, actor, { propertyId, date: TODAY }));
     expect(count.meals.find((m) => m.meal === "dinner")!.total).toBe(3);
   });
 
   it("sells a service to the folio or for cash, and voids both ways", async () => {
     const folio = await inTenant((tx) =>
-      sellService(tx, actor, { propertyId, serviceId: laundryId, quantity: 3, settleMethod: "folio", bookingId, roomId }),
+      sellService(tx, actor, {
+        propertyId,
+        serviceId: laundryId,
+        quantity: 3,
+        settleMethod: "folio",
+        bookingId,
+        roomId,
+      }),
     );
     // ৳240 + 10% SC = ৳264, + 15% VAT on that = ৳303.60.
-    expect(folio).toMatchObject({ code: "SV-0001", amountPaisa: 24_000, serviceChargePaisa: 2_400, vatPaisa: 3_960, totalPaisa: 30_360, guestName: "Farhan Kabir" });
+    expect(folio).toMatchObject({
+      code: "SV-0001",
+      amountPaisa: 24_000,
+      serviceChargePaisa: 2_400,
+      vatPaisa: 3_960,
+      totalPaisa: 30_360,
+      guestName: "Farhan Kabir",
+    });
     const cash = await inTenant((tx) =>
-      sellService(tx, actor, { propertyId, serviceId: laundryId, quantity: 1, settleMethod: "cash", guestName: "Walk-in" }),
+      sellService(tx, actor, {
+        propertyId,
+        serviceId: laundryId,
+        quantity: 1,
+        settleMethod: "cash",
+        guestName: "Walk-in",
+      }),
     );
-    const [entry] = await inTenant((tx) => tx.select().from(s.cashboxEntries).where(eq(s.cashboxEntries.sourceId, cash.id)));
-    expect(entry).toMatchObject({ direction: "in", category: "other_services", amountPaisa: cash.totalPaisa });
-    await inTenant((tx) => voidServiceOrder(tx, actor, { propertyId, orderId: folio.id, reason: "Not ours" }));
-    await inTenant((tx) => voidServiceOrder(tx, actor, { propertyId, orderId: cash.id, reason: "Refunded" }));
+    const [entry] = await inTenant((tx) =>
+      tx.select().from(s.cashboxEntries).where(eq(s.cashboxEntries.sourceId, cash.id)),
+    );
+    expect(entry).toMatchObject({
+      direction: "in",
+      category: "other_services",
+      amountPaisa: cash.totalPaisa,
+    });
+    await inTenant((tx) =>
+      voidServiceOrder(tx, actor, { propertyId, orderId: folio.id, reason: "Not ours" }),
+    );
+    await inTenant((tx) =>
+      voidServiceOrder(tx, actor, { propertyId, orderId: cash.id, reason: "Refunded" }),
+    );
     await expectCode(
-      inTenant((tx) => voidServiceOrder(tx, actor, { propertyId, orderId: cash.id, reason: "Again" })),
+      inTenant((tx) =>
+        voidServiceOrder(tx, actor, { propertyId, orderId: cash.id, reason: "Again" }),
+      ),
       "already_void",
     );
     await expectCode(
-      inTenant((tx) => sellService(tx, actor, { propertyId, serviceId: laundryId, quantity: 1, settleMethod: "folio" })),
+      inTenant((tx) =>
+        sellService(tx, actor, {
+          propertyId,
+          serviceId: laundryId,
+          quantity: 1,
+          settleMethod: "folio",
+        }),
+      ),
       "invalid_request",
     );
   });

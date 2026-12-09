@@ -28,7 +28,10 @@ const join = async (role: string): Promise<Member> => {
   expect(created.status).toBe(201);
   const token = String(created.json.inviteUrl).split("/").at(-1)!;
   const member = await signUp({ email });
-  const accepted = await call(`/invites/${token}/accept`, { method: "POST", cookie: member.cookie });
+  const accepted = await call(`/invites/${token}/accept`, {
+    method: "POST",
+    cookie: member.cookie,
+  });
   expect(accepted.status).toBe(200);
   return { ...member, tenantId: owner.tenantId, propertyId: owner.propertyId };
 };
@@ -58,8 +61,16 @@ describe("plan and permissions", () => {
   it("locks the modules out of Starter and needs a session", async () => {
     expect((await call(`${base}/inventory/items`)).status).toBe(401);
     const starter = await signUp({ businessName: "Tiny Guesthouse" });
-    for (const path of ["/inventory/items", "/expenses", "/services/items", "/meals/plans", "/finance/pnl"]) {
-      const res = await call(`/properties/${starter.propertyId}${path}`, { cookie: starter.cookie });
+    for (const path of [
+      "/inventory/items",
+      "/expenses",
+      "/services/items",
+      "/meals/plans",
+      "/finance/pnl",
+    ]) {
+      const res = await call(`/properties/${starter.propertyId}${path}`, {
+        cookie: starter.cookie,
+      });
       expect(res.status, path).toBe(402);
     }
   });
@@ -67,10 +78,14 @@ describe("plan and permissions", () => {
   it("lets each role do its own part only", async () => {
     expect((await as(cook, "GET", "/meals/count")).status).toBe(200);
     expect((await as(cook, "GET", "/inventory/items")).status).toBe(200);
-    expect((await as(cook, "POST", "/inventory/items", { name: "Salt", unit: "kg" })).status).toBe(403);
+    expect((await as(cook, "POST", "/inventory/items", { name: "Salt", unit: "kg" })).status).toBe(
+      403,
+    );
     expect((await as(frontDesk, "GET", "/expenses")).status).toBe(403);
     expect((await as(frontDesk, "GET", "/services/desk")).status).toBe(200);
-    expect((await as(frontDesk, "POST", "/meals/plans", { code: "X", name: "X" })).status).toBe(403);
+    expect((await as(frontDesk, "POST", "/meals/plans", { code: "X", name: "X" })).status).toBe(
+      403,
+    );
     expect((await as(accountant, "GET", "/finance/pnl")).status).toBe(200);
     expect((await as(accountant, "GET", "/expense-categories")).status).toBe(200);
   });
@@ -116,7 +131,11 @@ describe("inventory", () => {
     const received = await as(owner, "POST", `/inventory/purchase-orders/${po.json.id}/receive`, {
       lines: [{ lineId: po.json.lines[0].id, quantityMilli: 15_000 }],
     });
-    expect(received.json).toMatchObject({ status: "received", receivedValuePaisa: 300_000, duePaisa: 300_000 });
+    expect(received.json).toMatchObject({
+      status: "received",
+      receivedValuePaisa: 300_000,
+      duePaisa: 300_000,
+    });
   });
 });
 
@@ -129,7 +148,9 @@ describe("expenses", () => {
       sizeBytes: 50_000,
     });
     expect(upload.status).toBe(200);
-    expect(upload.json.key).toMatch(new RegExp(`^tenants/${owner.tenantId}/properties/${owner.propertyId}/receipts/`));
+    expect(upload.json.key).toMatch(
+      new RegExp(`^tenants/${owner.tenantId}/properties/${owner.propertyId}/receipts/`),
+    );
     objects.set(upload.json.key, { size: 50_000, contentType: "image/jpeg" });
     const key = crypto.randomUUID();
     const body = {
@@ -147,7 +168,11 @@ describe("expenses", () => {
     expect(again.json.id).toBe(first.json.id);
     const view = await as(accountant, "GET", `/expenses/${first.json.id}/receipt`);
     expect(view.json.url).toContain("?get");
-    const cash = await as(accountant, "POST", "/expenses", { ...body, paidFrom: "cashbox", receipt: null });
+    const cash = await as(accountant, "POST", "/expenses", {
+      ...body,
+      paidFrom: "cashbox",
+      receipt: null,
+    });
     expect(cash.status).toBe(409);
     expect(cash.json.error.code).toBe("cashbox_not_open");
 

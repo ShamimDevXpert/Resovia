@@ -157,17 +157,29 @@ export function MealPlansScreen({
           <legend className="mb-1.5 font-medium">{t("meals.meals")}</legend>
           {MEALS.map((m) => (
             <label key={m} className="flex items-center gap-2">
-              <input type="checkbox" name={m} defaultChecked={current ? current[m] : m === "breakfast"} />
+              <input
+                type="checkbox"
+                name={m}
+                defaultChecked={current ? current[m] : m === "breakfast"}
+              />
               {lbl(MEAL_LABELS[m], locale)}
             </label>
           ))}
         </fieldset>
         <div className="grid grid-cols-2 gap-3">
           <Field label={t("meals.adultPrice")} hint={t("meals.zeroIncluded")}>
-            <Input name="adult" inputMode="decimal" defaultValue={takaInput(current?.priceAdultPaisa ?? 0)} />
+            <Input
+              name="adult"
+              inputMode="decimal"
+              defaultValue={takaInput(current?.priceAdultPaisa ?? 0)}
+            />
           </Field>
           <Field label={t("meals.childPrice")}>
-            <Input name="child" inputMode="decimal" defaultValue={takaInput(current?.priceChildPaisa ?? 0)} />
+            <Input
+              name="child"
+              inputMode="decimal"
+              defaultValue={takaInput(current?.priceChildPaisa ?? 0)}
+            />
           </Field>
         </div>
         {current && (
