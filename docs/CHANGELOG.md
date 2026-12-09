@@ -2,6 +2,14 @@
 
 All notable changes to Resovia. Newest first.
 
+## Communication center, Guests & Chat, Website (2026-12-09)
+
+- Core: `@resovia/core/messaging` (events, channels, en/bn default templates, placeholders, SMS part counting, timing, phone normalising, review summary) and `@resovia/core/website` (themes, sections, content normalising, subdomain and domain checks, host routing). New permissions `communication:read/write`, `website:read/write`.
+- Database: migration `0013_communication_website` with `communication_settings`, `message_templates`, `message_automations`, `message_deliveries` (no deletes), `guest_portal_links`, `chat_messages` (insert-only), `guest_reviews`, `websites`; FORCE RLS on all; `SECURITY DEFINER` lookups for public pages and the scheduler.
+- API: templates, automations, delivery log, one-off messages, retry, run; guest profiles, chat with SSE, reviews; website draft, publish, subdomain, custom domain with TXT check, preview; public site, availability, online booking, stay page with chat, review form; `POST /cron/messages`; Inngest `guest-messages` every 5 minutes. SMS, WhatsApp and email go through a logging driver until providers are added.
+- Web: Guests & Chat (Guests, profiles, Chat, Reviews), Communication Center (Delivery log, Templates, Automations), Website Management (Design, Homepage, Rooms & offers, Domain, Preview); public site with three themes, booking engine (pay at property), guest stay page and review page; host routing in `proxy.ts`. English and Bangla.
+- Seed: Azure Bay's site live at `azure-bay-grand-resort`, three automations on, a chat with room 108, a published review and a sent SMS.
+
 ## Team & HR (2026-12-09)
 
 - Core: `@resovia/core/staff`: attendance states and remarks (Late from shift start plus grace, Checkout pending, Approved leave, Half day, Corrected), day summary, overnight shifts in the property time zone, Saturday-to-Friday weeks, leave days and balances (BD defaults: casual 10, sick 14, earned 16, unpaid), payroll lines and CSV in en/bn. New permissions `staff:approve` and `staff:payroll`.

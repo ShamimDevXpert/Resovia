@@ -13,7 +13,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Daily operations | Bookings                                                                                         | `/bookings`      | Starter                   | Shipped     |
 | Daily operations | Rooms & Accommodation                                                                            | `/rooms`         | Starter                   | Shipped     |
 | Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Shipped     |
-| Daily operations | Guests & Chat                                                                                    | `/guests`        | Starter                   | Placeholder |
+| Daily operations | Guests & Chat (Guests, Chat, Reviews)                                                            | `/guests`        | Starter                   | Shipped     |
 | Daily operations | Meals                                                                                            | `/meals`         | Business                  | Placeholder |
 | Property & team  | Team & HR (Overview, People, Attendance, Schedule, Leave, Payroll export, Departments, Roles)    | `/staff`         | Business (Full HR: Ultra) | Shipped     |
 | Property & team  | Inventory                                                                                        | `/inventory`     | Business                  | Placeholder |
@@ -26,8 +26,8 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Money & pricing  | Billing & Subscription                                                                           | `/billing`       | Starter                   | Shipped     |
 | Restaurant & bar | Restaurant & Bar (Overview, POS, Orders, Kitchen, Menu, Tables & QR, Reports, Cashbox, Settings) | `/restaurant`    | Business (or POS)         | Shipped     |
 | Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Shipped     |
-| Reports & online | Communication Center                                                                             | `/communication` | Business                  | Placeholder |
-| Reports & online | Website Management                                                                               | `/website`       | Starter                   | Placeholder |
+| Reports & online | Communication Center (Delivery log, Templates, Automations)                                      | `/communication` | Business                  | Shipped     |
+| Reports & online | Website Management (Design, Homepage, Rooms & offers, Domain)                                    | `/website`       | Starter                   | Shipped     |
 | Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Placeholder |
 | Platform         | Settings                                                                                         | `/settings`      | Starter                   | Placeholder |
 | Platform         | Help & Docs                                                                                      | `/help`          | Starter                   | Placeholder |
