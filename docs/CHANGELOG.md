@@ -2,6 +2,14 @@
 
 All notable changes to Resovia. Newest first.
 
+## Team & HR (2026-12-09)
+
+- Core: `@resovia/core/staff`: attendance states and remarks (Late from shift start plus grace, Checkout pending, Approved leave, Half day, Corrected), day summary, overnight shifts in the property time zone, Saturday-to-Friday weeks, leave days and balances (BD defaults: casual 10, sick 14, earned 16, unpaid), payroll lines and CSV in en/bn. New permissions `staff:approve` and `staff:payroll`.
+- Database: migration `0011_staff_hr` with `hr_settings` (Easy or Full HR per property), `departments`, `shifts`, `staff_profiles` (one per member, plus people without a login), `shift_schedule`, `attendance_records`, `attendance_corrections`, `leave_types`, `leave_requests` (no overlapping leave). FORCE RLS on all; attendance, corrections and leave cannot be deleted.
+- API: overview, mode switch, people, role changes, departments, daily attendance with bulk mark and "mark all not marked", corrections with approval, month history, shifts, weekly schedule with copy week, leave requests and approvals, payroll preview and CSV.
+- Web: Team & HR with an Easy / Full HR switch. Overview, People, Attendance (Daily, Corrections, History), Schedule, and under More: Leave, Payroll export, Departments, Roles. English and Bangla.
+- Seed: Full HR on for Azure Bay, departments, shifts, salaries, two people without a login, ten days of attendance, a late arrival today, approved and pending leave and a pending correction.
+
 ## Dashboard, night audit & reports (2026-12-09)
 
 - Core: `@resovia/core/night-audit` (business date, audit window, nights to post, no-show rule, one-page daily report in en/bn) and `@resovia/core/reports` (occupancy, ADR, RevPAR, revenue by source, CSV with BOM and formula defusing). New permission `night_audit:run`.
