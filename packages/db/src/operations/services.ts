@@ -468,14 +468,12 @@ export const listServiceOrders = async (
 /** Everything the sale dialog needs: the price list, in-house rooms, tax rates and whether the drawer is open. */
 export const getServiceDesk = async (tx: Tx, propertyId: string) => {
   const day = await propertyDay(tx, propertyId);
-  const [services, inHouseRooms, drawer] = await Promise.all([
-    listServiceItems(tx, propertyId),
-    listInHouseRooms(tx, propertyId),
-    requireOpenCashboxSession(tx, { propertyId }).then(
-      () => true,
-      () => false,
-    ),
-  ]);
+  const services = await listServiceItems(tx, propertyId);
+  const inHouseRooms = await listInHouseRooms(tx, propertyId);
+  const drawer = await requireOpenCashboxSession(tx, { propertyId }).then(
+    () => true,
+    () => false,
+  );
   return {
     today: day.today,
     rates: day.rates,

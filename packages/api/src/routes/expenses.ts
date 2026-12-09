@@ -109,23 +109,22 @@ expensesRoutes.openapi(
     const { propertyId } = c.req.valid("param");
     const data = await runOps(() =>
       c.var.tx(async (tx) => {
-        const [categories, suppliers, orders, day, drawers] = await Promise.all([
-          listExpenseCategories(tx, actorOf(c), propertyId),
-          listSuppliers(tx, propertyId),
-          listPurchaseOrders(tx, propertyId),
-          propertyDay(tx, propertyId),
-          tx
-            .select({ id: schema.cashboxes.id, name: schema.cashboxes.name, kind: schema.cashboxes.kind })
-            .from(schema.cashboxes)
-            .innerJoin(
-              schema.cashboxSessions,
-              and(
-                eq(schema.cashboxSessions.cashboxId, schema.cashboxes.id),
-                eq(schema.cashboxSessions.status, "open"),
-              ),
-            )
-            .where(eq(schema.cashboxes.propertyId, propertyId)),
-        ]);
+        // One connection per transaction: read one after another.
+        const categories = await listExpenseCategories(tx, actorOf(c), propertyId);
+        const suppliers = await listSuppliers(tx, propertyId);
+        const orders = await listPurchaseOrders(tx, propertyId);
+        const day = await propertyDay(tx, propertyId);
+        const drawers = await tx
+          .select({ id: schema.cashboxes.id, name: schema.cashboxes.name, kind: schema.cashboxes.kind })
+          .from(schema.cashboxes)
+          .innerJoin(
+            schema.cashboxSessions,
+            and(
+              eq(schema.cashboxSessions.cashboxId, schema.cashboxes.id),
+              eq(schema.cashboxSessions.status, "open"),
+            ),
+          )
+          .where(eq(schema.cashboxes.propertyId, propertyId));
         return {
           today: day.today,
           categories: categories.filter((x) => x.isActive),
