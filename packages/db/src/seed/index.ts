@@ -11,6 +11,7 @@ import { seedCashbox } from "./cashbox";
 import { DEMO_EXTRA_HOUSEKEEPERS, seedHousekeeping } from "./housekeeping";
 import { seedRestaurant } from "./restaurant";
 import { seedRoomsAndRates } from "./rooms";
+import { seedStaff } from "./staff";
 
 /** Password for every demo user. Dev and demo databases only. */
 export const DEMO_PASSWORD = "resovia-demo-123";
@@ -134,6 +135,12 @@ export async function seedDemo(db: Db) {
         managerUserId: idOf("restaurant_manager"),
         kitchenUserId: idOf("kitchen"),
         cashierUserId: idOf("cashier"),
+      });
+      await seedStaff(tx, {
+        tenantId: DEMO_TENANT_ID,
+        propertyId: property!.id,
+        hrUserId: idOf("hr"),
+        managerUserId: idOf("manager"),
       });
       await tx.insert(s.auditLogs).values({
         tenantId: DEMO_TENANT_ID,

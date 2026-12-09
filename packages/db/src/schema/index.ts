@@ -7,4 +7,5 @@ export * from "./cashbox";
 export * from "./housekeeping";
 export * from "./restaurant";
 export * from "./night-audit";
+export * from "./staff";
 export * from "./billing";
