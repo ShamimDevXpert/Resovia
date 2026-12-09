@@ -178,7 +178,7 @@ describe("trial → first invoice → paid", () => {
         actorUserId: OWNER,
       }),
     );
-    expect(await billingPaymentTenant(app.db as never, payment.tranId)).toBe(T);
+    expect(await billingPaymentTenant(app.db, payment.tranId)).toBe(T);
     await expectCode(
       inTenant((tx) =>
         recordBillingPaymentOutcome(

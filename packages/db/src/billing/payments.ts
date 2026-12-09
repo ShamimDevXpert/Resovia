@@ -1,7 +1,7 @@
 import { GATEWAY_MAX_PAISA, GATEWAY_MIN_PAISA } from "@resovia/core/billing";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
-import type { Tx } from "../client";
+import type { Db, Tx } from "../client";
 import { billingPayments } from "../schema/index";
 import { BillingError } from "./errors";
 import { applyPaidInvoice, getBillingInvoice } from "./subscription";
@@ -178,7 +178,7 @@ export async function markInvoicePaidManually(
 }
 
 /** Which tenant a gateway transaction belongs to (callbacks arrive without a session). */
-export async function billingPaymentTenant(tx: Tx, tranId: string): Promise<string | null> {
+export async function billingPaymentTenant(tx: Tx | Db, tranId: string): Promise<string | null> {
   const r = await tx.execute<{ tenant_id: string | null }>(
     sql`select app.billing_payment_tenant(${tranId}) as tenant_id`,
   );

@@ -1,4 +1,5 @@
 import type { Feature, Permission, RoleKey, SubscriptionLike } from "@resovia/core";
+import type { BillingState } from "@resovia/core/billing";
 import type { Tx } from "@resovia/db";
 
 export type AuthUser = {
@@ -21,6 +22,20 @@ export type TenantState = {
   propertyId: string | null;
   subscription: SubscriptionLike;
   features: ReadonlySet<Feature>;
+  /** Where the subscription stands; `readOnly` refuses writes outside Billing. */
+  billing: {
+    state: BillingState;
+    readOnly: boolean;
+    dueSince: Date | null;
+    graceEndsAt: Date | null;
+  };
+  /** Set while a platform admin views this tenant as support (always read-only). */
+  impersonation: {
+    sessionId: string;
+    adminUserId: string;
+    reason: string;
+    expiresAt: Date;
+  } | null;
 };
 
 export type AuditMeta = {
