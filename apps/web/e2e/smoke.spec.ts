@@ -38,7 +38,10 @@ test("sign up → onboarding → dashboard", async ({ page }) => {
 
   // Dashboard inside the app shell.
   await expect(page).toHaveURL(/\/dashboard\/today/);
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /^Good (morning|afternoon|evening), / }),
+  ).toBeVisible();
+  await expect(page.getByTestId("priorities")).toBeVisible();
   await expect(page.getByTestId("property-switcher")).toContainText(`Smoke Bay Resort ${id}`);
   const nav = page.getByRole("navigation", { name: "Modules" }).first();
   await expect(nav.getByRole("link", { name: "Bookings" })).toBeVisible();

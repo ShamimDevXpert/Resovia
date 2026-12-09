@@ -9,7 +9,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 
 | Group            | Module                                                                                           | Route            | Cheapest plan             | Status      |
 | ---------------- | ------------------------------------------------------------------------------------------------ | ---------------- | ------------------------- | ----------- |
-| Daily operations | Dashboard                                                                                        | `/dashboard`     | Starter                   | Placeholder |
+| Daily operations | Dashboard                                                                                        | `/dashboard`     | Starter                   | Shipped     |
 | Daily operations | Bookings                                                                                         | `/bookings`      | Starter                   | Shipped     |
 | Daily operations | Rooms & Accommodation                                                                            | `/rooms`         | Starter                   | Shipped     |
 | Daily operations | Housekeeping                                                                                     | `/housekeeping`  | Starter                   | Shipped     |
@@ -25,7 +25,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Money & pricing  | Expenses                                                                                         | `/expenses`      | Business                  | Placeholder |
 | Money & pricing  | Billing & Subscription                                                                           | `/billing`       | Starter                   | Shipped     |
 | Restaurant & bar | Restaurant & Bar (Overview, POS, Orders, Kitchen, Menu, Tables & QR, Reports, Cashbox, Settings) | `/restaurant`    | Business (or POS)         | Shipped     |
-| Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Placeholder |
+| Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Shipped     |
 | Reports & online | Communication Center                                                                             | `/communication` | Business                  | Placeholder |
 | Reports & online | Website Management                                                                               | `/website`       | Starter                   | Placeholder |
 | Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Placeholder |

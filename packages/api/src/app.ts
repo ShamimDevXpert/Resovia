@@ -12,6 +12,7 @@ import { guestDocuments } from "./routes/guest-documents";
 import { health } from "./routes/health";
 import { housekeeping } from "./routes/housekeeping";
 import { housekeepingEvents } from "./routes/housekeeping-events";
+import { insights } from "./routes/insights";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
 import { onboarding } from "./routes/onboarding";
@@ -79,6 +80,7 @@ export function createApp() {
     .route("/", restaurant)
     .route("/", restaurantEvents)
     .route("/", restaurantPublic)
+    .route("/", insights)
     .route("/", billing)
     .route("/", billingGateway)
     .route("/", admin)

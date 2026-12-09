@@ -2,7 +2,7 @@
  * Email sender. Phase 0 is a stub like sendSms: it logs to the server console
  * and never sends. A real provider plugs in here.
  */
-export type EmailMessage = { to: string; subject: string; text: string };
+export type EmailMessage = { to: string; subject: string; text: string; html?: string };
 
 const outbox: EmailMessage[] = [];
 

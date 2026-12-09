@@ -31,6 +31,8 @@ export const ROLE_LABELS: Record<RoleKey, { en: string; bn: string }> = {
 export const PERMISSIONS = [
   "*",
   "dashboard:read",
+  /** Run the night audit by hand and change its time and report settings. */
+  "night_audit:run",
   "bookings:read",
   "bookings:write",
   /** Manager overrides at the desk: dirty room at check-in, waive fees, reverse folio lines. */
