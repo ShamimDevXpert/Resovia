@@ -681,5 +681,6 @@ billingGateway.post("/billing-gateway/sslcommerz/return/:result", async (c) => {
   } catch (err) {
     console.error("[billing] gateway return", err);
   }
-  return c.redirect(`${appBaseUrl()}/billing/plan?payment=${outcome}`, 303);
+  // Relative: the browser comes back to the origin it paid from.
+  return c.redirect(`/billing/plan?payment=${outcome}`, 303);
 });

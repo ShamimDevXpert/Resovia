@@ -138,20 +138,21 @@ export class SslCommerzGateway implements BillingGateway {
   }
 }
 
-/** Development stand-in: the "payment page" is /billing/mock-pay in the web app. */
+/**
+ * Development stand-in: the "payment page" is /billing/mock-pay in the web app.
+ * The URL is relative so the browser stays on whatever origin served the app.
+ */
 export class MockGateway implements BillingGateway {
   readonly name = "mock" as const;
   readonly mode = "mock" as const;
-  constructor(private readonly appUrl: string) {}
   async init(input: GatewayInitInput) {
-    const url = new URL("/billing/mock-pay", this.appUrl);
-    url.search = new URLSearchParams({
+    const query = new URLSearchParams({
       tran: input.tranId,
       amount: String(input.amountPaisa),
       invoice: input.invoiceNumber,
       method: input.method,
-    }).toString();
-    return { redirectUrl: url.toString() };
+    });
+    return { redirectUrl: `/billing/mock-pay?${query.toString()}` };
   }
   async validate(): Promise<GatewayValidation> {
     return {
@@ -166,10 +167,14 @@ export class MockGateway implements BillingGateway {
   }
 }
 
+/**
+ * Absolute base URL for SSLCommerz callbacks. Runtime variables come first:
+ * Next.js inlines NEXT_PUBLIC_* at build time, so it is only a last resort.
+ */
 export const appBaseUrl = () =>
   process.env.APP_URL ??
-  process.env.NEXT_PUBLIC_APP_URL ??
   process.env.BETTER_AUTH_URL ??
+  process.env.NEXT_PUBLIC_APP_URL ??
   "http://localhost:3000";
 
 let override: BillingGateway | null = null;
@@ -187,7 +192,7 @@ export function getBillingGateway(): BillingGateway {
   if (process.env.NODE_ENV === "production" && process.env.BILLING_ALLOW_MOCK !== "true") {
     throw new GatewayUnavailable("Online payment is not set up yet. Please contact Resovia.");
   }
-  return new MockGateway(appBaseUrl());
+  return new MockGateway();
 }
 
 /** "mock" | "sandbox" | "live" | "unconfigured", for the Billing page. */
