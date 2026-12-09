@@ -20,6 +20,7 @@ import { restaurantEvents } from "./routes/restaurant-events";
 import { restaurantPublic } from "./routes/restaurant-public";
 import { rooms } from "./routes/rooms";
 import { signup } from "./routes/signup";
+import { staff } from "./routes/staff";
 import { team } from "./routes/team";
 import type { AppEnv } from "./types";
 
@@ -78,7 +79,8 @@ export function createApp() {
     .route("/", restaurant)
     .route("/", restaurantEvents)
     .route("/", restaurantPublic)
-    .route("/", insights);
+    .route("/", insights)
+    .route("/", staff);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",
