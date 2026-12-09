@@ -46,7 +46,6 @@ import {
   RemarkChips,
   shiftMonth,
   StateChip,
-
   TextArea,
   useStaffSend,
 } from "./shared";
@@ -842,4 +841,3 @@ function HistoryGrid({
     </div>
   );
 }
-

@@ -327,7 +327,10 @@ describe("payroll", () => {
         designation: null,
       },
     ]);
-    const lines = csv.replace(/^\uFEFF/, "").trim().split("\r\n");
+    const lines = csv
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
     expect(lines).toHaveLength(3);
     expect(lines[0]).toContain("Gross pay (Tk)");
     expect(lines[1]).toContain('"Imran ""IH"" Hasan"');

@@ -10,19 +10,65 @@ import { loadShifts } from "../staff/roster";
 import { markAttendance, requestCorrection, type MarkEntry } from "../staff/attendance";
 
 /** Who does what at Azure Bay: department, designation, shift and monthly salary (Taka). */
-const PLAN: Record<string, { dept: string; title: string; shift: string; salary: number; off?: number }> = {
-  "Rafiq Chowdhury": { dept: "Administration", title: "Managing director", shift: "Morning", salary: 0 },
-  "Nusrat Karim": { dept: "Administration", title: "General manager", shift: "Morning", salary: 85_000 },
-  "Rahim Uddin": { dept: "Front office", title: "Front desk officer", shift: "Morning", salary: 28_000 },
+const PLAN: Record<
+  string,
+  { dept: string; title: string; shift: string; salary: number; off?: number }
+> = {
+  "Rafiq Chowdhury": {
+    dept: "Administration",
+    title: "Managing director",
+    shift: "Morning",
+    salary: 0,
+  },
+  "Nusrat Karim": {
+    dept: "Administration",
+    title: "General manager",
+    shift: "Morning",
+    salary: 85_000,
+  },
+  "Rahim Uddin": {
+    dept: "Front office",
+    title: "Front desk officer",
+    shift: "Morning",
+    salary: 28_000,
+  },
   "Mitu Islam": { dept: "Housekeeping", title: "Room attendant", shift: "Morning", salary: 16_000 },
-  "Habib Rahman": { dept: "Maintenance", title: "Technician", shift: "Morning", salary: 22_000, off: 6 },
-  "Shirin Akter": { dept: "Food & beverage", title: "Restaurant manager", shift: "Evening", salary: 45_000 },
-  "Farhan Ali": { dept: "Food & beverage", title: "Waiter", shift: "Evening", salary: 15_000, off: 6 },
+  "Habib Rahman": {
+    dept: "Maintenance",
+    title: "Technician",
+    shift: "Morning",
+    salary: 22_000,
+    off: 6,
+  },
+  "Shirin Akter": {
+    dept: "Food & beverage",
+    title: "Restaurant manager",
+    shift: "Evening",
+    salary: 45_000,
+  },
+  "Farhan Ali": {
+    dept: "Food & beverage",
+    title: "Waiter",
+    shift: "Evening",
+    salary: 15_000,
+    off: 6,
+  },
   "Kamal Hossain": { dept: "Kitchen", title: "Cook", shift: "Evening", salary: 24_000 },
   "Sadia Noor": { dept: "Front office", title: "Cashier", shift: "Morning", salary: 20_000 },
-  "Ayesha Rahman": { dept: "Administration", title: "Accountant", shift: "Morning", salary: 35_000 },
+  "Ayesha Rahman": {
+    dept: "Administration",
+    title: "Accountant",
+    shift: "Morning",
+    salary: 35_000,
+  },
   "Imran Hasan": { dept: "Administration", title: "HR officer", shift: "Morning", salary: 32_000 },
-  "Rakib Hossain": { dept: "Housekeeping", title: "Room attendant", shift: "Morning", salary: 15_000, off: 6 },
+  "Rakib Hossain": {
+    dept: "Housekeeping",
+    title: "Room attendant",
+    shift: "Morning",
+    salary: 15_000,
+    off: 6,
+  },
 };
 
 /**
