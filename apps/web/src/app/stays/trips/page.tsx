@@ -1,9 +1,8 @@
 import { formatTaka } from "@resovia/ui";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { fmtDate } from "@/components/comms/shared";
 import { StaysChrome } from "@/components/stays/chrome";
-import { TripStateChip } from "@/components/stays/trip-bits";
+import { fmtDate, TripStateChip } from "@/components/stays/trip-bits";
 import type { TripCard } from "@/components/stays/types";
 import { getT } from "@/i18n/server";
 import { apiFetch } from "@/lib/api-server";
