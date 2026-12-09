@@ -53,7 +53,11 @@ export const findDueAudits = async (db: Db, now = new Date()) =>
     await db.execute(
       sql`select tenant_id, property_id, to_char(business_date, 'YYYY-MM-DD') as business_date from app.night_audit_due(${now.toISOString()}::timestamptz)`,
     ),
-  ).map((r) => ({ tenantId: r.tenant_id, propertyId: r.property_id, businessDate: r.business_date }));
+  ).map((r) => ({
+    tenantId: r.tenant_id,
+    propertyId: r.property_id,
+    businessDate: r.business_date,
+  }));
 
 const loadProperty = async (tx: Tx, propertyId: string) => {
   const [p] = await tx
@@ -137,7 +141,10 @@ export const updateAuditSettings = async (
       updatedAt: new Date(),
     })
     .where(eq(properties.id, propertyId))
-    .returning({ auditTime: properties.nightAuditTime, dailyReportEmail: properties.dailyReportEmail });
+    .returning({
+      auditTime: properties.nightAuditTime,
+      dailyReportEmail: properties.dailyReportEmail,
+    });
   if (!row) throw new NightAuditError("not_found", "Property not found.");
   return row;
 };
@@ -151,7 +158,12 @@ type RunInput = {
 
 export type NightAuditResult =
   | { outcome: "completed"; runId: string; summary: NightAuditSummary; emailedAt: string | null }
-  | { outcome: "already_done"; runId: string; summary: NightAuditSummary; emailedAt: string | null };
+  | {
+      outcome: "already_done";
+      runId: string;
+      summary: NightAuditSummary;
+      emailedAt: string | null;
+    };
 
 /**
  * Close one business date for a property, in the caller's transaction (run it
@@ -190,7 +202,12 @@ export const runNightAudit = async (
     const [done] = await tx
       .select()
       .from(nightAuditRuns)
-      .where(and(eq(nightAuditRuns.propertyId, p.id), eq(nightAuditRuns.businessDate, input.businessDate)));
+      .where(
+        and(
+          eq(nightAuditRuns.propertyId, p.id),
+          eq(nightAuditRuns.businessDate, input.businessDate),
+        ),
+      );
     if (done?.status === "completed" && done.summary) {
       return {
         outcome: "already_done",
@@ -225,7 +242,10 @@ export const runNightAudit = async (
       emailedAt: existing.emailedAt?.toISOString() ?? null,
     };
   }
-  if (existing?.status === "running" && now.getTime() - existing.startedAt.getTime() < STALE_RUN_MS) {
+  if (
+    existing?.status === "running" &&
+    now.getTime() - existing.startedAt.getTime() < STALE_RUN_MS
+  ) {
     throw new NightAuditError("in_progress", `The night audit for ${date} is already running.`);
   }
   let runId: string;
@@ -290,10 +310,18 @@ export const runNightAudit = async (
       .from(folioLines)
       .innerJoin(folios, eq(folios.id, folioLines.folioId))
       .where(inArray(folios.bookingId, bookingIds));
-    const effective = new Set(effectiveLines(lineRows.map((r) => toFolioLine(r.line))).map((l) => l.id));
+    const effective = new Set(
+      effectiveLines(lineRows.map((r) => toFolioLine(r.line))).map((l) => l.id),
+    );
     const posted = new Set(
       lineRows
-        .filter((r) => r.line.kind === "room" && effective.has(r.line.id) && r.line.bookingRoomId && r.line.serviceDate)
+        .filter(
+          (r) =>
+            r.line.kind === "room" &&
+            effective.has(r.line.id) &&
+            r.line.bookingRoomId &&
+            r.line.serviceDate,
+        )
         .map((r) => postedKey(r.line.bookingRoomId!, r.line.serviceDate!)),
     );
     const lines: InHouseLine[] = inHouse.map((l) => ({
@@ -331,10 +359,20 @@ export const runNightAudit = async (
 
   // 2. No-shows.
   const arriving = await tx
-    .select({ id: bookings.id, code: bookings.code, status: bookings.status, checkIn: bookings.checkIn, version: bookings.version })
+    .select({
+      id: bookings.id,
+      code: bookings.code,
+      status: bookings.status,
+      checkIn: bookings.checkIn,
+      version: bookings.version,
+    })
     .from(bookings)
     .where(
-      and(eq(bookings.propertyId, p.id), eq(bookings.status, "confirmed"), sql`${bookings.checkIn} <= ${date}::date`),
+      and(
+        eq(bookings.propertyId, p.id),
+        eq(bookings.status, "confirmed"),
+        sql`${bookings.checkIn} <= ${date}::date`,
+      ),
     );
   const noShows: string[] = [];
   for (const b of arriving.filter((b) => isNoShow(b, date))) {
@@ -348,14 +386,22 @@ export const runNightAudit = async (
 
   // 3. Stay-over tasks for the next business date.
   const next = addDays(date, 1);
-  const stayOver = await createStayOverTasks(tx, { tenantId: ctx.tenantId, userId: actor }, {
-    propertyId: p.id,
-    businessDate: next,
-  });
+  const stayOver = await createStayOverTasks(
+    tx,
+    { tenantId: ctx.tenantId, userId: actor },
+    {
+      propertyId: p.id,
+      businessDate: next,
+    },
+  );
 
   // 4. Warnings.
   const openBoxes = await tx
-    .select({ name: cashboxes.name, businessDate: cashboxSessions.businessDate, openedBy: user.name })
+    .select({
+      name: cashboxes.name,
+      businessDate: cashboxSessions.businessDate,
+      openedBy: user.name,
+    })
     .from(cashboxSessions)
     .innerJoin(cashboxes, eq(cashboxes.id, cashboxSessions.cashboxId))
     .leftJoin(user, eq(user.id, cashboxSessions.openedBy))
@@ -378,7 +424,12 @@ export const runNightAudit = async (
   const unconfirmed = await guestOf("tentative", sql`${bookings.checkIn} <= ${date}::date`);
 
   // 5. Figures, summary, roll the date.
-  const day = await getDayFigures(tx, { propertyId: p.id, date, openDate: date, timeZone: p.timezone });
+  const day = await getDayFigures(tx, {
+    propertyId: p.id,
+    date,
+    openDate: date,
+    timeZone: p.timezone,
+  });
   const summary: NightAuditSummary = {
     businessDate: date,
     nextBusinessDate: next,
@@ -387,12 +438,19 @@ export const runNightAudit = async (
     roomCharges: { inHouseLines: inHouse.length, posted: postedCount, amountPaisa: postedAmount },
     noShows: { count: noShows.length, codes: noShows },
     stayOverTasks: { created: stayOver.created.length },
-    openCashboxes: openBoxes.map((b) => ({ name: b.name, businessDate: b.businessDate, openedBy: b.openedBy ?? "-" })),
+    openCashboxes: openBoxes.map((b) => ({
+      name: b.name,
+      businessDate: b.businessDate,
+      openedBy: b.openedBy ?? "-",
+    })),
     warnings: { dueOutNotCheckedOut: dueOut, unconfirmedArrivals: unconfirmed },
     day,
   };
 
-  await tx.update(properties).set({ businessDate: next, updatedAt: now }).where(eq(properties.id, p.id));
+  await tx
+    .update(properties)
+    .set({ businessDate: next, updatedAt: now })
+    .where(eq(properties.id, p.id));
   await tx
     .update(nightAuditRuns)
     .set({ status: "completed", finishedAt: now, summary })
@@ -427,7 +485,12 @@ export const runNightAudit = async (
 export const recordAuditFailure = async (
   tx: Tx,
   ctx: AuditCtx,
-  input: { propertyId: string; businessDate: IsoDate; trigger: "schedule" | "manual"; error: string },
+  input: {
+    propertyId: string;
+    businessDate: IsoDate;
+    trigger: "schedule" | "manual";
+    error: string;
+  },
 ) => {
   const now = ctx.now ?? new Date();
   await tx
@@ -458,7 +521,13 @@ export const recordAuditFailure = async (
 /** Owners (and managers when no owner has an email) who receive the daily report, with their language. */
 export const reportRecipients = async (tx: Tx, propertyId: string) => {
   const people = await tx
-    .select({ email: user.email, name: user.name, locale: user.locale, role: roles.key, propertyIds: memberships.propertyIds })
+    .select({
+      email: user.email,
+      name: user.name,
+      locale: user.locale,
+      role: roles.key,
+      propertyIds: memberships.propertyIds,
+    })
     .from(memberships)
     .innerJoin(roles, eq(roles.id, memberships.roleId))
     .innerJoin(user, eq(user.id, memberships.userId))
@@ -474,7 +543,12 @@ export const reportRecipients = async (tx: Tx, propertyId: string) => {
   }));
 };
 
-export const markReportEmailed = async (tx: Tx, runId: string, recipients: string[], now = new Date()) => {
+export const markReportEmailed = async (
+  tx: Tx,
+  runId: string,
+  recipients: string[],
+  now = new Date(),
+) => {
   await tx
     .update(nightAuditRuns)
     .set({ emailedAt: now, emailRecipients: recipients })
@@ -489,7 +563,11 @@ export const getAuditRun = async (tx: Tx, runId: string) => {
 /** Open cashbox days before today's business date (dashboard priority). */
 export const staleOpenCashboxes = async (tx: Tx, propertyId: string, openDate: IsoDate) =>
   tx
-    .select({ id: cashboxSessions.id, name: cashboxes.name, businessDate: cashboxSessions.businessDate })
+    .select({
+      id: cashboxSessions.id,
+      name: cashboxes.name,
+      businessDate: cashboxSessions.businessDate,
+    })
     .from(cashboxSessions)
     .innerJoin(cashboxes, eq(cashboxes.id, cashboxSessions.cashboxId))
     .where(

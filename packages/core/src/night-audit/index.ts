@@ -58,8 +58,7 @@ export const auditWindow = (input: {
   const closing = input.businessDate ?? addDays(clock.date, -1);
   const dueDate = addDays(closing, 1);
   const due =
-    clock.date > dueDate ||
-    (clock.date === dueDate && clock.minutes >= minutesOf(input.auditTime));
+    clock.date > dueDate || (clock.date === dueDate && clock.minutes >= minutesOf(input.auditTime));
   return { closing, due, dueFrom: { date: dueDate, time: input.auditTime } };
 };
 
@@ -73,7 +72,10 @@ export type InHouseLine = {
 };
 
 /** The rate of the night of `date` on a stay line, or null when the line does not cover it. */
-export const nightOn = (line: InHouseLine, date: IsoDate): { index: number; rate: number } | null => {
+export const nightOn = (
+  line: InHouseLine,
+  date: IsoDate,
+): { index: number; rate: number } | null => {
   if (!(line.checkIn <= date && date < line.checkOut)) return null;
   const index = Math.round(
     (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${line.checkIn}T00:00:00Z`)) / 86_400_000,
@@ -223,8 +225,7 @@ export const formatBps = (bps: number, lang: Lang = "en") => {
   return lang === "bn" ? toBanglaDigits(s) : s;
 };
 
-const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** The one-page daily report the owner receives after each audit. */
 export const renderDailyReport = (
@@ -242,7 +243,10 @@ export const renderDailyReport = (
     {
       title: t.rooms,
       rows: [
-        [t.occupancy, `${formatBps(d.occupancyBps, lang)} (${num(d.roomsSold)}/${num(d.roomsAvailable)})`],
+        [
+          t.occupancy,
+          `${formatBps(d.occupancyBps, lang)} (${num(d.roomsSold)}/${num(d.roomsAvailable)})`,
+        ],
         [t.roomRevenue, money(d.roomRevenuePaisa)],
         [t.adr, money(d.adrPaisa)],
         [t.revpar, money(d.revparPaisa)],
@@ -255,11 +259,15 @@ export const renderDailyReport = (
     {
       title: t.money,
       rows: [
-        ...d.payments.map(
-          (p): [string, string] => [`${t.payments}: ${t.methods[p.method] ?? p.method}`, money(p.amountPaisa)],
-        ),
+        ...d.payments.map((p): [string, string] => [
+          `${t.payments}: ${t.methods[p.method] ?? p.method}`,
+          money(p.amountPaisa),
+        ]),
         [t.payments, money(d.paymentsTotalPaisa)],
-        [t.restaurant, `${money(d.restaurant.salesPaisa)} (${num(d.restaurant.orders)} ${t.orders})`],
+        [
+          t.restaurant,
+          `${money(d.restaurant.salesPaisa)} (${num(d.restaurant.orders)} ${t.orders})`,
+        ],
       ],
     },
     {

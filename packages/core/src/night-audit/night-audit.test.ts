@@ -17,7 +17,10 @@ const at = (iso: string) => new Date(iso);
 
 describe("localClock", () => {
   it("reads the property's wall clock", () => {
-    expect(localClock(TZ, at("2026-12-08T20:30:00Z"))).toEqual({ date: "2026-12-09", minutes: 150 });
+    expect(localClock(TZ, at("2026-12-08T20:30:00Z"))).toEqual({
+      date: "2026-12-09",
+      minutes: 150,
+    });
   });
 });
 
@@ -26,12 +29,16 @@ describe("auditWindow", () => {
 
   it("closes yesterday before the first audit, once 02:00 local has passed", () => {
     // 01:59 local on the 9th: not yet.
-    expect(auditWindow({ ...base, businessDate: null, now: at("2026-12-08T19:59:00Z") })).toMatchObject({
+    expect(
+      auditWindow({ ...base, businessDate: null, now: at("2026-12-08T19:59:00Z") }),
+    ).toMatchObject({
       closing: "2026-12-08",
       due: false,
     });
     // 02:00 local on the 9th: close the 8th.
-    expect(auditWindow({ ...base, businessDate: null, now: at("2026-12-08T20:00:00Z") })).toMatchObject({
+    expect(
+      auditWindow({ ...base, businessDate: null, now: at("2026-12-08T20:00:00Z") }),
+    ).toMatchObject({
       closing: "2026-12-08",
       due: true,
     });
@@ -39,8 +46,14 @@ describe("auditWindow", () => {
 
   it("closes the open business date the next night", () => {
     const w = auditWindow({ ...base, businessDate: "2026-12-09", now: at("2026-12-09T12:00:00Z") });
-    expect(w).toEqual({ closing: "2026-12-09", due: false, dueFrom: { date: "2026-12-10", time: "02:00" } });
-    expect(auditWindow({ ...base, businessDate: "2026-12-09", now: at("2026-12-09T20:00:00Z") }).due).toBe(true);
+    expect(w).toEqual({
+      closing: "2026-12-09",
+      due: false,
+      dueFrom: { date: "2026-12-10", time: "02:00" },
+    });
+    expect(
+      auditWindow({ ...base, businessDate: "2026-12-09", now: at("2026-12-09T20:00:00Z") }).due,
+    ).toBe(true);
   });
 
   it("is due at once when days were missed", () => {
@@ -67,8 +80,16 @@ describe("auditWindow", () => {
 
 describe("openBusinessDate", () => {
   it("uses the stored date, or the calendar date before the first audit", () => {
-    expect(openBusinessDate({ businessDate: "2026-12-01", timeZone: TZ, now: at("2026-12-09T00:00:00Z") })).toBe("2026-12-01");
-    expect(openBusinessDate({ businessDate: null, timeZone: TZ, now: at("2026-12-08T19:00:00Z") })).toBe("2026-12-09");
+    expect(
+      openBusinessDate({
+        businessDate: "2026-12-01",
+        timeZone: TZ,
+        now: at("2026-12-09T00:00:00Z"),
+      }),
+    ).toBe("2026-12-01");
+    expect(
+      openBusinessDate({ businessDate: null, timeZone: TZ, now: at("2026-12-08T19:00:00Z") }),
+    ).toBe("2026-12-09");
   });
 });
 
@@ -82,7 +103,12 @@ describe("isAuditTime", () => {
 });
 
 describe("room nights", () => {
-  const line = { bookingRoomId: "a", checkIn: "2026-12-08", checkOut: "2026-12-11", nightlyRates: [500000, 550000, 600000] };
+  const line = {
+    bookingRoomId: "a",
+    checkIn: "2026-12-08",
+    checkOut: "2026-12-11",
+    nightlyRates: [500000, 550000, 600000],
+  };
 
   it("finds the rate of a covered night", () => {
     expect(nightOn(line, "2026-12-08")).toEqual({ index: 0, rate: 500000 });
@@ -100,7 +126,9 @@ describe("room nights", () => {
   });
 
   it("posts nothing when check-in already charged the stay", () => {
-    const posted = new Set(["2026-12-08", "2026-12-09", "2026-12-10"].map((d) => postedKey("a", d)));
+    const posted = new Set(
+      ["2026-12-08", "2026-12-09", "2026-12-10"].map((d) => postedKey("a", d)),
+    );
     expect(roomNightsToPost([line], posted, "2026-12-10")).toEqual([]);
   });
 });
@@ -124,7 +152,10 @@ describe("renderDailyReport", () => {
     noShows: { count: 1, codes: ["BK-0007"] },
     stayOverTasks: { created: 3 },
     openCashboxes: [{ name: "Front desk", businessDate: "2026-12-08", openedBy: "Nadia" }],
-    warnings: { dueOutNotCheckedOut: [{ code: "BK-0003", guest: "Rahim" }], unconfirmedArrivals: [] },
+    warnings: {
+      dueOutNotCheckedOut: [{ code: "BK-0003", guest: "Rahim" }],
+      unconfirmedArrivals: [],
+    },
     day: {
       roomsAvailable: 18,
       roomsSold: 9,
@@ -153,7 +184,14 @@ describe("renderDailyReport", () => {
   });
 
   it("renders Bangla with Bangla digits", () => {
-    const r = renderDailyReport({ ...summary, openCashboxes: [], warnings: { dueOutNotCheckedOut: [], unconfirmedArrivals: [] } }, "bn");
+    const r = renderDailyReport(
+      {
+        ...summary,
+        openCashboxes: [],
+        warnings: { dueOutNotCheckedOut: [], unconfirmedArrivals: [] },
+      },
+      "bn",
+    );
     expect(r.subject).toContain("২০২৬-১২-০৮");
     expect(r.text).toContain("৫০.০%");
     expect(r.text).toContain("দেখার মতো কিছু নেই।");

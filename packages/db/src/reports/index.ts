@@ -193,7 +193,15 @@ export const getRevenueReport = async (
 };
 export type RevenueReport = Awaited<ReturnType<typeof getRevenueReport>>;
 
-export const PAYMENT_METHODS = ["cash", "card", "bkash", "nagad", "rocket", "bank", "other"] as const;
+export const PAYMENT_METHODS = [
+  "cash",
+  "card",
+  "bkash",
+  "nagad",
+  "rocket",
+  "bank",
+  "other",
+] as const;
 
 /**
  * Money received by method: folio payments (refunds as negative lines) plus
@@ -422,7 +430,7 @@ export const getDayFigures = async (
   const payments = await getPaymentsReport(tx, { propertyId, from: date, to: date });
   const [pos] = rows<{ orders: number; sales: string }>(
     await tx.execute(sql`
-      select count(*)::int as orders, coalesce(sum(total_paisa), 0) as sales
+      select count(*)::int as orders, coalesce(sum(paid_paisa), 0) as sales
       from pos_orders where property_id = ${propertyId} and status = 'settled'
         and (settled_at at time zone ${input.timeZone})::date = ${date}::date`),
   );
@@ -441,4 +449,3 @@ export const getDayFigures = async (
     restaurant: { orders: n(pos?.orders), salesPaisa: n(pos?.sales) },
   };
 };
-

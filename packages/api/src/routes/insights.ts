@@ -2,7 +2,12 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Permission } from "@resovia/core";
 import { isAuditTime } from "@resovia/core/night-audit";
 import { isIsoDate } from "@resovia/core/rates";
-import { REPORT_KINDS, reportRange, ReportRangeError, type ReportKind } from "@resovia/core/reports";
+import {
+  REPORT_KINDS,
+  reportRange,
+  ReportRangeError,
+  type ReportKind,
+} from "@resovia/core/reports";
 import {
   getAuditStatus,
   getCashboxReport,
@@ -59,7 +64,8 @@ const run = async <T>(fn: () => Promise<T>): Promise<T> => {
     if (err instanceof NightAuditError) {
       throw new ApiError(STATUS[err.code] ?? 422, err.code, err.message, err.details);
     }
-    if (err instanceof ReportError) throw new ApiError(STATUS[err.code] ?? 422, err.code, err.message);
+    if (err instanceof ReportError)
+      throw new ApiError(STATUS[err.code] ?? 422, err.code, err.message);
     if (err instanceof ReportRangeError) throw new ApiError(422, "invalid_request", err.message);
     throw err;
   }
@@ -73,12 +79,21 @@ const can = (c: Context<AppEnv>, permission: Permission) => {
 export const insights = new OpenAPIHono<AppEnv>();
 
 const P = "/properties/:propertyId";
-insights.use(`${P}/dashboard`, ...moduleGuard({ read: "dashboard:read", write: "dashboard:read", feature: "dashboard" }));
+insights.use(
+  `${P}/dashboard`,
+  ...moduleGuard({ read: "dashboard:read", write: "dashboard:read", feature: "dashboard" }),
+);
 for (const path of [`${P}/reports/:report`, `${P}/reports/:report/csv`]) {
-  insights.use(path, ...moduleGuard({ read: "reports:read", write: "reports:read", feature: "reports" }));
+  insights.use(
+    path,
+    ...moduleGuard({ read: "reports:read", write: "reports:read", feature: "reports" }),
+  );
 }
 for (const path of [`${P}/night-audit`, `${P}/night-audit/run`, `${P}/night-audit/settings`]) {
-  insights.use(path, ...moduleGuard({ read: "reports:read", write: "night_audit:run", feature: "dashboard" }));
+  insights.use(
+    path,
+    ...moduleGuard({ read: "reports:read", write: "night_audit:run", feature: "dashboard" }),
+  );
 }
 
 /* ---------- dashboard ---------- */
@@ -133,7 +148,12 @@ const loadReport = (
   }
 };
 
-const reportInput = (c: Context<AppEnv>, kind: ReportKind, q: z.infer<typeof ReportQuery>, propertyId: string) => {
+const reportInput = (
+  c: Context<AppEnv>,
+  kind: ReportKind,
+  q: z.infer<typeof ReportQuery>,
+  propertyId: string,
+) => {
   const features = c.get("tenant").features;
   if (kind === "pos-items" && !features.has("restaurant")) {
     throw new ApiError(402, "feature_locked", "Restaurant & bar is not in your plan.");
@@ -235,14 +255,22 @@ insights.openapi(
     const { businessDate } = c.req.valid("json");
     const t = c.get("tenant");
     const result = await run(() =>
-      performNightAudit({ tenantId: t.tenantId, propertyId, trigger: "manual", userId: t.userId, businessDate }),
+      performNightAudit({
+        tenantId: t.tenantId,
+        propertyId,
+        trigger: "manual",
+        userId: t.userId,
+        businessDate,
+      }),
     );
-    const email = await emailDailyReport({ tenantId: t.tenantId, propertyId, runId: result.runId }).catch(
-      (err: unknown) => {
-        console.error("[night-audit] daily report email failed", err);
-        return { sent: 0, skipped: "error" as const };
-      },
-    );
+    const email = await emailDailyReport({
+      tenantId: t.tenantId,
+      propertyId,
+      runId: result.runId,
+    }).catch((err: unknown) => {
+      console.error("[night-audit] daily report email failed", err);
+      return { sent: 0, skipped: "error" as const };
+    });
     c.set("audit", {
       action: "night_audit.run",
       entity: "night_audit_run",
@@ -258,7 +286,8 @@ insights.openapi(
     method: "patch",
     path: "/properties/{propertyId}/night-audit/settings",
     tags: ["Night audit"],
-    summary: "Change when the audit runs (local 24-hour time) and whether owners get the daily report email",
+    summary:
+      "Change when the audit runs (local 24-hour time) and whether owners get the daily report email",
     request: {
       params: PropertyParams,
       ...body(
@@ -276,7 +305,12 @@ insights.openapi(
     const { propertyId } = c.req.valid("param");
     const input = c.req.valid("json");
     const res = await run(() => c.var.tx((tx) => updateAuditSettings(tx, propertyId, input)));
-    c.set("audit", { action: "night_audit.settings", entity: "property", entityId: propertyId, after: res });
+    c.set("audit", {
+      action: "night_audit.settings",
+      entity: "property",
+      entityId: propertyId,
+      after: res,
+    });
     return c.json(res, 200);
   },
 );

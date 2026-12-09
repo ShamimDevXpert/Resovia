@@ -55,9 +55,27 @@ describe("prorateDiscount", () => {
 
 describe("soldNights", () => {
   const lines = [
-    { bookingId: "b1", source: "direct", roomTypeId: "t1", checkIn: "2026-12-01", nightlyRates: [1000, 1000] },
-    { bookingId: "b1", source: "direct", roomTypeId: "t2", checkIn: "2026-12-02", nightlyRates: [2000] },
-    { bookingId: "b2", source: "ota", roomTypeId: "t1", checkIn: "2026-12-02", nightlyRates: [1500, 1500] },
+    {
+      bookingId: "b1",
+      source: "direct",
+      roomTypeId: "t1",
+      checkIn: "2026-12-01",
+      nightlyRates: [1000, 1000],
+    },
+    {
+      bookingId: "b1",
+      source: "direct",
+      roomTypeId: "t2",
+      checkIn: "2026-12-02",
+      nightlyRates: [2000],
+    },
+    {
+      bookingId: "b2",
+      source: "ota",
+      roomTypeId: "t1",
+      checkIn: "2026-12-02",
+      nightlyRates: [1500, 1500],
+    },
   ];
   it("expands nights, spreads booking discounts across rooms and clips to the range", () => {
     const nights = soldNights(lines, new Map([["b1", 400]]), "2026-12-02", "2026-12-03");
@@ -77,7 +95,11 @@ describe("occupancyByDay and revenueBySource", () => {
     { date: "2026-12-02", bookingId: "b2", source: "ota", roomTypeId: "t", revenue: 3000 },
   ];
   it("adds up per day and over the range", () => {
-    const r = occupancyByDay(datesInclusive("2026-12-01", "2026-12-03"), (d) => (d === "2026-12-02" ? 9 : 10), nights);
+    const r = occupancyByDay(
+      datesInclusive("2026-12-01", "2026-12-03"),
+      (d) => (d === "2026-12-02" ? 9 : 10),
+      nights,
+    );
     expect(r.days.map((d) => [d.date, d.sold, d.available, d.occupancyBps])).toEqual([
       ["2026-12-01", 2, 10, 2000],
       ["2026-12-02", 1, 9, 1111],
@@ -102,9 +124,16 @@ describe("occupancyByDay and revenueBySource", () => {
 
 describe("reportRange", () => {
   it("orders the dates and caps the length", () => {
-    expect(reportRange("2026-12-05", "2026-12-01")).toEqual({ from: "2026-12-01", to: "2026-12-05" });
+    expect(reportRange("2026-12-05", "2026-12-01")).toEqual({
+      from: "2026-12-01",
+      to: "2026-12-05",
+    });
     expect(() => reportRange("2025-01-01", "2026-12-31")).toThrow(ReportRangeError);
-    expect(datesInclusive("2026-12-30", "2027-01-01")).toEqual(["2026-12-30", "2026-12-31", "2027-01-01"]);
+    expect(datesInclusive("2026-12-30", "2027-01-01")).toEqual([
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+    ]);
   });
 });
 
@@ -117,7 +146,12 @@ describe("CSV", () => {
     expect(csvCell(42)).toBe("42");
   });
   it("starts with a BOM and uses CRLF", () => {
-    expect(toCsv([["a", "বাংলা"], [1, 2]])).toBe("﻿a,বাংলা\r\n1,2\r\n");
+    expect(
+      toCsv([
+        ["a", "বাংলা"],
+        [1, 2],
+      ]),
+    ).toBe("\uFEFFa,বাংলা\r\n1,2\r\n");
   });
   it("writes paisa as Taka and bps as percent", () => {
     expect(paisaToCsv(123456)).toBe("1234.56");

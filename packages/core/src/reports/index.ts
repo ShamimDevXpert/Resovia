@@ -8,13 +8,7 @@ import { addDays, diffDays, type IsoDate } from "../rates/dates";
 /** A report covers at most this many days. */
 export const MAX_REPORT_DAYS = 366;
 
-export const REPORT_KINDS = [
-  "occupancy",
-  "revenue",
-  "payments",
-  "cashbox",
-  "pos-items",
-] as const;
+export const REPORT_KINDS = ["occupancy", "revenue", "payments", "cashbox", "pos-items"] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 export const isReportKind = (v: string): v is ReportKind =>
   (REPORT_KINDS as readonly string[]).includes(v);
@@ -153,7 +147,13 @@ export const occupancyByDay = (
   const days = dates.map((date) => {
     const s = sold.get(date) ?? { n: 0, revenue: 0 };
     const avail = available(date);
-    return { date, available: avail, sold: s.n, revenue: s.revenue, ...roomKpis({ available: avail, sold: s.n, revenue: s.revenue }) };
+    return {
+      date,
+      available: avail,
+      sold: s.n,
+      revenue: s.revenue,
+      ...roomKpis({ available: avail, sold: s.n, revenue: s.revenue }),
+    };
   });
   const sum = days.reduce(
     (acc, d) => ({
@@ -207,8 +207,10 @@ export const csvCell = (value: string | number | null | undefined): string => {
  * RFC 4180 CSV with a UTF-8 byte-order mark so Excel opens Bangla text
  * correctly. Lines end in CRLF.
  */
+const BOM = String.fromCharCode(0xfeff);
+
 export const toCsv = (rows: readonly (readonly (string | number | null | undefined)[])[]): string =>
-  `﻿${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
+  `${BOM}${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
 
 /** Paisa as a plain Taka number for spreadsheets: 123456 → "1234.56". */
 export const paisaToCsv = (paisa: number): string => {

@@ -19,7 +19,11 @@ type DueEvent = { tenantId: string; propertyId: string; businessDate: string };
  * one event per property and date. The event id makes a repeat send a no-op.
  */
 export const nightAuditScheduler = inngest.createFunction(
-  { id: "night-audit-scheduler", name: "Night audit scheduler", triggers: [{ cron: "*/15 * * * *" }] },
+  {
+    id: "night-audit-scheduler",
+    name: "Night audit scheduler",
+    triggers: [{ cron: "*/15 * * * *" }],
+  },
   async ({ step }) => {
     const due = await step.run("find-due-properties", () => findDueAudits(getDb()));
     if (due.length > 0) {
@@ -61,7 +65,11 @@ export const nightAudit = inngest.createFunction(
       }
     });
     const email = await step.run("email-daily-report", () =>
-      emailDailyReport({ tenantId: data.tenantId, propertyId: data.propertyId, runId: result.runId }),
+      emailDailyReport({
+        tenantId: data.tenantId,
+        propertyId: data.propertyId,
+        runId: result.runId,
+      }),
     );
     const next = await step.run("check-missed-days", () =>
       withTenant({ tenantId: data.tenantId, propertyId: data.propertyId }, (tx) =>

@@ -104,30 +104,81 @@ export function reportToCsv(report: ReportData, lang: Lang): string {
       const r = report.data;
       return toCsv([
         [h.date, h.available, h.sold, h.occupancy, h.revenue, h.adr, h.revpar],
-        ...r.days.map((d) => [d.date, d.available, d.sold, bpsToCsv(d.occupancyBps), tk(d.revenue), tk(d.adrPaisa), tk(d.revparPaisa)]),
-        [h.total, r.total.available, r.total.sold, bpsToCsv(r.total.occupancyBps), tk(r.total.revenue), tk(r.total.adrPaisa), tk(r.total.revparPaisa)],
+        ...r.days.map((d) => [
+          d.date,
+          d.available,
+          d.sold,
+          bpsToCsv(d.occupancyBps),
+          tk(d.revenue),
+          tk(d.adrPaisa),
+          tk(d.revparPaisa),
+        ]),
+        [
+          h.total,
+          r.total.available,
+          r.total.sold,
+          bpsToCsv(r.total.occupancyBps),
+          tk(r.total.revenue),
+          tk(r.total.adrPaisa),
+          tk(r.total.revparPaisa),
+        ],
       ]);
     }
     case "revenue": {
       const r = report.data;
       return toCsv([
         [h.source, h.bookings, h.nights, h.revenue, h.adr, h.share],
-        ...r.bySource.map((s) => [s.source, s.bookings, s.nights, tk(s.revenue), tk(s.adrPaisa), bpsToCsv(s.shareBps)]),
-        [h.total, null, r.bySource.reduce((a, s) => a + s.nights, 0), tk(r.roomRevenue), null, null],
+        ...r.bySource.map((s) => [
+          s.source,
+          s.bookings,
+          s.nights,
+          tk(s.revenue),
+          tk(s.adrPaisa),
+          bpsToCsv(s.shareBps),
+        ]),
+        [
+          h.total,
+          null,
+          r.bySource.reduce((a, s) => a + s.nights, 0),
+          tk(r.roomRevenue),
+          null,
+          null,
+        ],
       ]);
     }
     case "payments": {
       const r = report.data;
       return toCsv([
         [h.method, h.count, h.received, h.refunded, h.frontDesk, h.restaurant, h.net],
-        ...r.methods.map((m) => [m.method, m.count, tk(m.received), tk(m.refunded), tk(m.frontDesk), tk(m.restaurant), tk(m.net)]),
+        ...r.methods.map((m) => [
+          m.method,
+          m.count,
+          tk(m.received),
+          tk(m.refunded),
+          tk(m.frontDesk),
+          tk(m.restaurant),
+          tk(m.net),
+        ]),
         [h.total, null, null, null, null, null, tk(r.total)],
       ]);
     }
     case "cashbox": {
       const r = report.data;
       return toCsv([
-        [h.date, h.cashbox, h.status, h.opening, h.cashIn, h.cashOut, h.expected, h.counted, h.variance, h.openedBy, h.closedBy, h.approvedBy],
+        [
+          h.date,
+          h.cashbox,
+          h.status,
+          h.opening,
+          h.cashIn,
+          h.cashOut,
+          h.expected,
+          h.counted,
+          h.variance,
+          h.openedBy,
+          h.closedBy,
+          h.approvedBy,
+        ],
         ...r.sessions.map((s) => [
           s.businessDate,
           s.cashbox,
@@ -148,7 +199,14 @@ export function reportToCsv(report: ReportData, lang: Lang): string {
       const r = report.data;
       return toCsv([
         [h.item, h.outlet, h.category, h.quantity, h.orders, h.sales],
-        ...r.items.map((i) => [lang === "bn" && i.nameBn ? i.nameBn : i.name, i.outlet, i.category, i.quantity, i.orders, tk(i.sales)]),
+        ...r.items.map((i) => [
+          lang === "bn" && i.nameBn ? i.nameBn : i.name,
+          i.outlet,
+          i.category,
+          i.quantity,
+          i.orders,
+          tk(i.sales),
+        ]),
         [h.total, null, null, r.totals.quantity, null, tk(r.totals.sales)],
       ]);
     }

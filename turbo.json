@@ -16,23 +16,15 @@
   ],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**",
-        "dist/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": [
-        "^typecheck"
-      ]
+      "dependsOn": ["^typecheck"]
     },
     "lint": {},
     "test": {
@@ -40,10 +32,7 @@
     },
     "e2e": {
       "cache": false,
-      "passThroughEnv": [
-        "PW_CHROMIUM_PATH",
-        "CI"
-      ]
+      "passThroughEnv": ["PW_CHROMIUM_PATH", "CI"]
     }
   }
 }

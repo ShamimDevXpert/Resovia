@@ -1,5 +1,5 @@
 import { auditWindow, openBusinessDate } from "@resovia/core/night-audit";
-import { addDays, type IsoDate } from "@resovia/core/rates";
+import { addDays } from "@resovia/core/rates";
 import { datesInclusive, occupancyByDay } from "@resovia/core/reports";
 import { sql } from "drizzle-orm";
 import type { Tx } from "../client";
@@ -207,7 +207,11 @@ export const getDashboard = async (
     hotel = {
       arrivals: { expected: n(m?.arrivals_expected), done: n(m?.arrivals_done) },
       departures: { expected: n(m?.departures_expected), done: n(m?.departures_done) },
-      inHouse: { bookings: n(m?.in_house_bookings), guests: n(m?.in_house_guests), roomsOccupied: n(rooms?.occupied) },
+      inHouse: {
+        bookings: n(m?.in_house_bookings),
+        guests: n(m?.in_house_guests),
+        roomsOccupied: n(rooms?.occupied),
+      },
       rooms: {
         total: n(rooms?.total),
         clean: n(rooms?.clean),
@@ -250,7 +254,11 @@ export const getDashboard = async (
       bookings: {
         createdToday: n(createdToday?.today),
         createdThisWeek: n(createdToday?.week),
-        bySource: bySource.map((s) => ({ source: s.source, count: n(s.count), valuePaisa: n(s.value) })),
+        bySource: bySource.map((s) => ({
+          source: s.source,
+          count: n(s.count),
+          valuePaisa: n(s.value),
+        })),
         websiteThisWeek: n(bySource.find((s) => s.source === "website")?.count),
       },
     };
@@ -270,7 +278,7 @@ export const getDashboard = async (
     }>(
       await tx.execute(sql`
         select o.id, o.name, o.kind::text,
-          coalesce((select sum(po.total_paisa) from pos_orders po where po.outlet_id = o.id and po.status = 'settled'
+          coalesce((select sum(po.paid_paisa) from pos_orders po where po.outlet_id = o.id and po.status = 'settled'
             and (po.settled_at at time zone ${p.timezone})::date = ${today}::date), 0) as sales,
           (select count(*) from pos_orders po where po.outlet_id = o.id and po.status = 'settled'
             and (po.settled_at at time zone ${p.timezone})::date = ${today}::date)::int as orders,
@@ -283,7 +291,12 @@ export const getDashboard = async (
         from outlets o where o.property_id = ${pid} and o.is_active
         order by o.name`),
     );
-    push("qr_waiting", "warning", outlets.reduce((a, o) => a + n(o.waiting), 0), "/restaurant/orders");
+    push(
+      "qr_waiting",
+      "warning",
+      outlets.reduce((a, o) => a + n(o.waiting), 0),
+      "/restaurant/orders",
+    );
     restaurant = {
       outlets: outlets.map((o) => ({
         id: o.id,

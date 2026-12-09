@@ -35,7 +35,11 @@ export async function performNightAudit(req: AuditRequest): Promise<NightAuditRe
   const ctx = { tenantId: req.tenantId, userId: req.userId ?? null, now: req.now };
   try {
     return await withTenant(
-      { tenantId: req.tenantId, userId: req.userId ?? NIGHT_AUDIT_ACTOR, propertyId: req.propertyId },
+      {
+        tenantId: req.tenantId,
+        userId: req.userId ?? NIGHT_AUDIT_ACTOR,
+        propertyId: req.propertyId,
+      },
       (tx) =>
         runNightAudit(tx, ctx, {
           propertyId: req.propertyId,
@@ -54,7 +58,9 @@ export async function performNightAudit(req: AuditRequest): Promise<NightAuditRe
         trigger: req.trigger,
         error: message,
       });
-    }).catch((recordErr: unknown) => console.error("[night-audit] could not record failure", recordErr));
+    }).catch((recordErr: unknown) =>
+      console.error("[night-audit] could not record failure", recordErr),
+    );
     throw err;
   }
 }
@@ -63,11 +69,16 @@ export async function performNightAudit(req: AuditRequest): Promise<NightAuditRe
  * Email the one-page daily report of a completed run to the property's owners,
  * each in their own language. Sent once per run: emailed_at is checked first.
  */
-export async function emailDailyReport(input: { tenantId: string; propertyId: string; runId: string }) {
+export async function emailDailyReport(input: {
+  tenantId: string;
+  propertyId: string;
+  runId: string;
+}) {
   const scope = { tenantId: input.tenantId, propertyId: input.propertyId };
   const prepared = await withTenant(scope, async (tx) => {
     const run = await getAuditRun(tx, input.runId);
-    if (!run || run.status !== "completed" || !run.summary) return { skip: "not_completed" as const };
+    if (!run || run.status !== "completed" || !run.summary)
+      return { skip: "not_completed" as const };
     if (run.emailedAt) return { skip: "already_sent" as const };
     const [p] = await tx
       .select({ enabled: properties.dailyReportEmail })

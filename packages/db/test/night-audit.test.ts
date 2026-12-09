@@ -89,7 +89,10 @@ const stay = async (
       roomId: room ? roomIds[room]! : null,
       checkIn,
       checkOut,
-      nightlyRates: Array.from({ length: diffDays(checkIn, checkOut) }, () => extra.rate ?? 500_000),
+      nightlyRates: Array.from(
+        { length: diffDays(checkIn, checkOut) },
+        () => extra.rate ?? 500_000,
+      ),
       holdsInventory: status !== "checked_out",
     })
     .returning();
@@ -132,7 +135,8 @@ const roomLines = async (key: string) =>
 beforeAll(async () => {
   const db = owner.db;
   await db.insert(s.plans).values({ code: "ultra", name: "Ultra" }).onConflictDoNothing();
-  for (const id of [T, OTHER]) await db.insert(s.tenants).values({ id, name: "NA", slug: `na-${id}` });
+  for (const id of [T, OTHER])
+    await db.insert(s.tenants).values({ id, name: "NA", slug: `na-${id}` });
   const [p] = await db
     .insert(s.properties)
     .values({
@@ -189,7 +193,10 @@ beforeAll(async () => {
   await stay("A", "101", "2026-11-09", "2026-11-12", "checked_in", { discount: 150_000 });
   await postNights("A", ["2026-11-09", "2026-11-10", "2026-11-11"]);
   // B: in house 10th-13th, extended after check-in: nothing posted for the 10th.
-  await stay("B", "102", "2026-11-10", "2026-11-13", "checked_in", { source: "ota", rate: 700_000 });
+  await stay("B", "102", "2026-11-10", "2026-11-13", "checked_in", {
+    source: "ota",
+    rate: 700_000,
+  });
   await postNights("B", []);
   // C: confirmed for the 10th, never came.
   await stay("C", "103", "2026-11-10", "2026-11-12", "confirmed");
@@ -289,7 +296,9 @@ beforeAll(async () => {
       lineTotalPaisa: price * qty,
       kdsStatus: status,
       sentAt: new Date("2026-11-10T09:00:00Z"),
-      ...(status === "void" ? { voidedAt: new Date("2026-11-10T09:10:00Z"), voidReason: "Out of stock" } : {}),
+      ...(status === "void"
+        ? { voidedAt: new Date("2026-11-10T09:10:00Z"), voidReason: "Out of stock" }
+        : {}),
     });
   }
 });
@@ -315,7 +324,11 @@ describe("runNightAudit", () => {
   it("refuses to run before the audit time", async () => {
     await expectCode(
       inTenant((tx) =>
-        runNightAudit(tx, { tenantId: T, now: new Date("2026-11-10T19:00:00Z") }, { propertyId, trigger: "schedule" }),
+        runNightAudit(
+          tx,
+          { tenantId: T, now: new Date("2026-11-10T19:00:00Z") },
+          { propertyId, trigger: "schedule" },
+        ),
       ),
       "not_due",
     );
@@ -323,7 +336,11 @@ describe("runNightAudit", () => {
 
   it("closes the day: posts missing nights, marks no-shows, creates stay-overs, warns and rolls the date", async () => {
     const res = await inTenant((tx) =>
-      runNightAudit(tx, { tenantId: T, now: NOW }, { propertyId, trigger: "schedule", businessDate: CLOSING }),
+      runNightAudit(
+        tx,
+        { tenantId: T, now: NOW },
+        { propertyId, trigger: "schedule", businessDate: CLOSING },
+      ),
     );
     expect(res.outcome).toBe("completed");
     runId = res.runId;
@@ -333,7 +350,9 @@ describe("runNightAudit", () => {
     expect(s1.roomCharges).toEqual({ inHouseLines: 2, posted: 1, amountPaisa: 700_000 });
     expect(s1.noShows).toEqual({ count: 1, codes: [expect.stringMatching(/^BK-/)] });
     expect(s1.stayOverTasks.created).toBe(2);
-    expect(s1.openCashboxes).toEqual([{ name: "Front desk", businessDate: CLOSING, openedBy: "Farhana Manager" }]);
+    expect(s1.openCashboxes).toEqual([
+      { name: "Front desk", businessDate: CLOSING, openedBy: "Farhana Manager" },
+    ]);
     expect(s1.warnings.dueOutNotCheckedOut).toHaveLength(1);
     expect(s1.warnings.unconfirmedArrivals).toHaveLength(1);
     // Sold on the 10th: A and B (C became a no-show; E and G left that morning).
@@ -360,15 +379,23 @@ describe("runNightAudit", () => {
     expect(b[0]!.folio_lines.vatPaisa).toBeGreaterThan(0);
     expect(await roomLines("A")).toHaveLength(3);
 
-    const [c] = await inTenant((tx) => tx.select().from(s.bookings).where(eq(s.bookings.id, bookingIds.C!)));
+    const [c] = await inTenant((tx) =>
+      tx.select().from(s.bookings).where(eq(s.bookings.id, bookingIds.C!)),
+    );
     expect(c!.status).toBe("no_show");
-    const [d] = await inTenant((tx) => tx.select().from(s.bookings).where(eq(s.bookings.id, bookingIds.D!)));
+    const [d] = await inTenant((tx) =>
+      tx.select().from(s.bookings).where(eq(s.bookings.id, bookingIds.D!)),
+    );
     expect(d!.status).toBe("confirmed");
 
-    const tasks = await inTenant((tx) => tx.select().from(s.hkTasks).where(eq(s.hkTasks.businessDate, "2026-11-11")));
+    const tasks = await inTenant((tx) =>
+      tx.select().from(s.hkTasks).where(eq(s.hkTasks.businessDate, "2026-11-11")),
+    );
     expect(tasks.map((t) => t.source)).toEqual(["night_audit", "night_audit"]);
 
-    const [prop] = await inTenant((tx) => tx.select().from(s.properties).where(eq(s.properties.id, propertyId)));
+    const [prop] = await inTenant((tx) =>
+      tx.select().from(s.properties).where(eq(s.properties.id, propertyId)),
+    );
     expect(prop!.businessDate).toBe("2026-11-11");
     const logs = await inTenant((tx) =>
       tx.select().from(s.auditLogs).where(eq(s.auditLogs.action, "night_audit.completed")),
@@ -378,7 +405,11 @@ describe("runNightAudit", () => {
 
   it("is idempotent per business date", async () => {
     const again = await inTenant((tx) =>
-      runNightAudit(tx, { tenantId: T, now: NOW }, { propertyId, trigger: "schedule", businessDate: CLOSING }),
+      runNightAudit(
+        tx,
+        { tenantId: T, now: NOW },
+        { propertyId, trigger: "schedule", businessDate: CLOSING },
+      ),
     );
     expect(again).toMatchObject({ outcome: "already_done", runId });
     expect(await roomLines("B")).toHaveLength(1);
@@ -389,10 +420,14 @@ describe("runNightAudit", () => {
 
   it("does not close the next day until its audit time", async () => {
     await expectCode(
-      inTenant((tx) => runNightAudit(tx, { tenantId: T, now: NOW }, { propertyId, trigger: "manual" })),
+      inTenant((tx) =>
+        runNightAudit(tx, { tenantId: T, now: NOW }, { propertyId, trigger: "manual" }),
+      ),
       "not_due",
     );
-    expect(await findDueAudits(app.db, NOW)).not.toContainEqual(expect.objectContaining({ propertyId }));
+    expect(await findDueAudits(app.db, NOW)).not.toContainEqual(
+      expect.objectContaining({ propertyId }),
+    );
   });
 
   it("reports status and the run history", async () => {
@@ -408,33 +443,58 @@ describe("runNightAudit", () => {
   });
 
   it("keeps runs inside their tenant", async () => {
-    const seen = await withTenant({ tenantId: OTHER, userId: "x" }, (tx) => tx.select().from(s.nightAuditRuns), app.db);
+    const seen = await withTenant(
+      { tenantId: OTHER, userId: "x" },
+      (tx) => tx.select().from(s.nightAuditRuns),
+      app.db,
+    );
     expect(seen).toHaveLength(0);
   });
 
   it("records a failed attempt and lets it be retried", async () => {
     await inTenant((tx) =>
-      recordAuditFailure(tx, { tenantId: T, now: NOW }, {
-        propertyId,
-        businessDate: "2026-11-11",
-        trigger: "schedule",
-        error: "boom",
-      }),
+      recordAuditFailure(
+        tx,
+        { tenantId: T, now: NOW },
+        {
+          propertyId,
+          businessDate: "2026-11-11",
+          trigger: "schedule",
+          error: "boom",
+        },
+      ),
     );
     const later = new Date("2026-11-12T00:00:00Z");
     const res = await inTenant((tx) =>
-      runNightAudit(tx, { tenantId: T, userId: MANAGER, now: later }, { propertyId, trigger: "manual" }),
+      runNightAudit(
+        tx,
+        { tenantId: T, userId: MANAGER, now: later },
+        { propertyId, trigger: "manual" },
+      ),
     );
     expect(res.outcome).toBe("completed");
     const [run] = await inTenant((tx) =>
       tx.select().from(s.nightAuditRuns).where(eq(s.nightAuditRuns.businessDate, "2026-11-11")),
     );
-    expect(run).toMatchObject({ status: "completed", attempts: 2, trigger: "manual", triggeredBy: MANAGER, error: null });
+    expect(run).toMatchObject({
+      status: "completed",
+      attempts: 2,
+      trigger: "manual",
+      triggeredBy: MANAGER,
+      error: null,
+    });
   });
 
   it("changes the audit time and validates it", async () => {
-    await expectCode(inTenant((tx) => updateAuditSettings(tx, propertyId, { auditTime: "25:00" })), "invalid_request");
-    expect(await inTenant((tx) => updateAuditSettings(tx, propertyId, { auditTime: "03:30", dailyReportEmail: false }))).toEqual({
+    await expectCode(
+      inTenant((tx) => updateAuditSettings(tx, propertyId, { auditTime: "25:00" })),
+      "invalid_request",
+    );
+    expect(
+      await inTenant((tx) =>
+        updateAuditSettings(tx, propertyId, { auditTime: "03:30", dailyReportEmail: false }),
+      ),
+    ).toEqual({
       auditTime: "03:30",
       dailyReportEmail: false,
     });
@@ -454,10 +514,23 @@ describe("reports", () => {
     const r = await inTenant((tx) => getOccupancyReport(tx, { propertyId, ...range, now: NOW }));
     const sold = Object.fromEntries(r.days.map((d) => [d.date, d.sold]));
     // 8th: G. 9th: A, E, G. 10th: A, B. 11th: A, B (D became a no-show when the 11th closed). 12th: B.
-    expect(sold).toEqual({ "2026-11-08": 1, "2026-11-09": 3, "2026-11-10": 2, "2026-11-11": 2, "2026-11-12": 1 });
-    expect(r.days.find((d) => d.date === "2026-11-10")).toMatchObject({ available: 8, occupancyBps: 2500, revenue: 1_150_000, adrPaisa: 575_000 });
+    expect(sold).toEqual({
+      "2026-11-08": 1,
+      "2026-11-09": 3,
+      "2026-11-10": 2,
+      "2026-11-11": 2,
+      "2026-11-12": 1,
+    });
+    expect(r.days.find((d) => d.date === "2026-11-10")).toMatchObject({
+      available: 8,
+      occupancyBps: 2500,
+      revenue: 1_150_000,
+      adrPaisa: 575_000,
+    });
     expect(r.total.sold).toBe(9);
-    expect(r.byType).toEqual([{ roomTypeId: deluxe, name: "Deluxe", nights: 9, revenue: r.total.revenue }]);
+    expect(r.byType).toEqual([
+      { roomTypeId: deluxe, name: "Deluxe", nights: 9, revenue: r.total.revenue },
+    ]);
   });
 
   it("revenue by source", async () => {
@@ -472,9 +545,33 @@ describe("reports", () => {
   it("payments by method, refunds netted, restaurant included", async () => {
     const r = await inTenant((tx) => getPaymentsReport(tx, { propertyId, ...range }));
     expect(r.methods).toEqual([
-      { method: "cash", count: 1, received: 1_000_000, refunded: 200_000, frontDesk: 800_000, restaurant: 0, net: 800_000 },
-      { method: "card", count: 1, received: 0, refunded: 0, frontDesk: 0, restaurant: 90_000, net: 90_000 },
-      { method: "bkash", count: 1, received: 300_000, refunded: 0, frontDesk: 300_000, restaurant: 0, net: 300_000 },
+      {
+        method: "cash",
+        count: 1,
+        received: 1_000_000,
+        refunded: 200_000,
+        frontDesk: 800_000,
+        restaurant: 0,
+        net: 800_000,
+      },
+      {
+        method: "card",
+        count: 1,
+        received: 0,
+        refunded: 0,
+        frontDesk: 0,
+        restaurant: 90_000,
+        net: 90_000,
+      },
+      {
+        method: "bkash",
+        count: 1,
+        received: 300_000,
+        refunded: 0,
+        frontDesk: 300_000,
+        restaurant: 0,
+        net: 300_000,
+      },
     ]);
     expect(r.total).toBe(1_190_000);
     expect(r.byDay).toEqual([{ date: "2026-11-10", amount: 1_190_000 }]);
@@ -483,7 +580,13 @@ describe("reports", () => {
   it("cashbox history", async () => {
     const r = await inTenant((tx) => getCashboxReport(tx, { propertyId, ...range }));
     expect(r.sessions).toHaveLength(1);
-    expect(r.sessions[0]).toMatchObject({ cashbox: "Front desk", status: "open", openingFloat: 500_000, expected: 500_000, openedBy: "Farhana Manager" });
+    expect(r.sessions[0]).toMatchObject({
+      cashbox: "Front desk",
+      status: "open",
+      openingFloat: 500_000,
+      expected: 500_000,
+      openedBy: "Farhana Manager",
+    });
     expect(r.totals).toMatchObject({ days: 1, open: 1 });
   });
 
