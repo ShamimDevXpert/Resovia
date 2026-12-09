@@ -9,3 +9,5 @@ export * from "./folios/index";
 export * from "./cashbox/index";
 export * from "./housekeeping/index";
 export * from "./restaurant/index";
+export * from "./reports/index";
+export * from "./night-audit/index";
