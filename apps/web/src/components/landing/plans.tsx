@@ -154,7 +154,7 @@ function PlanCard({
           <li key={n}>{t(`landing.pricing.${code}.point${n}`)}</li>
         ))}
       </ul>
-      <a className={cn(s.btn, fits ? s.btnTeal : s.btnGhost)} href="#demo">
+      <a className={cn(s.btn, fits ? s.btnBrand : s.btnGhost)} href="#demo">
         {t(quoteOnly ? "landing.pricing.talk" : "landing.pricing.seeDemo")}
       </a>
       <p className={s.meta}>

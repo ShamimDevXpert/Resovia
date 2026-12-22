@@ -64,7 +64,9 @@ System roles (tenant may add custom ones later): Owner, Manager, Front Desk, Hou
 ## Design system
 
 - Tokens are CSS variables in `packages/ui/styles.css` (light + dark), exposed to Tailwind via `@theme inline`.
-- Primary: ocean teal. Accent: warm amber. Status tones: success, warning, danger, info, neutral, accent.
+- Colours come from the logo (sky → indigo → violet mark, navy wordmark). Primary: indigo. Accent: violet. Text: navy. `--rating` (gold) is for stars only.
+- Logo: `BrandLogo` / `BrandMark` in `apps/web/src/components/brand.tsx`; never redraw it. White wordmark on dark surfaces.
+- Status tones: success, warning, danger, info, neutral, accent.
 - Surfaces: light grey page, white cards, `--radius` 0.875rem, hairline borders, generous padding. Dense tables.
 - Page anatomy: `PageHeader` (title, subtitle = property name or context, underline tabs, right-side actions with at most one primary button) → optional stat strip → content cards.
 - Components: `StatusChip`, `StatCard`, `PageHeader`, `EmptyState`, `DataTable`, `Banner`, plus primitives (Button, Input, Badge, Tabs, Dialog, Dropdown, Command, Sheet, Tooltip, Avatar).

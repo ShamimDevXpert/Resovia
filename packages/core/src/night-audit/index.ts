@@ -301,7 +301,7 @@ export const renderDailyReport = (
     `<tr><td style="padding:4px 0;color:#475569">${escapeHtml(k)}</td><td style="padding:4px 0;text-align:right;font-variant-numeric:tabular-nums">${escapeHtml(v)}</td></tr>`;
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:#f1f5f9;font-family:Inter,'Hind Siliguri',Arial,sans-serif;color:#0f172a">
 <div style="max-width:560px;margin:24px auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px">
-<p style="margin:0;color:#0f766e;font-weight:600">${escapeHtml(t.title)}</p>
+<p style="margin:0;color:#4851d5;font-weight:600">${escapeHtml(t.title)}</p>
 <h1 style="margin:4px 0 16px;font-size:20px">${escapeHtml(s.propertyName)} · ${escapeHtml(date)}</h1>
 ${sections
   .map(

@@ -2,6 +2,12 @@
 
 All notable changes to Resovia. Newest first.
 
+## Resovia logo and brand colours (2026-12-22)
+
+- Web: the founder's logo replaces the placeholder "R" on the home page, dashboard, sign-in, onboarding, pricing and `/stays`, with a favicon and an iOS home-screen icon. Dark surfaces use the same logo with a white wordmark.
+- Theme: tokens now follow the logo: indigo primary, violet accent, navy text, in light and dark. Review stars keep gold through a new `--rating` token. Property websites keep the accent each property picked.
+- Apps: Staff and Guest get the logo as app icon, splash and in-app mark, plus the same colours.
+
 ## Home page (2026-12-22)
 
 - Web: `/` is now the public landing page (it used to redirect to sign-in). Property type and room count carry through to the plan cards and a demo request the visitor copies. Prices, launch date, discounts and limits come from the `plans` table. English and Bangla. See [modules/landing.md](modules/landing.md).

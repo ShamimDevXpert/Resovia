@@ -121,9 +121,9 @@ export function StayScreen({ token, data }: { token: string; data: StayView }) {
         {data.reviewUrl && (
           <a
             href={data.reviewUrl}
-            className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm"
+            className="flex items-center gap-3 rounded-xl border border-rating/40 bg-rating/10 p-4 text-sm"
           >
-            <StarIcon className="size-5 text-accent" />
+            <StarIcon className="size-5 text-rating" />
             {t("stay.reviewCta")}
           </a>
         )}

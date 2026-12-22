@@ -29,7 +29,7 @@ const COLOR: Record<string, string> = {
   info: "bg-info/12 text-info",
   success: "bg-success/12 text-success",
   warning: "bg-warning/15 text-warning",
-  accent: "bg-accent/25 text-accent-foreground",
+  accent: "bg-accent/25 text-accent-foreground dark:text-accent",
   neutral: "bg-neutral/15 text-foreground",
   danger: "bg-danger/12 text-danger",
 };

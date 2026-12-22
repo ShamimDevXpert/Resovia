@@ -9,6 +9,7 @@ import guestRoom from "@/assets/landing/guest-room.jpg";
 import resortPool from "@/assets/landing/resort-pool.jpg";
 import { num, pct } from "@/components/billing/format";
 import type { PricingData } from "@/components/billing/types";
+import { BrandLogo } from "@/components/brand";
 import type { T } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { BeforeAfter } from "./before-after";
@@ -114,7 +115,7 @@ function Hero({ t }: { t: T }) {
           </h1>
           <p className={s.heroSub}>{t("landing.hero.sub")}</p>
           <div className={s.heroCta}>
-            <a className={cn(s.btn, s.btnTeal)} href="#demo">
+            <a className={cn(s.btn, s.btnBrand)} href="#demo">
               {t("landing.nav.demo")}
             </a>
             <a className={cn(s.btn, s.btnGhost)} href="#pricing">
@@ -198,13 +199,13 @@ function Glimpse({ t }: { t: T }) {
         >
           <path
             d="M2 28 C30 26 42 18 66 20 C92 22 104 10 128 12 C148 14 160 6 174 4"
-            stroke="#006d77"
+            stroke="var(--brand)"
             strokeWidth="3"
             strokeLinecap="round"
           />
           <path
             d="M2 28 C30 26 42 18 66 20 C92 22 104 10 128 12 C148 14 160 6 174 4 L174 34 L2 34 Z"
-            fill="rgba(0,109,119,.10)"
+            fill="rgba(80,118,231,.14)"
           />
         </svg>
       </div>
@@ -281,7 +282,7 @@ function Footer({ t, signedIn }: { t: T; signedIn: boolean }) {
         <div className={s.foot}>
           <div className={s.brand}>
             <a className={s.logo} href="#top">
-              <span className={s.logoMark}>R</span>Resovia
+              <BrandLogo surface="light" className={s.logoImage} />
             </a>
             <p>
               {t("app.tagline")} {t("landing.footer.about")}

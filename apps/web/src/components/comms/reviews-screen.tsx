@@ -52,7 +52,7 @@ export function ReviewsScreen({
                   <span className="w-6 tabular text-muted-foreground">{star}★</span>
                   <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                     <span
-                      className="block h-full rounded-full bg-accent"
+                      className="block h-full rounded-full bg-rating"
                       style={{ width: `${(n / max) * 100}%` }}
                     />
                   </span>

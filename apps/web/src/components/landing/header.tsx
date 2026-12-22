@@ -3,6 +3,7 @@ import { cn } from "@resovia/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { BrandLogo } from "@/components/brand";
 import { LOCALES, type Locale } from "@/i18n";
 import { useLocale, useT } from "@/i18n/client";
 import { setLocale } from "@/lib/actions";
@@ -29,7 +30,7 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
     <header className={s.header}>
       <div className={cn(s.wrap, s.nav)}>
         <a className={s.logo} href="#top" aria-label={t("landing.nav.home")}>
-          <span className={s.logoMark}>R</span>Resovia
+          <BrandLogo surface="light" className={s.logoImage} />
         </a>
         <nav className={s.navLinks} aria-label={t("landing.nav.main")}>
           {links}
@@ -39,7 +40,7 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
           <Link className={s.signin} href={account.href}>
             {account.label}
           </Link>
-          <a className={cn(s.btn, s.btnTeal, s.btnSm)} href="#demo">
+          <a className={cn(s.btn, s.btnBrand, s.btnSm)} href="#demo">
             {t("landing.nav.demo")}
           </a>
         </div>
@@ -64,7 +65,7 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
         {links}
         <Link href={account.href}>{account.label}</Link>
         <LanguageToggle />
-        <a className={cn(s.btn, s.btnTeal)} href="#demo">
+        <a className={cn(s.btn, s.btnBrand)} href="#demo">
           {t("landing.nav.demo")}
         </a>
       </div>

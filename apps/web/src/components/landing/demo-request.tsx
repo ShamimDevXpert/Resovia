@@ -77,7 +77,7 @@ export function DemoRequest() {
         <label htmlFor="demo-text">{t("landing.demo.request")}</label>
         <textarea id="demo-text" ref={text} rows={4} readOnly value={message} />
       </div>
-      <button type="button" className={cn(s.btn, s.btnTeal)} onClick={copy}>
+      <button type="button" className={cn(s.btn, s.btnBrand)} onClick={copy}>
         {t("landing.demo.copy")}
       </button>
       <p className={s.copyNote} aria-live="polite">

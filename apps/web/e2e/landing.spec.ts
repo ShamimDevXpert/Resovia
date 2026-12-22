@@ -54,3 +54,18 @@ test("home page in Bangla on a phone", async ({ page }) => {
   );
   expect(overflow).toBe(0);
 });
+
+test("logo and favicon load without signing in", async ({ page, request }) => {
+  await page.goto("/");
+  const logo = page.getByRole("banner").getByRole("img", { name: "Resovia" });
+  await expect(logo).toBeVisible();
+  await expect
+    .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  for (const icon of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').all()) {
+    const res = await request.get((await icon.getAttribute("href"))!);
+    expect(res.headers()["content-type"]).toMatch(/^image\//);
+  }
+  await expect(page.locator('link[rel="icon"]')).not.toHaveCount(0);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});

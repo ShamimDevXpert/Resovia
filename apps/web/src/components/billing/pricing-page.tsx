@@ -33,6 +33,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { BrandLogo } from "@/components/brand";
 import { useLocale, useT } from "@/i18n/client";
 import { day, num, pct, taka, type Locale } from "./format";
 import type { PlanJson, PricingData } from "./types";
@@ -248,21 +249,8 @@ function PublicHeader() {
   return (
     <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 lg:px-6">
-        <Link href="/pricing" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <svg
-              viewBox="0 0 24 24"
-              className="size-4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              aria-hidden
-            >
-              <path d="M6 19V5h6.5a4 4 0 0 1 0 8H6m6.5 0L18 19" />
-            </svg>
-          </span>
-          Resovia
+        <Link href="/" className="flex items-center">
+          <BrandLogo />
         </Link>
         <div className="flex items-center gap-2">
           <div className="flex gap-1 rounded-lg bg-muted p-1 text-xs">
@@ -327,7 +315,7 @@ function Segmented<V extends string | number>({
                 "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
                 value === o.value
                   ? "bg-primary-foreground/20"
-                  : "bg-accent/15 text-accent-foreground",
+                  : "bg-accent/15 text-accent-foreground dark:text-accent",
               )}
             >
               {o.badge}
