@@ -458,8 +458,9 @@ describe("leave", () => {
         requestLeave(tx, hr, propertyId, {
           staffId: ids[MITU]!,
           leaveTypeId: casual,
+          // More than a whole year's allowance: late in December this starts in the new year.
           startDate: D(10),
-          endDate: D(18),
+          endDate: D(24),
         }),
       ),
       "insufficient_balance",
