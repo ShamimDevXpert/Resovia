@@ -2,6 +2,11 @@
 
 All notable changes to Resovia. Newest first.
 
+## Database host: Supabase instead of Neon (2026-12-22)
+
+- Database: the Neon driver is gone; every environment uses `pg`. Migration `0017_supabase_data_api` revokes the Supabase Data API roles' access to all current and future tables. `pnpm db:migrate` accepts the pooler's `resovia_app.<project-ref>` username.
+- Docs: [supabase.md](supabase.md) covers connection strings and setup.
+
 ## Resovia marketplace and Guest app (2026-12-09)
 
 - Core: `@resovia/core/marketplace` (commission per plan on marketplace bookings only, stay total with service charge and VAT, full or partial amount due now, 30-minute holds, search normalising for en/bn places, sorting, spreading a party over rooms). Booking source `marketplace`, payment method `online`.

@@ -1,6 +1,5 @@
 -- Application role. No BYPASSRLS, does not own tables.
--- Login and password are set per environment (see src/migrate.ts for local/CI;
--- on Neon: ALTER ROLE resovia_app LOGIN PASSWORD '<secret>').
+-- Login and password are set per environment from DATABASE_URL (see src/migrate.ts).
 -- Roles are cluster-wide, so two databases migrating at once (parallel test
 -- packages) can race between the check and the CREATE. Losing that race is fine.
 DO $$

@@ -14,7 +14,7 @@ Multi-tenant SaaS for hotels, resorts, guesthouses and restaurants. Bangladesh f
 | Web      | Next.js 16 App Router, React 19 (`apps/web`)                                   |
 | Mobile   | Expo (`apps/mobile`, later phase)                                              |
 | API      | Hono + `@hono/zod-openapi`, mounted in Next at `/api/v1` (`packages/api`)      |
-| DB       | Postgres (Neon in deploys) + Drizzle ORM (`packages/db`)                       |
+| DB       | Postgres (Supabase in deploys) + Drizzle ORM (`packages/db`)                   |
 | Auth     | Better Auth, email or phone + password, phone OTP (`packages/api/src/auth.ts`) |
 | UI       | Tailwind CSS v4 + shadcn/ui-style primitives on Resovia tokens (`packages/ui`) |
 | i18n     | `en` and `bn`, cookie `locale`, dictionaries in `apps/web/messages`            |
