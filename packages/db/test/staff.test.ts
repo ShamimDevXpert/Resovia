@@ -459,7 +459,7 @@ describe("leave", () => {
           staffId: ids[MITU]!,
           leaveTypeId: casual,
           startDate: D(10),
-          endDate: D(18),
+          endDate: D(28), // more than a full year of casual leave, so it fails across New Year too
         }),
       ),
       "insufficient_balance",
