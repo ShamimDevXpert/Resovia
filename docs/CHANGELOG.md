@@ -2,6 +2,10 @@
 
 All notable changes to Resovia. Newest first.
 
+## Home page (2026-12-22)
+
+- Web: `/` is now the public landing page (it used to redirect to sign-in). Property type and room count carry through to the plan cards and a demo request the visitor copies. Prices, launch date, discounts and limits come from the `plans` table. English and Bangla. See [modules/landing.md](modules/landing.md).
+
 ## Resovia marketplace and Guest app (2026-12-09)
 
 - Core: `@resovia/core/marketplace` (commission per plan on marketplace bookings only, stay total with service charge and VAT, full or partial amount due now, 30-minute holds, search normalising for en/bn places, sorting, spreading a party over rooms). Booking source `marketplace`, payment method `online`.

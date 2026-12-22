@@ -2984,5 +2984,230 @@
       "fail": "Fail",
       "cancel": "Cancel"
     }
+  },
+  "landing": {
+    "metaTitle": "Resovia — Less chasing. More hosting.",
+    "metaDescription": "Resovia brings your property's daily operations, guest experience and business numbers together in one calm place. Priced simply per room. Book a private demo to see it in full.",
+    "nav": {
+      "home": "Resovia home",
+      "main": "Main",
+      "language": "Language",
+      "why": "Why Resovia",
+      "properties": "Properties",
+      "pricing": "Pricing",
+      "faq": "FAQ",
+      "signIn": "Sign in",
+      "dashboard": "Dashboard",
+      "demo": "Book a private demo",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "hero": {
+      "tag": "For hotels, resorts, guesthouses & more in Bangladesh",
+      "title1": "Less chasing.",
+      "title2": "More hosting.",
+      "sub": "Resovia brings your daily operations, your guest experience and your business numbers together in one calm place — so the day runs itself a little more, and your team can look after people.",
+      "seePricing": "See pricing",
+      "trust1": "14-day free trial",
+      "trust2": "Priced per room",
+      "trust3": "English + বাংলা",
+      "trust4": "Your data stays yours"
+    },
+    "glimpse": {
+      "label": "A glimpse of Resovia — the full product is shown in a private demo",
+      "photoAlt": "Resort pool and buildings beside the sea",
+      "todayTitle": "Today at a glance",
+      "todayText": "What needs attention, first.",
+      "roomsTitle": "Rooms ready",
+      "roomsText": "Before guests arrive.",
+      "guestsTitle": "Guests looked after",
+      "guestsText": "Faster answers, warmer stays.",
+      "moneyTitle": "Money in view",
+      "moneyText": "Know where the day stands.",
+      "lock": "See the full product in a private demo"
+    },
+    "why": {
+      "title": "Running a property shouldn't mean chasing everyone.",
+      "lead": "Calls, notebooks and spreadsheets each hold a piece of the day — and nobody holds the whole picture. Resovia quietly brings it together.",
+      "toggle": "See the old way, or with Resovia",
+      "old": {
+        "tab": "The old way",
+        "title": "The day, scattered",
+        "item1": "The owner phones around to find out how today is going.",
+        "item2": "Staff wait to be told what to do next — or guess.",
+        "item3": "Guests wait while someone looks for an answer.",
+        "item4": "The numbers only make sense at the end of the month, if then.",
+        "foot": "Everyone is working hard. The information just isn't in one place."
+      },
+      "new": {
+        "tab": "With Resovia",
+        "title": "The day, in one calm place",
+        "item1": "Owners see the day at a glance, without asking everyone.",
+        "item2": "Staff know what to do next, before they're asked.",
+        "item3": "Guests get faster answers and a warmer welcome.",
+        "item4": "The business numbers are in view while there's still time to act.",
+        "foot": "Same team, same property — far less chasing."
+      }
+    },
+    "pillars": {
+      "title": "Three things it does for you",
+      "sub": "We keep the details for your demo. Here is what changes, in plain words.",
+      "run": {
+        "title": "Run the day",
+        "text": "Everyone starts the morning knowing what matters. Your team sees what to do next without waiting to be told, and small problems surface before they become guest problems.",
+        "alt": "Front desk staff welcoming a guest"
+      },
+      "care": {
+        "title": "Care for guests",
+        "text": "Guests feel the difference as speed and warmth: quicker answers, smoother arrivals, and a team that has time to host instead of hunt for information.",
+        "alt": "A calm, freshly prepared guest room"
+      },
+      "grow": {
+        "title": "Grow with confidence",
+        "text": "Owners see how the business is doing without asking five people. Clear numbers, honest pricing per room, and room to grow from a few rooms to several properties.",
+        "alt": "Resort buildings and pool by the sea"
+      }
+    },
+    "properties": {
+      "title": "What kind of property is it?",
+      "sub": "Pick one — we will tailor the setup to your property and highlight the plan that fits.",
+      "group": "Property type",
+      "note": "For a <b>{type}</b>, the <b>{plan}</b> plan usually fits — highlighted below. In your demo, we tailor the setup to your property."
+    },
+    "start": {
+      "title": "How it starts",
+      "sub": "Guided from the first call. You never set it up alone.",
+      "step1": {
+        "title": "Private demo",
+        "text": "See Resovia in full, walked through around the way your property actually runs."
+      },
+      "step2": {
+        "title": "We configure it",
+        "text": "Your rooms, your team and your way of working — set up with you, not handed over cold."
+      },
+      "step3": {
+        "title": "Training & data move",
+        "text": "We help bring your existing information across and train your staff until it feels easy."
+      },
+      "step4": {
+        "title": "Go live, calmly",
+        "text": "Start your 14-day free trial. Your first bill is due only when the trial ends."
+      }
+    },
+    "pricing": {
+      "title1": "One price per room.",
+      "title2": "Nothing you don't need.",
+      "sub": "Pay for the rooms you run. Activation once. No setup surprises, and your data stays yours.",
+      "term": "Billing term",
+      "rooms": "Your rooms",
+      "roomsAria": "Number of rooms",
+      "fewer": "One fewer room",
+      "more": "One more room",
+      "note": "Pay only for the rooms you run.",
+      "launchNote": "Launch prices until {date}.",
+      "fits": "Fits your property",
+      "perMonth": "/month",
+      "perRoom": "{price}/room/month",
+      "regular": "Regular {price}",
+      "launchUntil": "Launch price until {date}",
+      "forRooms": "for {n} rooms",
+      "forOneRoom": "for 1 room",
+      "forMinimum": "for {n} rooms, the smallest bill",
+      "upTo": "Up to {n} rooms",
+      "upToHint": "A bigger plan fits {n} rooms.",
+      "forTerm": "{total} for {months} months ({pct}% off)",
+      "meta": "Activation {price} once · {pct}% only on Resovia-sourced online bookings",
+      "quoted": "Priced for you",
+      "quotedLine1": "Set up with our team,",
+      "quotedLine2": "around your properties.",
+      "quotedMeta": "Tell us about your properties and we will price only what you need.",
+      "seeDemo": "See it in a demo",
+      "talk": "Talk to us",
+      "foot": "<b>Full plan details are shared during your private demo</b> — so you choose based on your property, not a feature list. Prices shown without VAT; prices are placeholders until launch.",
+      "starter": {
+        "desc": "For small properties getting organised.",
+        "point1": "A calm start for a small team",
+        "point2": "Guided setup for your rooms",
+        "point3": "Everything in one place, from day one"
+      },
+      "business": {
+        "desc": "For busy properties that need more control.",
+        "point1": "More of your operation, together",
+        "point2": "Setup shaped around your team",
+        "point3": "Built for a fuller, busier day"
+      },
+      "ultra": {
+        "desc": "For larger and multi-property operations.",
+        "point1": "A wider view across your operation",
+        "point2": "Room to grow without changing systems",
+        "point3": "For properties that run at scale"
+      },
+      "custom": {
+        "desc": "For hotel groups and special needs.",
+        "point1": "Several properties, one login",
+        "point2": "Tailored setup and support",
+        "point3": "Data move and staff training"
+      }
+    },
+    "faq": {
+      "title": "Questions, answered simply",
+      "price": {
+        "q": "How is the price worked out?",
+        "a": "Rooms you run × your plan's price per room per month. Paying for 6 months takes {six}% off, and 12 months takes {twelve}% off. Activation is paid once, on the first bill. Use the rooms slider above to see your total."
+      },
+      "rooms": {
+        "q": "What if I add or remove rooms?",
+        "a": "You pay only for the rooms you run, so your price follows your room count as your property changes."
+      },
+      "demo": {
+        "q": "Why a private demo instead of a feature list?",
+        "a": "Because the right setup depends on your property. In a private demo we walk through Resovia in full, around the way you actually work, and recommend the plan that fits — including if that is the smaller one."
+      },
+      "trial": {
+        "q": "Is there a free trial?",
+        "a": "Yes — 14 days free. Your first bill, including the one-time activation, is due only when the trial ends."
+      },
+      "data": {
+        "q": "Is my data mine?",
+        "a": "Yes. Your property's information stays yours — that is part of how Resovia is priced and built."
+      },
+      "languages": {
+        "q": "Which languages does it speak?",
+        "a": "English and বাংলা, so your whole team can work in the language they are comfortable with."
+      }
+    },
+    "demo": {
+      "title1": "See Resovia in full,",
+      "title2": "in private.",
+      "lead": "The best way to understand Resovia is to watch it run a day like yours. Book a private demo and we will walk you through everything, at your pace.",
+      "point1": "A walkthrough shaped around your property",
+      "point2": "Honest advice on the plan that fits — including if it's the smaller one",
+      "point3": "14-day free trial when you're ready, first bill only after it ends",
+      "cardTitle": "Prepare your demo request",
+      "cardText": "Tell us a little about your property, then copy the request and send it to us however you usually reach us.",
+      "propertyType": "Property type",
+      "time": "Preferred time",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "any": "Any time that suits you",
+      "request": "Your request",
+      "message": "Assalamu alaikum, I would like a private demo of Resovia.\nProperty type: {type} · Rooms: {rooms}\nPreferred time: {time}\nPlease let me know the next step. Thank you.",
+      "copy": "Copy demo request",
+      "copied": "Copied — paste it wherever you message us.",
+      "selected": "Selected — copy it with your keyboard."
+    },
+    "footer": {
+      "label": "Footer",
+      "about": "A calmer way to run properties of every size in Bangladesh.",
+      "explore": "Explore",
+      "propertyTypes": "Property types",
+      "pricing": "Pricing",
+      "plans": "Plans",
+      "questions": "Questions",
+      "getStarted": "Get started",
+      "trial": "Start free trial",
+      "prices": "Prices shown without VAT. Prices are placeholders until launch."
+    }
   }
 }
