@@ -5,8 +5,8 @@ import { TEST_APP_URL, TEST_OWNER_URL } from "./env";
 
 /**
  * Migrates a database set up the way Supabase ships one: the owner is not a
- * superuser, pgcrypto lives in "extensions", and anon/authenticated are granted
- * every new table in public.
+ * superuser, pgcrypto lives in "extensions", anon/authenticated are granted
+ * every new table in public, and an event trigger turns RLS on for each of them.
  */
 const DB = "resovia_test_supabase";
 const OWNER = "resovia_test_sb_owner";
@@ -43,6 +43,26 @@ beforeAll(async () => {
       `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ${kind} TO anon, authenticated`,
     );
   }
+  // Only a superuser can create event triggers.
+  const superuser = new pg.Client({ connectionString: at(TEST_OWNER_URL, DB) });
+  await superuser.connect();
+  try {
+    await superuser.query(`CREATE FUNCTION public.rls_auto_enable() RETURNS event_trigger
+      LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
+      DECLARE cmd record;
+      BEGIN
+        FOR cmd IN SELECT * FROM pg_event_trigger_ddl_commands()
+          WHERE object_type IN ('table', 'partitioned table') AND schema_name = 'public'
+        LOOP
+          EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', cmd.object_identity);
+        END LOOP;
+      END $$`);
+    await superuser.query(`CREATE EVENT TRIGGER ensure_rls ON ddl_command_end
+      WHEN TAG IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+      EXECUTE FUNCTION public.rls_auto_enable()`);
+  } finally {
+    await superuser.end();
+  }
   await migrate(at(TEST_OWNER_URL, DB, OWNER), at(TEST_APP_URL, DB));
 }, 60_000);
 
@@ -78,6 +98,40 @@ describe("on a Supabase-style database", () => {
     } finally {
       await app.end();
     }
+  });
+
+  it("lets the app role use the global tables that Supabase turns RLS on for", async () => {
+    const app = new pg.Client({ connectionString: at(TEST_APP_URL, DB) });
+    await app.connect();
+    try {
+      await app.query("BEGIN");
+      await app.query(`INSERT INTO "user" (id, name, email) VALUES ('u1', 'U', 'u@example.test')`);
+      await app.query(`INSERT INTO session (id, token, user_id, expires_at)
+        VALUES ('s1', 'tok', 'u1', now() + interval '1 day')`);
+      await app.query(`INSERT INTO account (id, account_id, provider_id, user_id)
+        VALUES ('a1', 'u1', 'credential', 'u1')`);
+      await app.query(`INSERT INTO verification (id, identifier, value, expires_at)
+        VALUES ('v1', 'i', 'x', now() + interval '1 day')`);
+      for (const table of ['"user"', "session", "account", "verification"]) {
+        expect((await app.query(`UPDATE ${table} SET updated_at = now()`)).rowCount).toBe(1);
+      }
+      for (const table of ["session", "account", "verification"]) {
+        expect((await app.query(`DELETE FROM ${table}`)).rowCount).toBe(1);
+      }
+      expect((await app.query("SELECT 1 FROM permissions")).rowCount).toBeGreaterThan(0);
+      await expect(app.query("DELETE FROM plans")).rejects.toThrow(/permission denied/);
+    } finally {
+      await app.query("ROLLBACK");
+      await app.end();
+    }
+  });
+
+  it("leaves no table with RLS on and no policy", async () => {
+    const { rows } = await owner.query(`SELECT c.relname FROM pg_class c
+      WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p')
+        AND c.relrowsecurity AND c.relname <> 'later_table'
+        AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid)`);
+    expect(rows).toEqual([]);
   });
 
   it("recognises the app role in a pooler username", () => {

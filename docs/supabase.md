@@ -22,4 +22,5 @@ DATABASE_URL_OWNER="postgres://postgres.<project-ref>:<db-password>@<pooler-host
 - **The app never connects as `postgres`.** That role bypasses RLS, which would remove tenant isolation.
 - **The transaction pooler is safe for `withTenant`.** The tenant setting is local to each transaction.
 - **The Data API is closed.** Supabase exposes `public` to anyone holding the anon key. Migration `0017_supabase_data_api` revokes that access for current and future tables. Also turn the Data API off in the dashboard, since nothing uses it.
+- **Every new table needs a policy.** New Supabase projects turn RLS on for each table created in `public`, and a table with RLS and no policy looks empty to the app. Migration `0018_global_table_policies` covers the sign-in tables, `plans` and `permissions`; tenant tables have their own policies.
 - **TLS.** `sslmode=require` encrypts without checking the certificate. To check it too, download the CA certificate from the database settings and use `sslmode=verify-full&sslrootcert=<path>`.

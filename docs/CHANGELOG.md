@@ -5,6 +5,7 @@ All notable changes to Resovia. Newest first.
 ## Database host: Supabase instead of Neon (2026-12-22)
 
 - Database: the Neon driver is gone; every environment uses `pg`. Migration `0017_supabase_data_api` revokes the Supabase Data API roles' access to all current and future tables. `pnpm db:migrate` accepts the pooler's `resovia_app.<project-ref>` username.
+- Database: migration `0018_global_table_policies` adds policies for the app role on the sign-in tables, `plans` and `permissions`. New Supabase projects turn RLS on for every table, which locked the app out of them.
 - Docs: [supabase.md](supabase.md) covers connection strings and setup.
 
 ## Resovia marketplace and Guest app (2026-12-09)
