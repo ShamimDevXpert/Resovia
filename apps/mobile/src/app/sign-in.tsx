@@ -1,7 +1,8 @@
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import mark from "../../assets/mark.png";
 import { Banner, Button, Field, Gap, Txt } from "../components/ui";
 import { ApiError, NetworkError } from "../lib/api";
 import { API_URL } from "../lib/config";
@@ -52,11 +53,7 @@ export default function SignIn() {
         style={styles.center}
       >
         <View style={styles.brand}>
-          <View style={styles.mark}>
-            <Txt weight="bold" size={26} style={{ color: colors.primaryForeground }}>
-              R
-            </Txt>
-          </View>
+          <Image source={mark} style={styles.mark} resizeMode="contain" accessible={false} />
           <Txt weight="bold" size={24}>
             {t("app.name")}
           </Txt>
@@ -115,14 +112,7 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, justifyContent: "center", padding: 20, gap: 16, alignItems: "stretch" },
   brand: { alignItems: "center", gap: 6 },
-  mark: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  mark: { width: 60, height: 60 },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius,

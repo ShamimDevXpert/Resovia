@@ -11,6 +11,7 @@ const config: ExpoConfig = {
   scheme: "resovia-staff",
   version: "1.0.0",
   orientation: "portrait",
+  icon: "./assets/icon.png",
   userInterfaceStyle: "light",
   ios: {
     bundleIdentifier: "app.resovia.staff",
@@ -22,6 +23,11 @@ const config: ExpoConfig = {
   },
   android: {
     package: "app.resovia.staff",
+    adaptiveIcon: {
+      foregroundImage: "./assets/adaptive-icon.png",
+      monochromeImage: "./assets/monochrome-icon.png",
+      backgroundColor: "#ffffff",
+    },
     permissions: ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"],
     blockedPermissions: ["ACCESS_BACKGROUND_LOCATION"],
   },
@@ -37,8 +43,11 @@ const config: ExpoConfig = {
           "Resovia records where you are when you check in or out of work.",
       },
     ],
-    ["expo-notifications", { color: "#00747a" }],
-    ["expo-splash-screen", { backgroundColor: "#f4f7f9" }],
+    ["expo-notifications", { icon: "./assets/notification-icon.png", color: "#4851d5" }],
+    [
+      "expo-splash-screen",
+      { image: "./assets/splash.png", imageWidth: 140, backgroundColor: "#f6f8fb" },
+    ],
     "expo-font",
   ],
   experiments: { typedRoutes: false },
