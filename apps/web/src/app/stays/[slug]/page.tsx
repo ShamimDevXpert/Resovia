@@ -82,7 +82,7 @@ export default async function StayPropertyPage({ params, searchParams }: Props) 
           </div>
           {summary?.count && summary.average !== null ? (
             <p className="flex items-center gap-1">
-              <StarIcon className="size-5 fill-accent text-accent" aria-hidden />
+              <StarIcon className="size-5 fill-rating text-rating" aria-hidden />
               <span className="font-semibold">{summary.average.toFixed(1)}</span>
               <span className="text-sm text-muted-foreground">
                 {t("stays.reviews", { count: summary.count })}
@@ -178,7 +178,7 @@ export default async function StayPropertyPage({ params, searchParams }: Props) 
                     <li key={r.id} className="text-sm">
                       <p className="flex items-center gap-2 font-medium">
                         {r.author}
-                        <span className="flex text-accent" aria-label={`${r.rating}/5`}>
+                        <span className="flex text-rating" aria-label={`${r.rating}/5`}>
                           {"★".repeat(r.rating)}
                           <span className="text-muted-foreground/40">
                             {"★".repeat(5 - r.rating)}

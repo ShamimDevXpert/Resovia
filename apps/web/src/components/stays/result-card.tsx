@@ -41,7 +41,7 @@ export function ResultCard({
           <span className="flex shrink-0 items-center gap-1 text-sm">
             {item.rating !== null && item.reviewCount > 0 ? (
               <>
-                <StarIcon className="size-4 fill-accent text-accent" aria-hidden />
+                <StarIcon className="size-4 fill-rating text-rating" aria-hidden />
                 {item.rating.toFixed(1)}
                 <span className="text-muted-foreground">({item.reviewCount})</span>
               </>

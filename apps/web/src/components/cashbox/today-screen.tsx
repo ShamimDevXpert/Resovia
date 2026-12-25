@@ -218,7 +218,7 @@ export function TodayScreen({
                   href={b.kind === "front_desk" ? "/cashbox/today" : `/cashbox/today?box=${b.id}`}
                   className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/20 text-accent-foreground [&_svg]:size-4">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/20 text-accent-foreground dark:text-accent [&_svg]:size-4">
                     {b.kind === "restaurant" ? <UtensilsCrossedIcon /> : <WalletIcon />}
                   </span>
                   <span className="min-w-0 flex-1">

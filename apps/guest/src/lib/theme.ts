@@ -1,27 +1,28 @@
 /*
  * Resovia tokens for React Native, converted from packages/ui/styles.css
- * (light theme): ocean teal primary, warm amber accent, light grey page,
+ * (light theme): indigo primary and violet accent from the logo, light page,
  * white cards, hairline borders.
  */
 export const colors = {
-  background: "#f4f7f9",
-  foreground: "#141b24",
+  background: "#f6f8fb",
+  foreground: "#111b36",
   card: "#ffffff",
-  muted: "#ecf1f3",
-  mutedForeground: "#606a74",
-  border: "#dee4e7",
-  input: "#d4dce0",
-  primary: "#00747a",
-  primaryForeground: "#f8fdfd",
-  secondary: "#e4f2f2",
-  secondaryForeground: "#003b41",
-  accent: "#f6bc5d",
-  accentForeground: "#43260a",
+  muted: "#eef1f7",
+  mutedForeground: "#5f6678",
+  border: "#e1e4ec",
+  input: "#d7dae5",
+  primary: "#4851d5",
+  primaryForeground: "#fbfcff",
+  secondary: "#e9eeff",
+  secondaryForeground: "#283085",
+  accent: "#b897f0",
+  accentForeground: "#3c1979",
   success: "#1a8a51",
   warning: "#d6810c",
   danger: "#d4302e",
-  info: "#2971c6",
-  neutral: "#6b727a",
+  info: "#0573aa",
+  neutral: "#6d717e",
+  rating: "#f2ab19",
   highlight: "#fff4d7",
 } as const;
 
@@ -37,9 +38,9 @@ export const toneColors = (tone: Tone): { bg: string; fg: string } => {
     case "danger":
       return { bg: "#fbe5e4", fg: colors.danger };
     case "info":
-      return { bg: "#e5eefa", fg: colors.info };
+      return { bg: "#e1f0f8", fg: colors.info };
     case "accent":
-      return { bg: colors.highlight, fg: colors.accentForeground };
+      return { bg: "#ede5fc", fg: colors.accentForeground };
     case "primary":
       return { bg: colors.secondary, fg: colors.primary };
     default:

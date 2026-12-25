@@ -1,7 +1,8 @@
 import { POPULAR_CITIES } from "@resovia/core/marketplace";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import mark from "../../../assets/mark.png";
 import { ResultCard } from "../../components/result-card";
 import { StayForm } from "../../components/stay-form";
 import { Banner, Button, Card, Empty, Field, Loading, Txt, Screen } from "../../components/ui";
@@ -49,6 +50,14 @@ export default function Explore() {
 
   return (
     <Screen
+      left={
+        <Image
+          source={mark}
+          style={{ width: 36, height: 36 }}
+          resizeMode="contain"
+          accessibilityLabel="Resovia"
+        />
+      }
       title={t("search.title")}
       subtitle={t("search.subtitle")}
       refreshing={results.loading && Boolean(data)}

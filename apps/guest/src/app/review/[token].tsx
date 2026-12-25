@@ -66,7 +66,7 @@ export default function ReviewScreen() {
           </Txt>
           {d.submitted ? (
             <>
-              <Txt size={24} style={{ color: colors.accent }}>
+              <Txt size={24} style={{ color: colors.rating }}>
                 {"★".repeat(d.rating ?? 0)}
               </Txt>
               {d.comment ? <Txt>{d.comment}</Txt> : null}
@@ -88,7 +88,7 @@ export default function ReviewScreen() {
                     onPress={() => setRating(n)}
                     hitSlop={6}
                   >
-                    <Txt size={36} style={{ color: n <= rating ? colors.accent : colors.border }}>
+                    <Txt size={36} style={{ color: n <= rating ? colors.rating : colors.border }}>
                       ★
                     </Txt>
                   </Pressable>

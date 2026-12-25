@@ -113,7 +113,7 @@ export function DeliveryChip({ status }: { status: string }) {
 
 export function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
-    <span className={cn("inline-flex text-accent", className)} aria-label={`${rating} / 5`}>
+    <span className={cn("inline-flex text-rating", className)} aria-label={`${rating} / 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <span key={n} aria-hidden className={n <= rating ? "" : "opacity-25"}>
           ★

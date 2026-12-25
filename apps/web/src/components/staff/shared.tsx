@@ -68,7 +68,7 @@ export function RemarkChips({ remarks }: { remarks: Remark[] }) {
 
 const AVATAR_TONES = [
   "bg-primary/12 text-primary",
-  "bg-accent/25 text-accent-foreground",
+  "bg-accent/25 text-accent-foreground dark:text-accent",
   "bg-info/12 text-info",
   "bg-success/12 text-success",
   "bg-warning/15 text-warning",

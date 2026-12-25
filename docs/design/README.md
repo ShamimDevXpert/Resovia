@@ -2,7 +2,7 @@
 
 Screenshots of another hotel product, supplied by the founder as references for **layout, density and flow only**.
 Never copy that brand's name, logo, colours (its red primary) or wording. Resovia uses its own tokens
-(`packages/ui/styles.css`: ocean teal primary, warm amber accent).
+(`packages/ui/styles.css`: indigo primary and violet accent from the Resovia logo).
 
 | File                         | What to take from it                                                                                             |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |

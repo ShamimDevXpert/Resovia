@@ -92,7 +92,7 @@ export function ReviewForm({ token, data }: { token: string; data: ReviewFormDat
                     aria-checked={rating === n}
                     aria-label={t("review.stars", { n })}
                     onClick={() => setRating(n)}
-                    className={`text-4xl leading-none transition-colors ${n <= rating ? "text-accent" : "text-muted-foreground/30"}`}
+                    className={`text-4xl leading-none transition-colors ${n <= rating ? "text-rating" : "text-muted-foreground/30"}`}
                   >
                     ★
                   </button>
