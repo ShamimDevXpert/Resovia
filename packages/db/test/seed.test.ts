@@ -1,5 +1,6 @@
 import { ROLE_KEYS } from "@resovia/core";
 import { eq } from "drizzle-orm";
+import { addDays, todayIn } from "@resovia/core/rates";
 import { afterAll, describe, expect, it } from "vitest";
 import { getCashboxToday, listClosedDays } from "../src/cashbox/index";
 import { chatInbox, listAutomations, listDeliveries, publicSite } from "../src/communication/index";
@@ -140,7 +141,10 @@ describe("demo seed", () => {
         return {
           day: await getAttendanceDay(tx, actor, p!.id),
           corrections: await listCorrections(tx, actor, p!.id, { status: "pending" }),
-          leave: await getLeaveOverview(tx, actor, p!.id),
+          // Farhan's request starts in a week, which is next year at the end of December.
+          leave: await getLeaveOverview(tx, actor, p!.id, {
+            year: Number(addDays(todayIn("Asia/Dhaka"), 7).slice(0, 4)),
+          }),
         };
       },
       app.db,

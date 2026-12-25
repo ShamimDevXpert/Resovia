@@ -1,4 +1,4 @@
-import { addDays, todayIn } from "@resovia/core/rates";
+import { addDays, dayOfWeek, todayIn } from "@resovia/core/rates";
 import { schema, withTenant } from "@resovia/db";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -245,7 +245,8 @@ describe("self check-in", () => {
     expect(me.json).toMatchObject({
       staff: { name: "Test Owner" },
       settings: { selfCheckIn: true, hasFence: false, requireLocation: true },
-      day: { state: "not_marked" },
+      // Friday is the default weekly day off.
+      day: { state: dayOfWeek(me.json.today) === 5 ? "off" : "not_marked" },
       open: null,
     });
     expect(me.json.recent).toHaveLength(7);
