@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 import type { MessageKey } from "@/i18n";
 import { useT } from "@/i18n/client";
+import { GuestReplyButton } from "../ai/guest-reply-button";
 import { useToast } from "../bookings/toast";
 import { apiGet, apiSend } from "../rooms-rates/client-api";
 import { commsError, FilterPills, TextArea, useFormat } from "./shared";
@@ -20,12 +21,15 @@ export function ChatScreen({
   thread: initialThread,
   filter,
   canWrite,
+  aiReply = false,
 }: {
   propertyId: string;
   inbox: Inbox;
   thread: ChatThreadData | null;
   filter: string;
   canWrite: boolean;
+  /** Offer "Draft reply with AI" (Resovia AI on the plan and ai:use). */
+  aiReply?: boolean;
 }) {
   const t = useT();
   const f = useFormat();
@@ -185,7 +189,10 @@ export function ChatScreen({
                   {thread.guest.phone ?? ""}
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {aiReply && canWrite && (
+                  <GuestReplyButton propertyId={propertyId} bookingId={thread.booking.id} />
+                )}
                 <Button
                   size="sm"
                   variant="outline"

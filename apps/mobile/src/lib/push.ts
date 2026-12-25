@@ -48,7 +48,7 @@ export const registerForPush = async (
       name: "Work",
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 200, 120, 200],
-      lightColor: "#00747a",
+      lightColor: "#4851d5",
     });
   }
   let perm = await Notifications.getPermissionsAsync();

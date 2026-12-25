@@ -11,9 +11,11 @@ type T = ReturnType<typeof useT>;
 
 /** A failed write in the reader's language when we have the code, else the server's sentence. */
 export const commsError = (t: T, res: Extract<ApiResult<unknown>, { ok: false }>) => {
-  const key = `comms.errors.${res.code}` as MessageKey;
-  const translated = t(key);
-  return translated === key ? res.message : translated;
+  for (const key of [`comms.errors.${res.code}`, `ai.errors.${res.code}`] as MessageKey[]) {
+    const translated = t(key);
+    if (translated !== key) return translated;
+  }
+  return res.message;
 };
 
 /** Send a write under /properties/:id, toast errors, refresh the page on success. */
@@ -113,7 +115,7 @@ export function DeliveryChip({ status }: { status: string }) {
 
 export function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
-    <span className={cn("inline-flex text-accent", className)} aria-label={`${rating} / 5`}>
+    <span className={cn("inline-flex text-rating", className)} aria-label={`${rating} / 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <span key={n} aria-hidden className={n <= rating ? "" : "opacity-25"}>
           ★

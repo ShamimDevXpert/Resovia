@@ -37,6 +37,10 @@ async function newResort(page: Page) {
     salary: { basis: "daily", basePaisa: 70_000 },
     weeklyOff: [],
   });
+  // The owner's record defaults to Fridays off; clear it so the counts hold every day of the week.
+  const { people } = await (await page.request.get(`${base}/staff/people`)).json();
+  const owner = people.find((p: { name: string }) => p.name === "Team Owner");
+  await send("patch", `/staff/people/${owner.id}`, { weeklyOff: [] });
   return { base };
 }
 

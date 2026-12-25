@@ -1,6 +1,6 @@
 import { MODULES } from "@resovia/core";
 import { describe, expect, it } from "vitest";
-import { llmsTxt, moduleMarkdown } from "./module-docs";
+import { docFile, llmsFullTxt, llmsTxt, moduleMarkdown } from "./module-docs";
 
 describe("llms.txt", () => {
   it("starts with an H1 and a blockquote summary, and links every public module doc", () => {
@@ -16,5 +16,17 @@ describe("llms.txt", () => {
     expect(md).toContain("# Restaurant & Bar");
     expect(md).toContain("Business and above");
     expect(md).toContain("/restaurant/pos");
+  });
+
+  it("serves the written guide under the registry header, and guides with no module too", () => {
+    const md = moduleMarkdown(MODULES.find((m) => m.id === "housekeeping")!);
+    expect(md).not.toContain("A detailed guide is on the way");
+    expect(md.match(/^# /gm)).toHaveLength(1);
+    expect(docFile("marketplace")).toContain("# ");
+    expect(docFile("admin")).toBeNull();
+    expect(docFile("nope")).toBeNull();
+    const full = llmsFullTxt();
+    expect(full).toContain("/docs/modules/marketplace.md");
+    expect(full).not.toContain("# Platform Admin");
   });
 });

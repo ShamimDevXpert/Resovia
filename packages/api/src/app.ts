@@ -18,6 +18,7 @@ import { health } from "./routes/health";
 import { housekeeping } from "./routes/housekeeping";
 import { housekeepingEvents } from "./routes/housekeeping-events";
 import { expensesRoutes } from "./routes/expenses";
+import { aiCron, aiRoutes } from "./routes/ai";
 import { finance } from "./routes/finance";
 import { insights } from "./routes/insights";
 import { inventory } from "./routes/inventory";
@@ -113,7 +114,9 @@ export function createApp() {
     .route("/", billing)
     .route("/", billingGateway)
     .route("/", admin)
-    .route("/", billingCron);
+    .route("/", billingCron)
+    .route("/", aiRoutes)
+    .route("/", aiCron);
 
   app.doc31("/openapi.json", {
     openapi: "3.1.0",

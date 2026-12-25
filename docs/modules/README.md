@@ -6,6 +6,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 - Public index for AI assistants: `/llms.txt` (and `/llms-full.txt` with every module inline)
 - One Markdown page per module: `/docs/modules/<id>.md`
 - The phone app for staff is documented in [staff-app.md](staff-app.md).
+- The public home page (`/`) is documented in [landing.md](landing.md).
 - The guest marketplace (`/stays`) and the guest app are documented in [marketplace.md](marketplace.md).
 - When a module ships, add a hand-written guide here as `docs/modules/<id>.md` and a line to `docs/CHANGELOG.md`.
 
@@ -30,7 +31,7 @@ The sidebar, ⌘K search, breadcrumbs, placeholder pages and the public docs bel
 | Reports & online | Reports                                                                                          | `/reports`       | Starter                   | Shipped     |
 | Reports & online | Communication Center (Delivery log, Templates, Automations)                                      | `/communication` | Business                  | Shipped     |
 | Reports & online | Website Management (Design, Homepage, Rooms & offers, Domain, Marketplace)                       | `/website`       | Starter                   | Shipped     |
-| Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Placeholder |
+| Platform         | Resovia AI                                                                                       | `/ai`            | Ultra                     | Shipped     |
 | Platform         | Settings                                                                                         | `/settings`      | Starter                   | Placeholder |
-| Platform         | Help & Docs                                                                                      | `/help`          | Starter                   | Placeholder |
+| Platform         | Help & Docs                                                                                      | `/help`          | Starter                   | Shipped     |
 | Platform         | Platform Admin                                                                                   | `/admin`         | Super-admin only          | Shipped     |

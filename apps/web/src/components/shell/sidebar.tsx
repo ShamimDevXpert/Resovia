@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BrandLogo, BrandMark } from "@/components/brand";
 import { useT } from "@/i18n/client";
 import { ModuleIcon } from "../icon";
 import type { NavGroup, NavItem } from "./nav";
@@ -240,21 +241,8 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2 font-semibold tracking-tight">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <svg
-          viewBox="0 0 24 24"
-          className="size-4.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          aria-hidden
-        >
-          <path d="M6 19V5h6.5a4 4 0 0 1 0 8H6m6.5 0L18 19" />
-        </svg>
-      </span>
-      {!compact && <span className="text-lg">Resovia</span>}
+    <Link href="/dashboard" className="flex items-center">
+      {compact ? <BrandMark alt="Resovia" /> : <BrandLogo />}
     </Link>
   );
 }

@@ -1,10 +1,10 @@
-import { CompassIcon } from "lucide-react";
 import Link from "next/link";
 import type { T } from "@/i18n";
+import { BrandMark } from "@/components/brand";
 import { LangSwitch } from "@/components/site/lang-switch";
 import { SignOutButton } from "./sign-out-button";
 
-/** Header and footer of resovia.app/stays: Resovia's own look (teal, light surfaces). */
+/** Header and footer of resovia.app/stays: Resovia's own look (brand indigo, light surfaces). */
 export function StaysChrome({
   t,
   signedIn,
@@ -18,8 +18,8 @@ export function StaysChrome({
     <div className="flex min-h-dvh flex-col bg-muted/40">
       <header className="sticky top-0 z-20 border-b bg-card/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-          <Link href="/stays" className="flex items-center gap-2 font-semibold text-primary">
-            <CompassIcon className="size-5" aria-hidden />
+          <Link href="/stays" className="flex items-center gap-2 font-semibold">
+            <BrandMark className="h-6" />
             {t("stays.brand")}
           </Link>
           <nav className="ml-auto flex items-center gap-4 text-sm">

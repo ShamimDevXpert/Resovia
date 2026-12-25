@@ -57,10 +57,13 @@ export async function migrate(ownerUrl: string, appUrl?: string): Promise<string
   return applied;
 }
 
-/** Local/CI convenience: give resovia_app the login password from DATABASE_URL. */
+/** The app role, alone or as the Supabase pooler spells it: resovia_app.<project-ref>. */
+export const isAppRoleUser = (username: string) => /^resovia_app(\.[a-z0-9]+)?$/.test(username);
+
+/** Give resovia_app the login password from DATABASE_URL. */
 async function syncAppRoleLogin(client: pg.Client, appUrl: string) {
   const url = new URL(appUrl);
-  if (url.username !== "resovia_app" || !url.password) return;
+  if (!isAppRoleUser(url.username) || !url.password) return;
   const pw = decodeURIComponent(url.password).replaceAll("'", "''");
   // Concurrent ALTER ROLE from another database's migration can fail with
   // "tuple concurrently updated" (XX000); the other writer sets the same value.

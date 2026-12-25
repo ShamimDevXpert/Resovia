@@ -20,7 +20,6 @@
     "seed": "tsx src/seed/index.ts"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2",
     "@resovia/core": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1"

@@ -6,6 +6,7 @@ import { migrate } from "../migrate";
 import * as s from "../schema/index";
 import { withTenant } from "../with-tenant";
 import { DEMO_STAFF, DEMO_TENANT } from "./fixtures";
+import { seedAi } from "./ai";
 import { seedDemoBilling, seedPlatformDemo } from "./billing";
 import { seedCashbox } from "./cashbox";
 import { seedCommunication } from "./communication";
@@ -154,6 +155,12 @@ export async function seedDemo(db: Db) {
         propertyId: property!.id,
         ownerUserId: ownerId,
         frontDeskUserId: idOf("front_desk"),
+      });
+      await seedAi(tx, {
+        tenantId: DEMO_TENANT_ID,
+        propertyId: property!.id,
+        ownerUserId: ownerId,
+        housekeepingUserId: idOf("housekeeping"),
       });
       await tx.insert(s.auditLogs).values({
         tenantId: DEMO_TENANT_ID,
