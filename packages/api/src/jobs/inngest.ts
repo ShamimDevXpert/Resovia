@@ -2,6 +2,7 @@ import { findDueAudits, getAuditStatus, getDb, NightAuditError, withTenant } fro
 import { Inngest, NonRetriableError } from "inngest";
 import { deliverAllPendingPush } from "../lib/push";
 import { releaseExpiredHolds } from "../routes/marketplace";
+import { buildDueBriefs } from "./ai-brief";
 import { deliverAll } from "./messages";
 import { emailDailyReport, performNightAudit } from "./night-audit";
 
@@ -118,10 +119,20 @@ export const marketplaceHolds = inngest.createFunction(
   async ({ step }) => step.run("release", () => releaseExpiredHolds()),
 );
 
+/**
+ * Every 15 minutes: build the Resovia AI daily brief for properties whose
+ * business date moved (after night audit). Numbers only, no model call.
+ */
+export const aiBriefs = inngest.createFunction(
+  { id: "ai-briefs", name: "Resovia AI daily brief", triggers: [{ cron: "*/15 * * * *" }] },
+  async ({ step }) => step.run("build", () => buildDueBriefs()),
+);
+
 export const functions = [
   nightAuditScheduler,
   nightAudit,
   pushSender,
   guestMessages,
   marketplaceHolds,
+  aiBriefs,
 ];

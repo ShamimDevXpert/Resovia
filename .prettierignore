@@ -5,3 +5,4 @@ pnpm-lock.yaml
 **/migrations/meta
 **/playwright-report
 **/test-results
+packages/api/src/generated

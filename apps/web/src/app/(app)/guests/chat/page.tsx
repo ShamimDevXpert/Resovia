@@ -26,6 +26,7 @@ export default async function GuestChatPage({ searchParams }: Props) {
         thread={thread}
         filter={filter}
         canWrite={ctx.canWrite}
+        aiReply={ctx.features.includes("ai") && ctx.can("ai:use")}
       />
     </div>
   );

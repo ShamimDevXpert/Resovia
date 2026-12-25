@@ -31,6 +31,8 @@ export default defineConfig({
       NEXT_PUBLIC_APP_URL: baseURL,
       BILLING_ALLOW_MOCK: "true",
       MARKETPLACE_ALLOW_MOCK: "true",
+      // The production build would call Claude; e2e uses the scripted stand-in.
+      AI_PROVIDER: "mock",
     },
   },
 });
