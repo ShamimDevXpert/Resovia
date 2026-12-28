@@ -99,6 +99,8 @@ test("publish the website, a guest books online, it lands in bookings and the gu
   ).json()) as { items: { fullName: string; upcoming: string | null }[] };
   expect(list.items.map((g) => g.fullName)).toEqual(["Farzana Online"]);
   expect(list.items[0]!.upcoming).toBe(dhakaDate(3));
+  await page.goto("/guests/guests");
+  await expect(page.getByText("Farzana Online")).toBeVisible();
   const log = (await (
     await page.request.get(`/api/v1${hotel.base}/communication/messages`)
   ).json()) as {
