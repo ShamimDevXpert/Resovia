@@ -474,7 +474,11 @@ describe("leave", () => {
     const row = day.rows.find((r) => r.staff.id === ids[MITU])!;
     expect(row).toMatchObject({ state: "leave", leaveType: "Casual leave" });
     expect(row.remarks).toEqual([{ kind: "approved_leave" }]);
-    const o = await inTenant((tx) => getLeaveOverview(tx, hr, propertyId, { status: "approved" }));
+    // The overview covers one calendar year; in late December this leave falls in the next.
+    const year = Number(D(3).slice(0, 4));
+    const o = await inTenant((tx) =>
+      getLeaveOverview(tx, hr, propertyId, { status: "approved", year }),
+    );
     expect(o.requests).toHaveLength(1);
     const b = o.balances.find((x) => x.staff.id === ids[MITU])!.balances;
     expect(b.find((x) => x.leaveTypeId === casual)).toMatchObject({ used: 2, remaining: 8 });

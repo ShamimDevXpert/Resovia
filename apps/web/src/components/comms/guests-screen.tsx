@@ -2,7 +2,8 @@ import { formatTaka, Input, StatStrip, StatusChip } from "@resovia/ui";
 import { CrownIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import type { T } from "@/i18n";
-import { FilterPills, fmtDate } from "./shared";
+import { FilterPills } from "./filter-pills";
+import { fmtDate } from "./format";
 import type { GuestList } from "./types";
 
 const FILTERS = ["all", "in_house", "upcoming", "returning", "vip"] as const;

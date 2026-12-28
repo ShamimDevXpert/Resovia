@@ -6,6 +6,10 @@ import type { MessageKey } from "@/i18n";
 import { useLocale, useT } from "@/i18n/client";
 import { useToast } from "../bookings/toast";
 import { apiSend, type ApiResult } from "../rooms-rates/client-api";
+import { FilterPills } from "./filter-pills";
+import { fmtDate, fmtDateTime, fmtTime } from "./format";
+
+export { FilterPills, fmtDate, fmtDateTime, fmtTime };
 
 type T = ReturnType<typeof useT>;
 
@@ -63,30 +67,6 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, React.ComponentPro
   },
 );
 
-const intl = (locale: "en" | "bn") => (locale === "bn" ? "bn-BD" : "en-GB");
-
-export const fmtDate = (date: string, locale: "en" | "bn") =>
-  new Intl.DateTimeFormat(intl(locale), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-
-export const fmtDateTime = (iso: string, locale: "en" | "bn", timeZone = "Asia/Dhaka") =>
-  new Intl.DateTimeFormat(intl(locale), {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone,
-  }).format(new Date(iso));
-
-export const fmtTime = (iso: string, locale: "en" | "bn", timeZone = "Asia/Dhaka") =>
-  new Intl.DateTimeFormat(intl(locale), { hour: "2-digit", minute: "2-digit", timeZone }).format(
-    new Date(iso),
-  );
-
 export function useFormat() {
   const locale = useLocale();
   return {
@@ -122,37 +102,5 @@ export function Stars({ rating, className }: { rating: number; className?: strin
         </span>
       ))}
     </span>
-  );
-}
-
-/** Filter pills linking to ?filter=… */
-export function FilterPills({
-  options,
-  active,
-  hrefFor,
-}: {
-  options: { value: string; label: string; count?: number }[];
-  active: string;
-  hrefFor: (value: string) => string;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((o) => (
-        <a
-          key={o.value}
-          href={hrefFor(o.value)}
-          aria-current={o.value === active ? "page" : undefined}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors",
-            o.value === active
-              ? "border-primary bg-primary/10 text-primary"
-              : "bg-card text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {o.label}
-          {o.count !== undefined && <span className="tabular text-xs">{o.count}</span>}
-        </a>
-      ))}
-    </div>
   );
 }

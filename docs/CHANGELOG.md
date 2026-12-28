@@ -2,6 +2,10 @@
 
 All notable changes to Resovia. Newest first.
 
+## Fixes (2026-12-29)
+
+- Web: Guests & Chat > Guests opens again instead of crashing.
+
 ## Resovia AI (2026-12-09)
 
 - Core: `@resovia/core/ai` (language detection for Bangla, Banglish and English; the tool list filtered by role and plan; draft kinds, checks and who may approve; guest text wrapped as data; guest-reply checks for links, phone numbers and amounts; receipt amounts to paisa without floats; the daily brief; docs search; monthly limit). New permission `ai:use`.
