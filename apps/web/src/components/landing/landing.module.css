@@ -46,10 +46,6 @@ html:has(.page) {
 .page :where(button) {
   cursor: pointer;
 }
-.page .range:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 6px;
-}
 .wrap {
   max-width: 1180px;
   margin: 0 auto;
@@ -710,127 +706,7 @@ html:has(.page) {
   z-index: 1;
 }
 
-/* pricing */
-.priceControls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 8px;
-}
-.term {
-  display: inline-flex;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px;
-  box-shadow: var(--shadow-sm);
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.term button {
-  border: 0;
-  background: transparent;
-  border-radius: 999px;
-  padding: 10px 20px;
-  font-weight: 600;
-  font-size: 14.5px;
-  color: #4a5062;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
-.term button.on {
-  background: var(--brand);
-  color: #fff;
-}
-.save {
-  background: var(--amber-bg);
-  color: var(--amber);
-  font-size: 11.5px;
-  font-weight: 700;
-  border-radius: 999px;
-  padding: 2px 8px;
-}
-.term button.on .save {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-}
-.rooms {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px 20px;
-  box-shadow: var(--shadow-sm);
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.rooms label {
-  font-weight: 600;
-  font-size: 15px;
-}
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.stepper button {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: #fff;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1;
-}
-.stepper output {
-  min-width: 58px;
-  text-align: center;
-  background: var(--brand-tint);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 6px;
-  font-weight: 700;
-  font-size: 16px;
-}
-.range {
-  margin: 2px;
-  -webkit-appearance: none;
-  appearance: none;
-  width: 210px;
-  height: 6px;
-  border-radius: 99px;
-  background: linear-gradient(to right, var(--brand) var(--fill, 10%), #e6e9f0 var(--fill, 10%));
-  outline: none;
-}
-.range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--brand);
-  border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(48, 61, 139, 0.35);
-  cursor: pointer;
-}
-.range::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--brand);
-  border: 3px solid #fff;
-  cursor: pointer;
-}
-.launchNote {
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-}
+/* plans */
 .plans {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -878,28 +754,6 @@ html:has(.page) {
   margin-top: 6px;
   min-height: 42px;
 }
-.plan .price {
-  margin-top: 15px;
-  font-family: var(--display);
-  font-size: 33px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.plan .price small {
-  font-size: 14px;
-  color: var(--muted);
-  font-weight: 500;
-  font-family: var(--body);
-}
-.plan .perroom {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 3px;
-  line-height: 1.6;
-}
-.plan .perroom s {
-  color: #9da3b4;
-}
 .plan ul {
   list-style: none;
   margin: 19px 0 22px;
@@ -924,23 +778,14 @@ html:has(.page) {
   width: 100%;
   margin-top: auto;
 }
-.plan .meta {
-  /* Hind Siliguri draws a wide ৳; this keeps the line on two rows as designed. */
-  letter-spacing: -0.01em;
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 14px;
-  line-height: 1.65;
-  text-align: center;
-}
-.priceFoot {
+.planFoot {
   text-align: center;
   color: var(--muted);
   font-size: 14px;
   margin: 28px auto 0;
   max-width: 760px;
 }
-.priceFoot b {
+.planFoot b {
   color: var(--brand-dark);
 }
 
@@ -1075,6 +920,7 @@ html:has(.page) {
   margin-bottom: 7px;
 }
 .field select,
+.field input,
 .field textarea {
   width: 100%;
   border: 1px solid var(--line);
@@ -1270,13 +1116,6 @@ html:has(.page) {
   .pillar .num {
     width: 44px;
     height: 44px;
-  }
-  .range {
-    width: 150px;
-  }
-  .term button {
-    padding: 10px 14px;
-    font-size: 13.5px;
   }
   .baToggle button {
     padding: 11px 16px;

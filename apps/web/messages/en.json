@@ -1794,25 +1794,20 @@
     "year": "Year"
   },
   "pricing": {
-    "metaTitle": "Pricing",
+    "metaTitle": "Plans",
     "nav": {
       "signIn": "Sign in",
       "getStarted": "Start free trial",
       "pricing": "Pricing"
     },
-    "heroTitle": "One price per room. Every module you need.",
-    "heroSub": "Pay monthly for the rooms you run. Activation once. No setup surprises, and your data stays yours.",
+    "heroTitle": "A plan for every property. The modules you need.",
+    "heroSub": "Pick your property type to see the plan that fits. No setup surprises, and your data stays yours.",
     "term": {
       "1": "Monthly",
       "6": "6 months",
       "12": "12 months",
       "save": "Save {pct}%"
     },
-    "rooms": "Your rooms",
-    "outlets": "Your outlets",
-    "unitsHint": "Pay only for the rooms you run. Launch prices until {date}.",
-    "decrease": "Fewer",
-    "increase": "More",
     "typeTitle": "What kind of property is it?",
     "typeHint": "Pick one and we highlight the plan that fits.",
     "types": {
@@ -1835,67 +1830,38 @@
       "room": "/room/month",
       "outlet": "/outlet/month"
     },
-    "listWas": "Regular {price}",
-    "launchUntil": "Launch price until {date}",
-    "monthlyFor": "{total}/month for {n} {unit}",
     "unitWord": {
       "room": "rooms",
       "outlet": "outlets"
     },
-    "activation": "Activation {price} once",
-    "commission": "{pct}% on bookings from your Resovia website",
-    "noCommission": "No booking commission",
-    "minUnits": "Billed for at least {n}",
-    "maxUnits": "Up to {n} {unit}. Choose a bigger plan.",
     "startWith": "Start with {plan}",
     "talkToUs": "Talk to us",
-    "letsTalk": "Priced for you",
     "includes": "Includes",
     "everythingIn": "Everything in {plan}, plus",
     "customPoints": "Several properties, one login|Only the modules you need|Data move and staff training",
-    "seeTotal": "See your total",
-    "calcTitle": "Your total cost",
-    "calcHint": "Change the plan, rooms or term and the numbers follow.",
-    "subscription": "Subscription",
-    "subscriptionDetail": "{n} {unit} × {price} × {months} mo",
-    "termDiscount": "{months}-month discount",
-    "activationLine": "Activation (one time)",
-    "firstBill": "First bill",
-    "firstBillHint": "Due when your 14-day trial ends",
     "afterThat": "After that",
     "everyTerm": {
       "1": "every month",
       "6": "every 6 months",
       "12": "every year"
     },
-    "perMonthEffective": "That is {price} a month",
-    "noVat": "Prices shown without VAT.",
-    "bookingFees": "Booking commission (estimate)",
-    "bookingFeesHint": "Only on bookings guests make on the Resovia marketplace (resovia.app/stays and the Guest app). Walk-ins, phone and your own website are free.",
-    "onlineBookings": "Online bookings a month (৳)",
-    "commissionPerMonth": "About {amount} a month",
     "compareTitle": "Compare plans",
     "feature": "Module",
     "tailored": "On request",
     "included": "Included",
     "notIncluded": "Not included",
-    "faqTitle": "Questions about pricing",
+    "faqTitle": "Questions about plans",
     "faq": {
-      "q1": "How is the price worked out?",
-      "a1": "Rooms you run × the plan's price per room per month. Paying for 6 months takes 10% off and 12 months takes 25% off. Activation is paid once, on the first bill.",
       "q2": "What if I add or remove rooms?",
       "a2": "More rooms or a bigger plan start right away; you pay only for the days left in your current period. Fewer rooms or a smaller plan start at your next renewal.",
       "q3": "How do I pay?",
       "a3": "Online with bKash, Nagad or a card through SSLCommerz, from Billing inside Resovia. Bank transfer works too; our team records it for you.",
       "q4": "What happens if I pay late?",
       "a4": "You get 7 days of grace with everything working. After that your account becomes read-only until the bill is paid. We never delete your data.",
-      "q5": "What are booking commissions?",
-      "a5": "A small share of the room price on bookings guests make on the Resovia marketplace (resovia.app/stays and the Resovia Guest app). Walk-ins, phone, reception and your own website are never charged.",
       "q6": "Is there a free trial?",
       "a6": "Yes. Every new business gets 14 days with all the modules of its plan. You choose and pay for a plan before the trial ends."
     },
-    "footer": "Every Stay. Every Service. One Platform.",
-    "placeholderNote": "Prices are placeholders until launch."
+    "footer": "Every Stay. Every Service. One Platform."
   },
   "billing": {
     "currentPlan": "Current plan",
@@ -2987,14 +2953,14 @@
   },
   "landing": {
     "metaTitle": "Resovia — Less chasing. More hosting.",
-    "metaDescription": "Resovia brings your property's daily operations, guest experience and business numbers together in one calm place. Priced simply per room. Book a private demo to see it in full.",
+    "metaDescription": "Resovia brings your property's daily operations, guest experience and business numbers together in one calm place. Book a private demo to see it in full.",
     "nav": {
       "home": "Resovia home",
       "main": "Main",
       "language": "Language",
       "why": "Why Resovia",
       "properties": "Properties",
-      "pricing": "Pricing",
+      "plans": "Plans",
       "faq": "FAQ",
       "signIn": "Sign in",
       "dashboard": "Dashboard",
@@ -3007,9 +2973,9 @@
       "title1": "Less chasing.",
       "title2": "More hosting.",
       "sub": "Resovia brings your daily operations, your guest experience and your business numbers together in one calm place — so the day runs itself a little more, and your team can look after people.",
-      "seePricing": "See pricing",
+      "seePlans": "See plans",
       "trust1": "14-day free trial",
-      "trust2": "Priced per room",
+      "trust2": "Guided setup",
       "trust3": "English + বাংলা",
       "trust4": "Your data stays yours"
     },
@@ -3064,7 +3030,7 @@
       },
       "grow": {
         "title": "Grow with confidence",
-        "text": "Owners see how the business is doing without asking five people. Clear numbers, honest pricing per room, and room to grow from a few rooms to several properties.",
+        "text": "Owners see how the business is doing without asking five people. Clear numbers, plans that fit your size, and room to grow from a few rooms to several properties.",
         "alt": "Resort buildings and pool by the sea"
       }
     },
@@ -3094,36 +3060,13 @@
         "text": "Start your 14-day free trial. Your first bill is due only when the trial ends."
       }
     },
-    "pricing": {
-      "title1": "One price per room.",
+    "plans": {
+      "title1": "A plan that fits.",
       "title2": "Nothing you don't need.",
-      "sub": "Pay for the rooms you run. Activation once. No setup surprises, and your data stays yours.",
-      "term": "Billing term",
-      "rooms": "Your rooms",
-      "roomsAria": "Number of rooms",
-      "fewer": "One fewer room",
-      "more": "One more room",
-      "note": "Pay only for the rooms you run.",
-      "launchNote": "Launch prices until {date}.",
+      "sub": "Tell us about your property and we will recommend a plan. No setup surprises, and your data stays yours.",
       "fits": "Fits your property",
-      "perMonth": "/month",
-      "perRoom": "{price}/room/month",
-      "regular": "Regular {price}",
-      "launchUntil": "Launch price until {date}",
-      "forRooms": "for {n} rooms",
-      "forOneRoom": "for 1 room",
-      "forMinimum": "for {n} rooms, the smallest bill",
-      "upTo": "Up to {n} rooms",
-      "upToHint": "A bigger plan fits {n} rooms.",
-      "forTerm": "{total} for {months} months ({pct}% off)",
-      "meta": "Activation {price} once · {pct}% only on Resovia-sourced online bookings",
-      "quoted": "Priced for you",
-      "quotedLine1": "Set up with our team,",
-      "quotedLine2": "around your properties.",
-      "quotedMeta": "Tell us about your properties and we will price only what you need.",
-      "seeDemo": "See it in a demo",
       "talk": "Talk to us",
-      "foot": "<b>Full plan details are shared during your private demo</b> — so you choose based on your property, not a feature list. Prices shown without VAT; prices are placeholders until launch.",
+      "foot": "<b>Prices and full plan details are shared during your private demo</b> — so you choose based on your property, not a feature list.",
       "starter": {
         "desc": "For small properties getting organised.",
         "point1": "A calm start for a small team",
@@ -3151,25 +3094,17 @@
     },
     "faq": {
       "title": "Questions, answered simply",
-      "price": {
-        "q": "How is the price worked out?",
-        "a": "Rooms you run × your plan's price per room per month. Paying for 6 months takes {six}% off, and 12 months takes {twelve}% off. Activation is paid once, on the first bill. Use the rooms slider above to see your total."
-      },
-      "rooms": {
-        "q": "What if I add or remove rooms?",
-        "a": "You pay only for the rooms you run, so your price follows your room count as your property changes."
-      },
       "demo": {
         "q": "Why a private demo instead of a feature list?",
         "a": "Because the right setup depends on your property. In a private demo we walk through Resovia in full, around the way you actually work, and recommend the plan that fits — including if that is the smaller one."
       },
       "trial": {
         "q": "Is there a free trial?",
-        "a": "Yes — 14 days free. Your first bill, including the one-time activation, is due only when the trial ends."
+        "a": "Yes — 14 days free. Your first bill is due only when the trial ends."
       },
       "data": {
         "q": "Is my data mine?",
-        "a": "Yes. Your property's information stays yours — that is part of how Resovia is priced and built."
+        "a": "Yes. Your property's information stays yours — that is part of how Resovia is built."
       },
       "languages": {
         "q": "Which languages does it speak?",
@@ -3186,6 +3121,7 @@
       "cardTitle": "Prepare your demo request",
       "cardText": "Tell us a little about your property, then copy the request and send it to us however you usually reach us.",
       "propertyType": "Property type",
+      "rooms": "Number of rooms",
       "time": "Preferred time",
       "morning": "Morning",
       "afternoon": "Afternoon",
@@ -3202,12 +3138,10 @@
       "about": "A calmer way to run properties of every size in Bangladesh.",
       "explore": "Explore",
       "propertyTypes": "Property types",
-      "pricing": "Pricing",
       "plans": "Plans",
       "questions": "Questions",
       "getStarted": "Get started",
-      "trial": "Start free trial",
-      "prices": "Prices shown without VAT. Prices are placeholders until launch."
+      "trial": "Start free trial"
     }
   },
   "ai": {

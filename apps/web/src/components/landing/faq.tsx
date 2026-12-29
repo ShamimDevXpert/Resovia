@@ -4,13 +4,12 @@ import { useState } from "react";
 import { useT } from "@/i18n/client";
 import s from "./landing.module.css";
 
-const QUESTIONS = ["price", "rooms", "demo", "trial", "data", "languages"] as const;
+const QUESTIONS = ["demo", "trial", "data", "languages"] as const;
 type Question = (typeof QUESTIONS)[number];
 
-/** `six` and `twelve` are the term discounts, already formatted for the reader. */
-export function Faq({ six, twelve }: { six: string; twelve: string }) {
+export function Faq() {
   const t = useT();
-  const [open, setOpen] = useState<Question | null>("price");
+  const [open, setOpen] = useState<Question | null>("demo");
   return (
     <div className={s.faq}>
       {QUESTIONS.map((q) => (
@@ -27,7 +26,7 @@ export function Faq({ six, twelve }: { six: string; twelve: string }) {
             </span>
           </button>
           <div id={`faq-${q}`} className={s.faqA}>
-            {t(`landing.faq.${q}.a`, { six, twelve })}
+            {t(`landing.faq.${q}.a`)}
           </div>
         </div>
       ))}

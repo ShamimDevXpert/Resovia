@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { num } from "@/components/billing/format";
 import { useLocale, useT } from "@/i18n/client";
 import s from "./landing.module.css";
-import { useSelection } from "./selection";
+import { MAX_ROOMS, useSelection } from "./selection";
 
 const TIMES = ["morning", "afternoon", "evening", "any"] as const;
 type Time = (typeof TIMES)[number];
@@ -14,7 +14,7 @@ type Time = (typeof TIMES)[number];
 export function DemoRequest() {
   const t = useT();
   const locale = useLocale();
-  const { type, setType, rooms } = useSelection();
+  const { type, setType, rooms, setRooms } = useSelection();
   const [time, setTime] = useState<Time>("morning");
   const [note, setNote] = useState<"copied" | "selected" | null>(null);
   const text = useRef<HTMLTextAreaElement>(null);
@@ -55,6 +55,19 @@ export function DemoRequest() {
             </option>
           ))}
         </select>
+      </div>
+      <div className={s.field}>
+        <label htmlFor="demo-rooms">{t("landing.demo.rooms")}</label>
+        <input
+          id="demo-rooms"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={MAX_ROOMS}
+          value={rooms}
+          onChange={(e) => setRooms(e.target.valueAsNumber)}
+          onFocus={(e) => e.target.select()}
+        />
       </div>
       <div className={s.field}>
         <label htmlFor="demo-time">{t("landing.demo.time")}</label>

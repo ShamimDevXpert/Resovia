@@ -21,7 +21,7 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
     <>
       <a href="#why">{t("landing.nav.why")}</a>
       <a href="#properties">{t("landing.nav.properties")}</a>
-      <a href="#pricing">{t("landing.nav.pricing")}</a>
+      <a href="#plans">{t("landing.nav.plans")}</a>
       <a href="#faq">{t("landing.nav.faq")}</a>
     </>
   );

@@ -1,27 +1,21 @@
 # Billing & Subscription
 
 Route `/billing` · feature `billing` · every plan · read `billing:read` (owner, manager, accountant), write `billing:manage` (owner).
-Public pricing page: `/pricing` (no sign-in). Rules live in `@resovia/core/billing`; data in migration `0010_billing`.
+Public plans page: `/pricing` (no sign-in). Rules live in `@resovia/core/billing`; data in migration `0010_billing`.
 
-> **Prices are placeholders.** Every amount below is a stand-in until the founder sets real ones in Platform Admin → Plans & prices.
+> **Prices are placeholders** until the founder sets real ones in Platform Admin → Plans & prices. This guide is public, so it does not list amounts.
 
 ## Plans and prices
 
 The `plans` table is the single source of truth for money. `syncCatalog` keeps names and modules in step with `entitlements.ts` but never touches prices.
 
-| Plan     | Billed per | Price / unit / month | Launch price | Activation (launch) | Booking commission | Units     |
-| -------- | ---------- | -------------------- | ------------ | ------------------- | ------------------ | --------- |
-| Starter  | room       | ৳40                  | ৳30          | ৳2,000 (৳1,000)     | 2%                 | 1–30      |
-| Business | room       | ৳95                  | ৳75          | ৳6,000 (৳3,500)     | 1.5%               | 5–200     |
-| Ultra    | room       | ৳160                 | ৳130         | ৳15,000 (৳9,000)    | 1%                 | 10+       |
-| POS      | outlet     | ৳1,500               | ৳1,200       | ৳3,000 (৳2,000)     | 0%                 | 1–10      |
-| Custom   | —          | quote only           |              |                     |                    | set by us |
+Starter, Business and Ultra are billed per room, POS per outlet, and Custom is quote only. Each priced plan has a regular and a launch price, an activation fee, a booking commission and a unit range.
 
 Launch prices run until 30 June 2027. Terms: monthly, 6 months (−10%) and 12 months (−25%), set per plan in basis points.
 
-## Pricing page
+## Public plans page
 
-Term toggle, rooms slider (outlets for POS), property-type picker that marks the plan that fits (home/guesthouse → Starter, hotel → Business, resort/group → Ultra, restaurant → POS), plan cards with "everything in X, plus", a **Your total cost** box (subscription for the term, one-time activation, first bill, after that, booking commission), the feature comparison table generated from `entitlements.ts`, and an FAQ. English and Bangla toggle on the page.
+`/pricing` shows no amounts: a property-type picker that marks the plan that fits (home/guesthouse → Starter, hotel → Business, resort/group → Ultra, restaurant → POS), plan cards with "everything in X, plus", the feature comparison table generated from `entitlements.ts`, and an FAQ. English and Bangla toggle on the page. Owners see prices in Billing.
 
 ## Screens
 
