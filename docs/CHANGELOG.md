@@ -2,6 +2,10 @@
 
 All notable changes to Resovia. Newest first.
 
+## No prices on the public website (2026-12-29)
+
+- Web: the home page and `/pricing` show the plans without amounts, the room slider or the cost calculator. Visitors ask for a price through the demo request, which now has a room count field. Prices in Billing and Platform Admin are unchanged.
+
 ## Resovia AI (2026-12-09)
 
 - Core: `@resovia/core/ai` (language detection for Bangla, Banglish and English; the tool list filtered by role and plan; draft kinds, checks and who may approve; guest text wrapped as data; guest-reply checks for links, phone numbers and amounts; receipt amounts to paisa without floats; the daily brief; docs search; monthly limit). New permission `ai:use`.

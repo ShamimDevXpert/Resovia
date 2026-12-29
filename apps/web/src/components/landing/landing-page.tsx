@@ -1,14 +1,11 @@
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/hind-siliguri/700.css";
-import { termDiscountBps, type TermMonths } from "@resovia/core/billing";
 import { cn } from "@resovia/ui";
 import Image from "next/image";
 import Link from "next/link";
 import frontDesk from "@/assets/landing/front-desk.jpg";
 import guestRoom from "@/assets/landing/guest-room.jpg";
 import resortPool from "@/assets/landing/resort-pool.jpg";
-import { num, pct } from "@/components/billing/format";
-import type { PricingData } from "@/components/billing/types";
 import { BrandLogo } from "@/components/brand";
 import type { T } from "@/i18n";
 import { getT } from "@/i18n/server";
@@ -29,10 +26,8 @@ const PILLARS = [
 const FOUR = [1, 2, 3, 4] as const;
 const THREE = [1, 2, 3] as const;
 
-export async function LandingPage({ data, signedIn }: { data: PricingData; signedIn: boolean }) {
-  const { t, locale } = await getT();
-  const discount = (term: TermMonths) =>
-    num(pct(Math.max(0, ...data.plans.map((p) => termDiscountBps(p, term)))), locale);
+export async function LandingPage({ signedIn }: { signedIn: boolean }) {
+  const { t } = await getT();
 
   return (
     <div className={s.page} id="top">
@@ -52,22 +47,22 @@ export async function LandingPage({ data, signedIn }: { data: PricingData; signe
             <PropertyTypes />
           </section>
           <Steps t={t} />
-          <section className={s.wrap} id="pricing">
+          <section className={s.wrap} id="plans">
             <div className={s.secHead}>
               <h2>
-                {t("landing.pricing.title1")}
+                {t("landing.plans.title1")}
                 <br />
-                {t("landing.pricing.title2")}
+                {t("landing.plans.title2")}
               </h2>
-              <p>{t("landing.pricing.sub")}</p>
+              <p>{t("landing.plans.sub")}</p>
             </div>
-            <Plans data={data} />
+            <Plans />
           </section>
           <section className={s.wrap} id="faq">
             <div className={s.secHead}>
               <h2>{t("landing.faq.title")}</h2>
             </div>
-            <Faq six={discount(6)} twelve={discount(12)} />
+            <Faq />
           </section>
           <div className={s.wrap}>
             <section className={s.cta} id="demo">
@@ -118,8 +113,8 @@ function Hero({ t }: { t: T }) {
             <a className={cn(s.btn, s.btnBrand)} href="#demo">
               {t("landing.nav.demo")}
             </a>
-            <a className={cn(s.btn, s.btnGhost)} href="#pricing">
-              {t("landing.hero.seePricing")}
+            <a className={cn(s.btn, s.btnGhost)} href="#plans">
+              {t("landing.hero.seePlans")}
             </a>
           </div>
           <div className={s.trust}>
@@ -296,8 +291,8 @@ function Footer({ t, signedIn }: { t: T; signedIn: boolean }) {
               <a href="#start">{t("landing.start.title")}</a>
             </div>
             <div>
-              <h4>{t("landing.footer.pricing")}</h4>
-              <a href="#pricing">{t("landing.footer.plans")}</a>
+              <h4>{t("landing.nav.plans")}</h4>
+              <a href="#plans">{t("landing.footer.plans")}</a>
               <a href="#faq">{t("landing.footer.questions")}</a>
             </div>
             <div>
@@ -312,7 +307,6 @@ function Footer({ t, signedIn }: { t: T; signedIn: boolean }) {
         </div>
         <div className={s.footBase}>
           <span>Resovia · {t("app.tagline")}</span>
-          <span>{t("landing.footer.prices")}</span>
         </div>
       </div>
     </footer>

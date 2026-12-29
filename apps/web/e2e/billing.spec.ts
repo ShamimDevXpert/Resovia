@@ -49,18 +49,16 @@ async function adminPage(browser: Browser) {
 
 test.describe.configure({ mode: "serial" });
 
-test("public pricing page suggests a plan and totals the cost, in English and Bangla", async ({
+test("public pricing page suggests a plan without showing prices, in English and Bangla", async ({
   page,
 }) => {
   await page.goto("/pricing");
-  await expect(page.getByTestId("total-cost")).toBeVisible();
   await expect(page.locator('[data-plan="ultra"]')).toBeVisible();
 
   await page.getByRole("radio", { name: "Restaurant" }).click();
   await expect(page.locator('[data-plan="pos"]')).toContainText("Fits your property");
 
-  await page.getByRole("radio", { name: "12 months" }).first().click();
-  await expect(page.getByTestId("total-cost")).toContainText("৳");
+  await expect(page.locator("body")).not.toContainText("৳");
 
   await page.getByRole("button", { name: "বাং" }).click();
   await expect(page.getByText("আপনার প্রপার্টি কোন ধরনের?")).toBeVisible();
